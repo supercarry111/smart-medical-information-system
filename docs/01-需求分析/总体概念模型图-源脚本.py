@@ -58,7 +58,7 @@ rels.append(line(600,160,690,160)); rels.append(mul(615,148,"1")); rels.append(m
 rels.append(line(600,405,690,405)); rels.append(mul(615,393,"N")); rels.append(mul(675,393,"1"))
 # 城市 - 销售地点 (1:N) routed below
 rels.append(poly([(160,780),(160,830),(807,830),(807,755)]))
-rels.append(mul(175,820,"1")); rels.append(mul(807,742,"N"))
+rels.append(mul(175,820,"1")); rels.append(mul(822,815,"N"))
 
 svg_boxes = "\n".join(box_svg(*b) for b in boxes)
 svg_rels = "\n".join(rels)
