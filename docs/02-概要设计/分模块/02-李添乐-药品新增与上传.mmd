@@ -1,0 +1,36 @@
+sequenceDiagram
+    actor A as 管理员
+    participant P as 药品编辑页
+    participant S as 药品服务
+    participant F as 图片目录
+    participant D as 数据库
+    A->>P: 填写药品，选择图片并保存
+    P->>S: B03 POST /api/drugs（drug 和 file）
+    S->>S: 校验令牌和管理员权限
+    break 未登录或无权限
+        S-->>P: 401 或 403
+    end
+    S->>F: 限量暂存，验证大小及实际格式
+    S->>D: 核对公司和医保政策
+    break 图片、表单或关联不合法
+        S->>F: 清除本次临时文件
+        S-->>P: 400 返回出错字段，保留表单
+    end
+    S->>F: 唯一命名写入正式目录，校验可读性
+    break 文件写入失败
+        S->>F: 清理本次残留
+        S-->>P: 500 未新增药品
+    end
+    S->>D: 事务内写药品及相对路径，提交
+    alt 提交成功
+        D-->>S: 新药品编号
+        S-->>P: 201 返回 id
+        P-->>A: 刷新列表，按编号核对
+    else 确认失败
+        S->>D: 回滚
+        S->>F: 清理本次无引用新图
+        S-->>P: 409 引用冲突或 500 写入失败
+    else 提交结果未知
+        S->>D: 按新图路径核实结果
+        Note over P,F: 确认前禁止重复保存或删除新图
+    end
