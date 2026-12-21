@@ -1,0 +1,48 @@
+import {createServer} from 'node:http'
+import {readFileSync,existsSync} from 'node:fs'
+import {parseEnv} from 'node:util'
+const file=new URL('../.env.amap.local',import.meta.url)
+const config=existsSync(file)?parseEnv(readFileSync(file,'utf8')):{}
+const host='127.0.0.1:18709'
+const origin='http://'+host
+const session=process.env.MED_LOCAL_SESSION
+if(!session) throw Error('Start with the local test session')
+createServer(async(req,res)=>{
+  const end=(status,body='',type='text/plain')=>{
+    res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store','X-Frame-Options':'DENY','Cross-Origin-Resource-Policy':'same-origin'})
+    res.end(body)
+  }
+  try{
+    if(req.headers.host!==host || (req.headers.origin && req.headers.origin!==origin) ||
+        (req.url!=='/' && ['cross-site','same-site'].includes(req.headers['sec-fetch-site'])))return end(403)
+    const url=new URL(req.url,origin)
+    if(url.origin!==origin)return end(403)
+    const path=url.pathname
+    if(path==='/' && req.method==='GET'){
+      const key=/^[a-z0-9]+$/i.test(config.AMAP_KEY||'') && config.AMAP_JSCODE?config.AMAP_KEY:''
+      const role=process.env.MED_LOCAL_ROLE==='DOCTOR'?'DOCTOR':'ADMIN'
+      return end(200,readFileSync(new URL('./dist/index.html',import.meta.url),'utf8')
+        .replace('<head>','<head><meta name="amap-key" content="'+key+'"><meta name="catalog-role" content="'+role+'">'),'text/html; charset=utf-8')
+    }
+    if(/^\/assets\/[\w-]+\.(js|css|woff2?|ttf)$/.test(path)){
+      const type={js:'text/javascript',css:'text/css',ttf:'font/ttf',woff:'font/woff',woff2:'font/woff2'}[path.split('.').pop()]
+      return end(200,readFileSync(new URL('./dist'+path,import.meta.url)),type)
+    }
+    let response
+    if(path.startsWith('/_AMapService/') && config.AMAP_JSCODE && req.method==='GET'){
+      const dest=new URL(path.startsWith('/_AMapService/v4/map/styles')?'https://webapi.amap.com':'https://restapi.amap.com')
+      dest.pathname=path.slice('/_AMapService'.length)
+      dest.search=url.search
+      dest.searchParams.set('jscode',config.AMAP_JSCODE)
+      response=await fetch(dest,{redirect:'error',signal:AbortSignal.timeout(10000)})
+    }else if(path.startsWith('/api/') || path.startsWith('/uploads/drugs/')){
+      if(req.method!=='GET' && req.headers.origin!==origin)return end(403)
+      response=await fetch('http://127.0.0.1:18708'+path+url.search,{
+        method:req.method,redirect:'error',headers:{'X-Local-Session':session,'Content-Type':req.headers['content-type']||'application/json'},
+        body:['POST','PUT'].includes(req.method)?req:undefined,duplex:'half',signal:AbortSignal.timeout(20000)})
+    }else return end(404)
+    const data=Buffer.from(await response.arrayBuffer())
+    if(config.AMAP_JSCODE && data.includes(config.AMAP_JSCODE))return end(502)
+    end(response.status,data,response.headers.get('content-type')||'application/octet-stream')
+  }catch{end(502)}
+}).listen(18709,'127.0.0.1',()=>console.log(origin))

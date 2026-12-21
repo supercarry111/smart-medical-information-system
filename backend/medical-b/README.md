@@ -2,9 +2,9 @@
 
 本目录是独立编译的 Spring MVC / MyBatis 模块。公共应用启动类、令牌校验和页面路由由主工程提供。未创建额外登录入口。接入时扫描 medical.catalog 控制器及带 @Mapper 的接口，使用同一个数据源的事务管理器，保留 Java 参数名。请求进入前由统一鉴权层建立 principal 和 ADMIN / DOCTOR 角色，拒绝匿名请求。部署时按团队依赖管理统一版本。
 
-配置 medical.upload-root 为专用、不可执行的本地目录，文件路径由服务器分配。容器须接受 multipart PUT，单文件上限至少 5 MiB，请求总上限需留出表单空间。解码前另设 2400 万像素保护阈值，属于实现限制，待团队评估。图片仅返回相对路径，正式访问需接入受控资源服务。替换成功后清旧图，回滚清新图，提交状态未知时保留文件待核对。删除失败目前仅记录日志。
+配置 medical.upload-root 为专用、不可执行的本地目录，文件路径由服务器分配。容器须接受 multipart PUT，单文件上限至少 5 MiB，请求总上限需留出表单空间。解码前另设 2400 万像素保护阈值，属于实现限制，待团队评估。图片返回相对路径，ImageController 按登录角色提供受控读取。替换成功后清旧图，回滚清新图，提交状态未知时保留文件待核对。删除失败目前仅记录日志。
 
-前端在 frontend/src/api/catalog.js 导出 catalogApi(http)。传入已处理令牌和错误的 Axios 实例，基地址不含 /api。编号一律传十进制字符串，药品表单用 JSON 部分与文件同传，不手工指定 multipart 边界。点位请求只传城市和关键词，不继承分页。现有 HTML 仍为独立演示。
+前端在 frontend/src/api/catalog.js 导出 catalogApi(http)。传入已处理令牌和错误的 Axios 实例，基地址不含 /api。编号一律传十进制字符串，药品表单用 JSON 部分与文件同传，不手工指定 multipart 边界。点位请求只传城市和关键词，不继承分页。原型 HTML 保留独立演示，Vue 联调见 frontend/README.md。
 
 ## 本地复验
 
