@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>必备材料管理 · 慧医</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#233852;font:14px/1.6 "Microsoft YaHei",sans-serif;--navy:#1f3864;--blue:#215ca5;--teal:#08796e;--line:#dce4ee}
+header,.row,.actions,.tools,footer,.brand,.nav,.entry{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:var(--navy);color:white;padding:15px max(4%,(100% - 1170px)/2);justify-content:space-between}
+.brand{font-size:18px;font-weight:bold}.brand svg{width:32px}.brand small{border-left:1px solid #8190af;padding-left:15px;font-size:14px;font-weight:400}
+main{width:min(1170px,92%);margin:28px auto}.row,footer,.entry{justify-content:space-between}
+h1,h2{font-size:18px;margin:0;color:var(--navy)}h1{display:flex;align-items:center;gap:10px}h1:before{content:"";width:4px;height:19px;background:var(--teal);border-radius:2px}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid #cbd6e4;background:white;border-radius:6px;padding:7px 14px}button,select{cursor:pointer}button:hover:enabled{background:#edf5ff;border-color:#94b7dc}button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #69b0ef;outline-offset:2px}
+.nav{gap:3px;padding:3px;background:#112b50;border-radius:7px}.nav button{color:#d6e4f6;padding:4px 14px;background:transparent;border:none}.nav button[aria-pressed=true],.nav button:hover:enabled{background:#fff;color:var(--navy)}
+.primary{background:var(--blue);border-color:var(--blue);color:white}.primary:hover:enabled{background:#194778}
+section,details{background:white;border:1px solid var(--line);border-radius:10px;margin-top:18px;box-shadow:0 3px 11px #1f386405}
+.tools{padding:20px 22px}.tools label{font-weight:bold}.tools input{width:min(330px,100%);padding-left:36px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%237187a2' stroke-width='1.7'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l5 5'/%3E%3C/svg%3E") no-repeat 12px center}
+.overflow{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;table-layout:fixed;min-width:750px}th,td{padding:13px 20px;border-bottom:1px solid #e5ebf2;overflow-wrap:anywhere}th{background:#edf3f9;color:#405777;border-top:1px solid var(--line);font-weight:600}th:first-child{width:115px}th:nth-child(2){width:23%}th.ops{width:150px}
+td:first-child{font-variant-numeric:tabular-nums;color:#657990}td:nth-child(2){color:var(--navy);font-weight:600}
+td:nth-child(3){white-space:pre-wrap;color:#475d74}tbody tr:hover{background:#f7fbff}
+.link{background:transparent;color:var(--blue);border:0;padding:3px 5px}.red,.error{color:#b73637}.danger,.danger:hover:enabled{background:#af2c35;color:white}
+footer{padding:16px 20px}footer button,footer select{padding:4px 10px}footer .actions{gap:7px}.current{background:var(--navy);color:white}.muted,small{color:#677990}header small{color:#c9d9ee}.empty{text-align:center;padding:58px 12px}
+dialog{color:inherit;width:min(510px,94%);border:0;border-radius:12px;padding:26px;box-shadow:0 20px 90px #12284733}dialog::backdrop{background:#10233f66}
+dialog label{display:block;margin-top:15px;font-weight:600}dialog input,textarea{display:block;width:100%;margin-top:6px;font-weight:400}textarea{resize:vertical;min-height:130px}
+dialog .actions{justify-content:flex-end;margin-top:22px}.error{font-size:13px;white-space:pre-line}.item{padding:14px;background:#f1f5fa;margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+details{padding:12px 20px;background:transparent;box-shadow:none}summary{cursor:pointer;color:#566c89}details .actions{padding-top:12px}
+#notice:not(:empty){padding:10px 16px;background:#e3f5ef;color:#09695b;margin-top:15px;border-radius:6px}#notice.bad:not(:empty){background:#fff0ed;color:#a5332b}
+[hidden]{display:none!important}@media(max-width:680px){.brand small{display:none}.tools{padding:14px}.tools input{width:100%}header{gap:10px}main{margin-top:18px}th,td{padding:12px}table{min-width:615px}.row{gap:5px}}
+</style></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#48c4ae"/><path fill="white" d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z"/></svg>慧医 <small>智慧数字医疗信息管理系统</small></div>
+<div class="actions"><small>原型角色</small><div class="nav"><button id="admin">管理员</button><button id="doctor">医师</button></div></div></header>
+<main>
+<div class="row"><h1>必备材料管理</h1><button id="add" class="primary">＋ 新增材料</button><span hidden id="readonly" class="muted">医师 · 仅查询</span></div>
+<div id="notice" role="status"></div>
+<section aria-label="报销事项材料列表">
+<form class="tools" id="search"><label for="query">材料标题</label><input type="search" placeholder="输入报销事项关键词" id="query" autocomplete="off"><button class="primary">查询</button><button type="button" id="clear">清空</button></form>
+<div class="overflow"><table><thead><tr><th>材料编号</th><th>材料标题</th><th>材料内容</th><th id="ops" class="ops">操作</th></tr></thead><tbody id="list"></tbody></table></div>
+<div id="empty" class="empty" hidden></div>
+<footer><span id="total" aria-live="polite"></span><div class="actions"><select aria-label="每页条数" id="size"><option value="10">10 条 / 页</option><option value="5">5 条 / 页</option><option value="20">20 条 / 页</option></select><div class="actions" id="pages"></div></div></footer>
+</section>
+<details><summary>原型演示设置 · 模拟数据，刷新后恢复初始状态</summary>
+<div class="actions"><label for="fault">下一次操作</label><select id="fault"><option value="">正常</option><option value="read">查询失败</option><option value="expired">登录失效（401）</option><option value="fail">写入失败</option><option value="late">写入超时，已生效</option><option value="lost">写入超时，未生效</option></select><button id="forbid" hidden>模拟医师越权写入</button><button id="reset">恢复初始数据</button></div>
+<p class="muted">示例清单仅用于交互演示。权限与异常结果由浏览器模拟。选择写入场景后，提交表单或确认删除即可触发。</p></details>
+</main>
+<dialog id="modal" aria-labelledby="heading"><form id="edit" novalidate>
+<h2 id="heading"></h2><div id="summary" class="item"></div>
+<div id="fields"><label for="title">材料标题 *</label><input id="title" placeholder="例如门诊报销" aria-describedby="titleError"><div id="titleError" class="error"></div>
+<label for="content">材料内容 *</label><textarea id="content" placeholder="填写该事项需要提交的凭证，可分行输入" aria-describedby="contentError"></textarea><div id="contentError" class="error"></div></div>
+<div id="problem" role="alert" class="error"></div>
+<div class="actions"><button type="button" id="cancel">取消</button><button id="save" class="primary">保存</button></div>
+</form></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const examples=[
+ ['住院费用报销','住院发票、出院记录、住院费用明细清单'],
+ ['异地门诊报销','门诊发票、处方、异地就医备案凭证'],
+ ['转诊费用报销','转诊单、费用发票、诊断证明'],
+ ['急诊留观报销','急诊病历、留观记录、费用明细及发票'],
+ ['门诊慢性病报销','慢性病认定材料、门诊处方、费用发票'],
+ ['生育医疗费报销','住院发票、出院记录、生育相关证明'],
+ ['异地住院报销','异地就医备案凭证、住院发票、出院记录'],
+ ['康复治疗费报销','康复治疗记录、费用清单、发票'],
+ ['外购药品报销','外购处方、购药发票、药品明细'],
+ ['门诊检查费报销','门诊病历、检查报告、检查费用发票'],
+ ['门诊报销','门诊发票、医生处方、门诊费用明细清单']
+];
+let rows=examples.map(([title,content],i)=>({id:i+21,title,content})).reverse();
+let nextId=32,page=1,admin=true,expired=false,problem=false;
+let action,record,pending;
+function notify(s='',bad=false){
+ $('notice').className=bad?'bad':'';
+ $('notice').textContent=s;
+}
+function button(parent,label,fn,style='link'){
+ const b=document.createElement('button');
+ b.type='button';b.textContent=label;b.className=style;b.onclick=fn;parent.append(b);return b;
+}
+function role(isAdmin){
+ admin=isAdmin;
+ $('admin').setAttribute('aria-pressed',String(admin));
+ $('doctor').setAttribute('aria-pressed',String(!admin));
+ $('ops').hidden=$('add').hidden=!admin;
+ $('forbid').hidden=$('readonly').hidden=admin;
+ $('fault').value='';expired=problem=false;notify();page=1;render();
+}
+function render(){
+ const keyword=$('query').value.trim().toLowerCase();
+ const hits=rows.filter(r=>r.title.toLowerCase().includes(keyword));
+ const size=Number($('size').value);
+ const count=Math.ceil(hits.length/size);
+ page=Math.max(1,Math.min(page,count));
+ const list=$('list'),empty=$('empty');
+ list.replaceChildren();empty.replaceChildren();$('pages').replaceChildren();
+ const blocked=expired||problem;
+ $('add').disabled=blocked;
+ $('total').textContent=blocked?'暂时无法读取记录':'共 '+hits.length+' 条';
+ empty.hidden=!blocked&&hits.length>0;
+ if(blocked){
+  empty.textContent=expired?'登录已失效（401），请重新登录。':'查询失败，请检查网络后重试。';
+  button(empty,expired?'模拟重新登录':'重试',()=>{expired=problem=false;notify();render()});
+  return;
+ }
+ if(!hits.length){
+  empty.textContent=keyword?'没有匹配的材料，请调整标题关键词。':'暂无材料';
+  if(keyword)button(empty,'清空筛选',clearSearch);
+  return;
+ }
+ for(const r of hits.slice((page-1)*size,page*size)){
+  const tr=list.insertRow();
+  for(const val of [r.id,r.title])tr.insertCell().textContent=val;
+  const body=tr.insertCell();
+  const preview=document.createElement('span');
+  preview.textContent=r.content.length>36?r.content.slice(0,36)+'…':r.content;
+  body.append(preview);
+  button(body,'展开正文',()=>{
+   const dlg=$('modal');
+   $('heading').textContent='材料详情';
+   $('summary').textContent='编号 '+r.id+'　'+r.title+'\n'+r.content;
+   $('fields').hidden=$('save').hidden=true;
+   $('problem').textContent='';
+   $('cancel').hidden=false;$('cancel').textContent='关闭';
+   dlg.showModal();
+  });
+  if(admin){
+   const cell=tr.insertCell();
+   button(cell,'编辑',()=>openForm('edit',r));
+   button(cell,'删除',()=>openForm('delete',r),'link red');
+  }
+ }
+ const nav=$('pages');
+ button(nav,'上一页',()=>query(page-1),'').disabled=page===1;
+ for(let n=1;n<=count;n++){
+  const b=button(nav,n,()=>query(n),n===page?'current':'');
+  if(n===page)b.setAttribute('aria-current','page');
+ }
+ button(nav,'下一页',()=>query(page+1),'').disabled=page===count;
+}
+function query(n=1){
+ notify();page=n;
+ if(['read','expired'].includes($('fault').value)){
+  expired=$('fault').value==='expired';problem=!expired;$('fault').value='';
+ }
+ render();
+}
+function clearSearch(){ $('query').value='';query() }
+$('query').oninput=()=>query();
+$('search').onsubmit=e=>{e.preventDefault();query()};
+$('clear').onclick=clearSearch;$('size').onchange=()=>query();
+$('admin').onclick=()=>role(true);$('doctor').onclick=()=>role(false);
+$('reset').onclick=()=>location.reload();
+$('forbid').onclick=()=>notify('403 · 医师没有新增、编辑或删除权限，材料保持原样。',true);
+$('add').onclick=()=>openForm('add');
+function openForm(mode,r){
+ if(!admin||expired)return;
+ $('save').hidden=false;$('cancel').textContent='取消';
+ action=mode;record=r;pending=null;notify();
+ const remove=mode==='delete';
+ $('heading').textContent={add:'新增材料',edit:'编辑材料',delete:'确认删除材料？'}[mode];
+ $('summary').textContent=r?'材料编号 '+r.id+'　'+r.title+(remove?'\n删除后此事项将从材料列表移除。':''):'保存后自动分配材料编号';
+ $('fields').hidden=remove;
+ $('title').value=r?.title||'';$('content').value=r?.content||'';
+ $('problem').textContent=$('titleError').textContent=$('contentError').textContent='';
+ $('save').textContent=remove?'确认删除':'保存';$('save').className=remove?'danger':'primary';
+ $('cancel').hidden=false;$('fields').inert=false;
+ $('modal').showModal();$(remove?'cancel':'title').focus();
+}
+$('cancel').onclick=()=>$('modal').close();
+$('modal').oncancel=e=>{if(pending)e.preventDefault()};
+function finish(item){
+ $('modal').close();
+ if(action!=='delete'){
+  $('query').value=item.title;
+  const index=rows.filter(r=>r.title.toLowerCase().includes(item.title.toLowerCase())).findIndex(r=>r.id===item.id);
+  page=1+Math.floor(index/Number($('size').value));
+ }
+ render();
+ notify('材料 '+item.id+'「'+item.title+'」'+(action==='delete'?'已删除':'已保存'));
+}
+function checkResult(){
+ const item=pending;
+ const match=rows.find(r=>r.id===item.id);
+ const done=action==='delete'?!match:match&&match.title===item.title&&match.content===item.content;
+ pending=null;
+ if(done){finish(item);return}
+ $('fields').inert=false;$('cancel').hidden=false;
+ $('problem').textContent='已按编号核对，变更未生效，可重试。';
+ $('save').textContent='重试';
+}
+$('edit').onsubmit=e=>{
+ e.preventDefault();
+ if(pending){checkResult();return}
+ if(!admin||expired)return;
+ const title=$('title').value.trim(),content=$('content').value.trim();
+ if(action!=='delete'){
+  $('titleError').textContent=!title?'请输入材料标题':Array.from(title).length>100?'标题最多100字':'';
+  $('contentError').textContent=!content?'请输入材料内容':Array.from(content).length>4000?'内容最多4000字':'';
+  if($('titleError').textContent||$('contentError').textContent){$($('titleError').textContent?'title':'content').focus();return}
+ }
+ const fault=$('fault').value;
+ if(fault!=='read')$('fault').value='';
+ if(fault==='expired'){
+  expired=true;$('modal').close();render();return
+ }
+ if(fault==='fail'){
+  $('problem').textContent='模拟写入失败，原记录已保留。请重试。';
+  $('save').textContent='重试';return;
+ }
+ const item=action==='delete'?record:{id:record?.id??nextId,title,content};
+ if(fault!=='lost'){
+  if(action==='add'){rows.unshift(item);nextId++}
+  if(action==='edit')rows=rows.map(r=>r.id===item.id?item:r);
+  if(action==='delete')rows=rows.filter(r=>r.id!==item.id);
+ }
+ if(['lost','late'].includes(fault)){
+  pending=item;$('fields').inert=true;$('cancel').hidden=true;
+  $('problem').textContent='提交超时，结果待确认。请先核对「'+item.title+'」，避免重复提交。';
+  $('save').textContent='核对结果';return;
+ }
+ finish(item);
+};
+role(true);
+</script></body></html>

@@ -32,5 +32,5 @@ sequenceDiagram
         S-->>P: 409 引用冲突或 500 写入失败
     else 提交结果未知
         S->>D: 按新图路径核实结果
-        Note over P,F: 确认前禁止重复保存或删除新图
+        Note over P,F: 结果未知先核对，确认前禁止重复保存或删除新图
     end
