@@ -5,8 +5,9 @@
 -- 口径：表名/主键对齐合稿 V0.9 —— company→drugcompany(company_id)、medicine→drug、
 --       medical_insurance_policy→medical_policy；公司/医保政策/网点为有符号 BIGINT，
 --       医师/药品为 BIGINT UNSIGNED，外键逐列匹配。
--- 差异：drugcompany 相对合稿 10-公司.sql 把 KEY ix_company_name 改为 UNIQUE uk_company_name，
---       使并发重名由数据库兜底（接口返回 409）；其余列名、类型、CHECK 与合稿一致。
+-- 索引状态（旧版差异已消除）：早期合稿 10-公司.sql 使用普通索引 ix_company_name，本稿曾改为
+--       UNIQUE uk_company_name 以兜底并发重名（409）；合稿 4790df8 已同步为同一唯一索引，
+--       当前两者列名、类型、CHECK 与索引完全一致，合库时无需再改索引。
 -- 适用：MySQL 8.0（合稿空库验证 8.0.46），库名 smart_medical，
 --       InnoDB / utf8mb4 / utf8mb4_0900_ai_ci
 -- 用法：分表脚本。执行前须已有 city、account、doctor、company_policy、medical_policy、
