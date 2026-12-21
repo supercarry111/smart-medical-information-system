@@ -39,7 +39,7 @@ dialog{max-height:90vh}dialog input,dialog select{width:100%}dialog label{margin
 .pin:hover:enabled{background:#08796e}.caption{padding:10px 16px;color:#5a6e86}#note{color:#08796e}#err{color:#b73637}#info{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <main><div class="row"><h1 id="heading"></h1><div class="actions"><button id="switch"></button><a href="02-李添乐-05必备材料管理原型.html">必备材料</a></div></div>
-<details id="config" hidden><summary>连接高德地图 · JS API 2.0</summary><div class="toolbar"><input type="password" placeholder="Web 端（JS API）Key" id="key" autocomplete="off"><input type="password" id="code" placeholder="安全密钥" autocomplete="off"><button class="primary" id="connect">加载高德地图</button></div><small>仅在本页临时使用，刷新后清除。未配置时可用离线示意图走查交互。</small></details>
+<details id="config" hidden><summary>连接高德地图 · JS API 2.0</summary><div class="toolbar"><button class="primary" id="connect">加载高德地图</button></div><small id="mapHelp"></small></details>
 <section><div class="toolbar"><select id="city" aria-label="城市"><option value="">全部城市</option><option selected>杭州</option><option>宁波</option></select><input type="search" id="q"><button id="clear">清空</button><button id="add" class="primary">新增</button></div>
 <div class="overflow" id="grid"></div><div id="map" hidden><div class="caption" id="hint"></div><div id="amap" style="height:445px" hidden></div><div id="plane"></div></div>
 <footer><span id="count"></span><div id="nav" class="actions"></div></footer></section>
@@ -102,10 +102,9 @@ function syncMarkers(rows){
 $('connect').onclick=()=>{
  if(!admin||loading)return;
  if(window.AMap?.Map){offline=false;onMap=true;draw();return}
- const key=$('key').value.trim(),code=$('code').value.trim();
- if(!key||!code){$('note').textContent='请填写高德 Web 端 Key 和安全密钥。';return}
- window._AMapSecurityConfig={securityJsCode:code};
- $('key').value=$('code').value='';
+ const key=localMap?.content;
+ if(!key){location.reload();return}
+ window._AMapSecurityConfig={serviceHost:location.origin+'/_AMapService'};
  const script=document.createElement('script');
  loading=true;$('note').textContent='正在加载高德地图…';
  const fail=()=>{if(!loading)return;loading=false;clearTimeout(timer);script.remove();fallback()};
@@ -281,5 +280,12 @@ function openRecord(r,mode='edit'){
  };
  pop.showModal();
 }
+const localMap=document.querySelector('meta[name="amap-local"]');
 role(true);
+if(mapMode){
+ $('config').open=true;
+ $('mapHelp').textContent=localMap?.content?'已读取本机配置，安全密钥由本机代理使用。':localMap?'请在仓库根目录 .env.amap.local 填写 AMAP_KEY 和 AMAP_JSCODE，保存后刷新。':'请从仓库根目录双击 start-amap.cmd 打开本机地图服务。';
+ if(!localMap)$('connect').hidden=true;
+ else if(localMap.content)$('connect').click();
+}
 </script></body></html>
