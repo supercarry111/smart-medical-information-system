@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Microsoft YaHei, sans-serif" text-anchor="middle">
+<title>部署图　｜　销售网点与图片访问</title>
+<defs><marker id="end" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#38617e"/></marker></defs>
+<rect width="1200" height="630" fill="#f5f8fb"/>
+<text x="44" y="50" font-size="28" font-weight="bold" fill="#1f3864" text-anchor="start">部署图　｜　销售网点与图片访问</text>
+<text x="44" y="86" font-size="18" fill="#486078" text-anchor="start">目标操作系统 openEuler 22.03　　右两列部署在同一台 ECS，左列为浏览器及外部服务。</text>
+<g transform="translate(180 185)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="#e3f4f1" stroke="#31857d" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">浏览器</text><text y="28" font-size="17" fill="#344e65">管理员 / 医师</text></g>
+<g transform="translate(180 360)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="#e3f4f1" stroke="#31857d" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">高德地图服务</text><text y="28" font-size="17" fill="#344e65">仅管理员加载地图与选点</text></g>
+<g transform="translate(600 185)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="white" stroke="#8ca5bf" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">Nginx</text><text y="28" font-size="17" fill="#344e65">站点入口 · 静态文件及代理</text></g>
+<g transform="translate(1020 185)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="white" stroke="#8ca5bf" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">frontend/</text><text y="28" font-size="17" fill="#344e65">Vue 构建产物</text></g>
+<g transform="translate(600 360)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="white" stroke="#8ca5bf" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">Spring Boot</text><text y="28" font-size="17" fill="#344e65">JDK 17 · 鉴权与业务处理</text></g>
+<g transform="translate(1020 360)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="white" stroke="#8ca5bf" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">MySQL 8</text><text y="28" font-size="17" fill="#344e65">本机连接 · 网点与销售记录</text></g>
+<g transform="translate(600 535)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="white" stroke="#8ca5bf" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">uploads/</text><text y="28" font-size="17" fill="#344e65">图片独立保存</text></g>
+<g transform="translate(1020 535)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="white" stroke="#8ca5bf" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">logs/</text><text y="28" font-size="17" fill="#344e65">应用运行日志</text></g>
+<path d="M330 185 h118" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="390" y="174" text-anchor="middle" font-size="16" fill="#274f70">HTTP(S)</text>
+<path d="M180 240 v63" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="195" y="278" text-anchor="start" font-size="16" fill="#274f70">地图 JS API</text>
+<path d="M750 185 h118" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="810" y="174" text-anchor="middle" font-size="16" fill="#274f70">读文件</text>
+<path d="M600 240 v63" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="615" y="278" text-anchor="start" font-size="16" fill="#274f70">/api 原路径转发</text>
+<path d="M750 360 h118" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="810" y="349" text-anchor="middle" font-size="16" fill="#274f70">JDBC</text>
+<path d="M600 415 v63" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="615" y="453" text-anchor="start" font-size="16" fill="#274f70">图片读写</text>
+<path d="M730 415 V454 H1020 V480" fill="none" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="865" y="445" fill="#274f70" font-size="16">写日志</text>
+</svg>

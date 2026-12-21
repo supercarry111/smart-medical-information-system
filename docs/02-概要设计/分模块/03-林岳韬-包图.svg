@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Microsoft YaHei, sans-serif" text-anchor="middle">
+<title>包图　｜　页面请求与后端依赖</title>
+<defs><marker id="end" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#38617e"/></marker></defs>
+<rect width="1200" height="630" fill="#f5f8fb"/>
+<text x="44" y="50" font-size="28" font-weight="bold" fill="#1f3864" text-anchor="start">包图　｜　页面请求与后端依赖</text>
+<text x="44" y="86" font-size="18" fill="#486078" text-anchor="start">箭头从调用方指向被调用方。前端通过 HTTP 接口访问后端，鉴权先于业务处理。</text>
+<g transform="translate(180 185)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="#e3f4f1" stroke="#31857d" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">views / router</text><text y="28" font-size="17" fill="#344e65">页面、角色路由与网点表单</text></g>
+<g transform="translate(600 185)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="white" stroke="#8ca5bf" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">api</text><text y="28" font-size="17" fill="#344e65">请求参数与统一错误处理</text></g>
+<g transform="translate(1020 185)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="white" stroke="#8ca5bf" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">security</text><text y="28" font-size="17" fill="#344e65">校验令牌和角色</text></g>
+<g transform="translate(1020 360)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="white" stroke="#8ca5bf" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">controller</text><text y="28" font-size="17" fill="#344e65">解析路径与校验请求体</text></g>
+<g transform="translate(600 360)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="white" stroke="#8ca5bf" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">service</text><text y="28" font-size="17" fill="#344e65">业务规则与事务</text></g>
+<g transform="translate(180 360)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="#e3f4f1" stroke="#31857d" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">mapper</text><text y="28" font-size="17" fill="#344e65">MyBatis 查询及写入</text></g>
+<g transform="translate(180 535)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="#e3f4f1" stroke="#31857d" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">entity</text><text y="28" font-size="17" fill="#344e65">持久化对象</text></g>
+<g transform="translate(600 535)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="white" stroke="#8ca5bf" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">storage</text><text y="28" font-size="17" fill="#344e65">药品图片读写 · 共用包</text></g>
+<g transform="translate(1020 535)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="white" stroke="#8ca5bf" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">dto / vo</text><text y="28" font-size="17" fill="#344e65">表单输入与分角色输出</text></g>
+<path d="M330 185 h118" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="390" y="174" text-anchor="middle" font-size="16" fill="#274f70">调用</text>
+<path d="M750 185 h118" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="810" y="174" text-anchor="middle" font-size="16" fill="#274f70">HTTP(S)</text>
+<path d="M1020 240 v63" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="1035" y="278" text-anchor="start" font-size="16" fill="#274f70">鉴权通过</text>
+<path d="M870 360 h-118" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="810" y="349" text-anchor="middle" font-size="16" fill="#274f70">调用</text>
+<path d="M450 360 h-118" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="390" y="349" text-anchor="middle" font-size="16" fill="#274f70">读写</text>
+<path d="M180 415 v63" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="195" y="453" text-anchor="start" font-size="16" fill="#274f70">映射</text>
+<path d="M600 415 v63" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="615" y="453" text-anchor="start" font-size="16" fill="#274f70">仅图片业务</text>
+<path d="M1020 415 v63" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="1035" y="453" text-anchor="start" font-size="16" fill="#274f70">输入与输出</text>
+</svg>
