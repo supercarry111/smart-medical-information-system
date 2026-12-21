@@ -1,0 +1,112 @@
+<mxfile host="app.diagrams.net"><diagram name="核心类图" id="sun-core-class"><mxGraphModel dx="1560" dy="980" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1560" pageHeight="1040" math="0" shadow="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/><mxCell id="c0" value="«class»
+CompanyController
+
++ list(keyword, page, pageSize)
++ add(form)
++ update(id, form)
++ remove(id)
+
+D01–D04 路由与角色校验
+错误码 400/401/403/404/409/500" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1F3864;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=12;" vertex="1" parent="1"><mxGeometry x="60" y="130" width="320" height="200" as="geometry"/></mxCell><mxCell id="c1" value="«class»
+DashboardController
+
++ overview()
++ roleCheck()
++ timeoutFallback()
+
+D05 GET /api/dashboard
+仅管理员，医师直接请求 403" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1F3864;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=12;" vertex="1" parent="1"><mxGeometry x="420" y="130" width="320" height="178" as="geometry"/></mxCell><mxCell id="c2" value="«class»
+CompanyForm
+
++ companyName: String
++ phone: String
++ address: String
++ introduction: String
+
+必填三项，简介 ≤500 字" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1F3864;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=12;" vertex="1" parent="1"><mxGeometry x="780" y="130" width="320" height="178" as="geometry"/></mxCell><mxCell id="c3" value="«class»
+DashboardVO
+
++ counts: Counts
++ titles: Group[]
++ departments: Group[]
++ news: News[]
++ snapshotTime: String
+
++ cached: Boolean
++ message: String" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1F3864;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=12;" vertex="1" parent="1"><mxGeometry x="1140" y="130" width="320" height="225" as="geometry"/></mxCell><mxCell id="c4" value="«class»
+CompanyService
+
++ validate(form)
++ checkDuplicate(name)
++ checkReference(id)
++ save(form)
++ remove(id)
+
+重名 409，引用冲突 409
+删除前预览 drug / company_policy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1F3864;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=12;" vertex="1" parent="1"><mxGeometry x="60" y="420" width="320" height="225" as="geometry"/></mxCell><mxCell id="c5" value="«class»
+DashboardService
+
++ aggregate()
++ mergeNews()
++ cacheFallback()
++ buildVO()
+
+四个数量与两组分布
+两类政策合并排序取 5 条" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1F3864;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=12;" vertex="1" parent="1"><mxGeometry x="420" y="420" width="320" height="200" as="geometry"/></mxCell><mxCell id="c6" value="«class»
+CompanyVO
+
++ id: String
++ companyName: String
++ phone: String
++ address: String
++ introduction: String
+
+主键按十进制字符串返回" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1F3864;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=12;" vertex="1" parent="1"><mxGeometry x="780" y="420" width="320" height="200" as="geometry"/></mxCell><mxCell id="c7" value="«class»
+SaleRecord
+
++ id: BIGINT UNSIGNED
++ doctorId: BIGINT UNSIGNED
++ drugId: BIGINT UNSIGNED
++ locationId: BIGINT
+
+仅预置引用校验数据
+不提供交易入口" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1F3864;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=12;" vertex="1" parent="1"><mxGeometry x="1140" y="420" width="320" height="200" as="geometry"/></mxCell><mxCell id="c8" value="«class»
+CompanyMapper
+
++ selectPage(keyword, page, size)
++ insert(form)
++ update(id, form)
++ delete(id)
++ countRef(id)
+
+drugcompany 表读写
+uk_company_name 兜底重名" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1F3864;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=12;" vertex="1" parent="1"><mxGeometry x="60" y="710" width="320" height="225" as="geometry"/></mxCell><mxCell id="c9" value="«class»
+DashboardMapper
+
++ countDoctor()
++ countCompany()
++ countDrug()
++ countLocation()
++ groupTitle() / groupDept() / news()
+
+数据源 doctor / drugcompany
+drug / sale_location / 两类政策" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1F3864;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=12;" vertex="1" parent="1"><mxGeometry x="420" y="710" width="320" height="225" as="geometry"/></mxCell><mxCell id="c10" value="«class»
+Drugcompany
+
++ companyId: BIGINT
++ companyName: VARCHAR(100)
++ phone: VARCHAR(32)
++ address: VARCHAR(255)
++ introduction: TEXT
+
+PK company_id，UK company_name
+被 drug 与 company_policy 引用" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1F3864;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=12;" vertex="1" parent="1"><mxGeometry x="780" y="710" width="320" height="225" as="geometry"/></mxCell><mxCell id="c11" value="«class»
+ReferenceMapper
+
++ countDrugByCompany(id)
++ countPolicyByCompany(id)
++ existsByDoctor(id)
++ existsByLocation(id)
+
+drug / company_policy / doctor
+sale_location / sale_record" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1F3864;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=12;" vertex="1" parent="1"><mxGeometry x="1140" y="710" width="320" height="200" as="geometry"/></mxCell><mxCell id="e0" value="调用" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#247778;fontColor=#007570;endArrow=block;" edge="1" parent="1" source="c0" target="c4"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e1" value="接收" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#247778;fontColor=#007570;endArrow=block;" edge="1" parent="1" source="c0" target="c2"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e2" value="返回" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#247778;fontColor=#007570;endArrow=block;" edge="1" parent="1" source="c0" target="c6"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e3" value="调用" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#247778;fontColor=#007570;endArrow=block;" edge="1" parent="1" source="c1" target="c5"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e4" value="返回" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#247778;fontColor=#007570;endArrow=block;" edge="1" parent="1" source="c1" target="c3"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e5" value="读写" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#247778;fontColor=#007570;endArrow=block;" edge="1" parent="1" source="c4" target="c8"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e6" value="映射" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#247778;fontColor=#007570;endArrow=block;" edge="1" parent="1" source="c4" target="c10"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e7" value="引用校验" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#247778;fontColor=#007570;endArrow=block;" edge="1" parent="1" source="c4" target="c11"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e8" value="聚合查询" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#247778;fontColor=#007570;endArrow=block;" edge="1" parent="1" source="c5" target="c9"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e9" value="组装" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#247778;fontColor=#007570;endArrow=block;" edge="1" parent="1" source="c5" target="c3"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e10" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#247778;fontColor=#007570;endArrow=block;" edge="1" parent="1" source="c8" target="c10"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e11" value="统计" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#247778;fontColor=#007570;endArrow=block;" edge="1" parent="1" source="c9" target="c11"><mxGeometry relative="1" as="geometry"/></mxCell><mxCell id="e12" value="读取" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#247778;fontColor=#007570;endArrow=block;" edge="1" parent="1" source="c9" target="c7"><mxGeometry relative="1" as="geometry"/></mxCell></root></mxGraphModel></diagram></mxfile>

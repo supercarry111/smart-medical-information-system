@@ -1,0 +1,128 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>慧医 · 08 医药公司与 09 数据面板原型</title>
+<style>
+:root{--main:#1F3864;--accent:#007570;--bg:#F3F7FA;--line:#DDE6EF;--danger:#AD3941;--text:#203547;--muted:#526985}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.65 "Microsoft YaHei",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:13px 5%;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header strong{font-size:20px;color:var(--main)}header .push{margin-left:auto}
+button,input,select,textarea{font:inherit;border:1px solid #CBD9E8;border-radius:6px;background:#fff;color:inherit;padding:7px 11px}
+button{cursor:pointer}button:hover{border-color:var(--accent);color:var(--accent)}
+.primary{background:var(--main);color:#fff;border-color:var(--main)}.primary:hover{background:#2C4B80;color:#fff}
+.link{border:none;background:none;color:var(--accent);padding:4px 6px}
+.red{color:var(--danger)}.muted,small{color:var(--muted)}
+main{width:min(1180px,94%);margin:22px auto 40px}
+nav.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+nav.tabs button{border:none;border-radius:0;background:none;color:var(--muted);padding:12px 22px}
+nav.tabs button.active{color:var(--main);border-bottom:3px solid var(--main);font-weight:700}
+section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 8px 30px #21457708;margin-bottom:16px}
+h1{font-size:26px;margin:0 0 4px;color:var(--main)}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:16px 0 8px}
+.scenarios{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 16px}
+.scenarios button{font-size:12px;padding:4px 9px}.scenarios button.on{background:var(--main);color:#fff;border-color:var(--main)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.push{margin-left:auto}
+#filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}#filters input{width:220px}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+th,td{padding:11px 10px;border-bottom:1px solid #E7EDF4;text-align:left;vertical-align:top}
+th{background:#F2F7FA;color:#415D70;white-space:nowrap}tr:hover td{background:#FAFCFE}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.card{background:#F2F7FA;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card b{display:block;font-size:26px;color:var(--main)}.card span{color:var(--muted)}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px}.chart{min-height:210px}
+.bar{display:flex;align-items:center;gap:8px;margin:7px 0;cursor:pointer}
+.bar span{width:92px;color:var(--muted)}.bar i{display:block;height:12px;background:var(--accent);border-radius:6px;min-width:3px}
+.bar b{color:var(--main)}
+.pie{width:170px;height:170px;border-radius:50%;margin:8px auto;background:conic-gradient(#007570 0 32%,#1F3864 32% 54%,#6FA8C7 54% 72%,#A8C6D9 72% 85%,#D6E3EC 85% 100%)}
+.legend{text-align:center}.legend span{display:inline-block;margin:0 8px;font-size:12px}.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.news{list-style:none;padding:0;margin:0}.news li{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed #E7EDF4}
+.tag{font-size:12px;padding:1px 8px;border-radius:9px;background:#E4F4F7;color:#006B70;white-space:nowrap}
+.tag.company{background:#EEF2FB;color:var(--main)}
+.banner{padding:10px 14px;border-radius:8px;margin:12px 0;background:#FFF6E5;color:#8A5A00;border:1px solid #F0D9A8}
+.banner.error{background:#FDECEC;color:#8C2F35;border-color:#F3C7C7}
+.banner.ok{background:#EAF7F2;color:#0B6B57;border-color:#BFE7D8}
+dialog{width:min(620px,95%);border:none;border-radius:14px;padding:22px;box-shadow:0 20px 60px #102a4a30}
+dialog::backdrop{background:#16315450}label{display:block;margin:10px 0}label>*{display:block;width:100%;margin-top:4px}
+label.err input,label.err textarea{border-color:var(--danger)}
+pre{background:#F5F8FB;border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;font:12px/1.6 Consolas,monospace;color:#24405D}
+footer{text-align:center;color:var(--muted);padding:18px}
+.skeleton{height:14px;background:linear-gradient(90deg,#EEF3F8,#F8FBFD,#EEF3F8);border-radius:5px;margin:8px 0}
+@media(max-width:820px){.cards,.charts{grid-template-columns:1fr}header .push{display:none}main{width:96%}}
+</style>
+<header><strong>✚　慧医　<span style="font-weight:400">数字医疗信息管理系统</span></strong><span class="push muted">第 13 组 · 离线交互原型 · 模拟数据</span><label style="margin:0">角色<select id="role" aria-label="演示角色"><option>医院管理员</option><option>医院医师</option></select></label></header>
+<main><nav class="tabs"><button id="tab08" class="active" onclick="go('08')">08　医药公司管理</button><button id="tab09" onclick="go('09')">09　管理员数据面板</button></nav><div id="app"></div></main>
+<dialog id="dlg"></dialog>
+<footer>场景按钮仅用于走查，不写入真实数据；刷新页面恢复初始状态。主色 #1F3864，正文 14px，分区标题 18px。</footer>
+<script>
+const $=id=>document.getElementById(id),app=$('app'),dlg=$('dlg')
+const safe=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const admin=()=>$('role').selectedIndex===0
+const companies=Array.from({length:11},(_,i)=>({id:String(12-i),name:['远山医药','青禾医药','北辰药业','康宁医药','松鹤堂药业','汇仁医药','百川医药','安和药业','同仁堂医药','济世药业','民生药业'][i],phone:'024-800000'+String(i).padStart(2,'0'),address:'沈阳市沈河区'+String(i+1)+'号',intro:i%3?'合作配送企业，资料仅供演示。':'',refs:i===0?['drug#3 / 4 条','company_policy#2 / 1 条']:i===8?['drug#9 / 1 条']:[]}))
+const dash={counts:{doctor:14,company:11,drug:28,saleLocation:7},titles:[['主任医师',3],['副主任医师',4],['主治医师',5],['住院医师',2]],departments:[['内科',32],['外科',24],['儿科',18],['妇产科',14],['其他',12]],news:[['medical','医保政策示例','2026-12-20'],['medical','门诊保障调整','2026-12-20'],['company','调整配送时间','2026-12-20'],['company','更新合作流程','2026-12-18'],['company','收货时段说明','2026-12-15']],snapshotTime:'2026-12-21 19:05:00'}
+let page='08',s08='normal',s09='normal',kw='',p=1,lastDash=null
+const scen=(items,cur,fn)=>'<div class="scenarios"><small>场景演示</small>'+items.map(x=>'<button class="'+(x===cur?'on':'')+'" onclick="'+fn+'(\''+x+'\')">'+x+'</button>').join('')+'</div>'
+function go(n){page=n;$('tab08').className=n==='08'?'active':'';$('tab09').className=n==='09'?'active':'';dlg.close();n==='08'?render08():render09()}
+function banner(text,type=''){return '<div class="banner '+type+'" role="status">'+safe(text)+'</div>'}
+function notice(text,type=''){let box=$('app').querySelector('.live');if(box){box.innerHTML=banner(text,type);box.scrollIntoView({block:'nearest'})}}
+function setS08(v){s08=v;render08()}
+function setS09(v){s09=v;render09()}
+function render08(){
+let body='<section><h1>08　医药公司管理</h1><small>UC-07 · D01 列表 / D02 新增 / D03 编辑 / D04 删除 · 分页对象为 total、records，主键按十进制字符串传输</small>'+
+scen(['normal','empty','validate','conflict','failed'],s08,'setS08')+'<div class="live"></div>'
+if(!admin())body+=banner('403　当前为医院医师：仅可查询公司列表，无新增、编辑、删除入口（D02–D04 仅管理员）。')
+if(s08==='failed')body+=banner('500　请求失败（模拟），原列表与筛选条件已保留，请重试。','error')
+if(s08==='normal')body+=banner('正常路径：管理员查询、新增、编辑、删除；医师只读。D001 仍被引用，D004 可删除。','ok')
+body+='<div id="filters"><input id="kw" placeholder="公司名称关键词" value="'+safe(kw)+'"><button class="primary" onclick="query08()">查询</button><button onclick="kw=\'\';p=1;render08()">重置</button>'+(admin()?'<button class="primary push" onclick="edit08()">＋ 新增公司</button>':'')+'</div>'
+let list=companies.filter(c=>!kw||c.name.includes(kw)||c.id.includes(kw)),last=Math.max(1,Math.ceil(list.length/10));p=Math.min(last,Math.max(1,p))
+body+='<div style="overflow:auto"><table><thead><tr><th>公司编号</th><th>公司名称</th><th>联系电话</th><th>公司地址</th><th>公司简介</th><th>操作</th></tr></thead><tbody>'
+body+=list.slice((p-1)*10,p*10).map(c=>'<tr><td>'+safe(c.id)+'</td><td>'+safe(c.name)+'</td><td>'+safe(c.phone)+'</td><td>'+safe(c.address)+'</td><td>'+(c.intro?safe(c.intro):'<span class="muted">—</span>')+'</td><td>'+(admin()?'<button class="link" onclick="edit08(\''+c.id+'\')">编辑</button><button class="link red" onclick="del08(\''+c.id+'\')">删除</button>':'<span class="muted">只读</span>')+'</td></tr>').join('')||'<tr><td colspan="6">没有符合条件的公司，请调整筛选条件。</td></tr>'
+body+='</tbody></table></div><div class="row" style="margin-top:14px"><small>共 '+list.length+' 条　'+p+' / '+last+' 页</small><span class="push"><button onclick="turn(-1)" '+(p===1?'disabled':'')+'>上一页</button> <button onclick="turn(1)" '+(p===last?'disabled':'')+'>下一页</button></span></div></section>'
+body+='<section><h2>页面状态与接口对照</h2><table><thead><tr><th>状态</th><th>界面表现</th><th>接口契约</th></tr></thead><tbody>'+[
+['正常','列表 + 分页 + 新增/编辑/删除','D01 200 / D02 201 / D03 200 / D04 204'],
+['空结果','保留筛选框，表格提示调整条件','D01 200，total=0，records=[]'],
+['校验错误','定位到字段，保留已填内容','400，message + field'],
+['引用冲突','删除前预览引用，拒绝后不清空列表','409，referenceType + references'],
+['请求失败','提示重试，原列表保留','500，不返回内部细节']
+].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+'</tbody></table></section>'
+app.innerHTML=body
+if(s08==='empty'){$('kw').value='__无匹配__';kw='__无匹配__';render08OnceEmpty()}
+if(s08==='validate')edit08(null,true)
+if(s08==='conflict')del08('12')
+}
+function render08OnceEmpty(){let rows=app.querySelectorAll('tbody tr');app.querySelector('tbody').innerHTML='<tr><td colspan="6">没有符合条件的公司，请调整筛选条件。</td></tr>';app.querySelector('.row small').textContent='共 0 条　1 / 1 页'}
+function query08(){if(s08==='failed')return notice('请求失败（模拟），原列表已保留。','error');kw=$('kw').value.trim();p=1;s08='normal';render08()}
+function turn(d){let list=companies.filter(c=>!kw||c.name.includes(kw)||c.id.includes(kw)),last=Math.max(1,Math.ceil(list.length/10));p=Math.min(last,Math.max(1,p+d));render08()}
+function edit08(id,demo){
+if(!admin())return notice('403　医师无权新增或编辑公司（D02/D03）。','error')
+if(s08==='failed')return notice('请求失败（模拟），表单未提交。','error')
+let c=companies.find(x=>x.id===id)||{name:'',phone:'',address:'',intro:''}
+dlg.innerHTML='<h2>'+(id?'编辑公司':'新增公司')+'</h2><form id="f"><label>公司名称 companyName<input name="companyName" maxlength="100" value="'+safe(c.name)+'"></label><label>联系电话 phone<input name="phone" maxlength="32" value="'+safe(c.phone)+'"></label><label>公司地址 address<input name="address" maxlength="255" value="'+safe(c.address)+'"></label><label>公司简介 introduction（选填，≤500 字）<textarea name="introduction" maxlength="500" rows="3">'+safe(c.intro)+'</textarea></label><p id="err" class="red" role="alert"></p><div class="row"><button type="button" onclick="dlg.close()">取消</button><button class="primary">保存</button></div></form>'
+let f=$('f');f.onsubmit=e=>{e.preventDefault();let v=Object.fromEntries(new FormData(f));let err=checkCompany(v,id);if(err){$('err').textContent=err;return}if(id)Object.assign(c,{name:v.companyName,phone:v.phone,address:v.address,intro:v.introduction});else companies.unshift({id:String(100+companies.length),name:v.companyName,phone:v.phone,address:v.address,intro:v.introduction,refs:[]});dlg.close();s08='normal';render08();notice('已保存模拟记录，列表已刷新。','ok')}
+dlg.showModal();if(demo){f.companyName.value='';f.phone.value='';f.address.value='';f.introduction.value='';$('err').textContent='400　companyName、phone、address 均为必填，不能全为空格。';f.querySelector('label').className='err'}
+}
+function checkCompany(v,id){for(let k of ['companyName','phone','address'])if(!v[k].trim())return '400　'+k+' 不能为空（message + field='+k+'）';if(v.introduction.length>500)return '400　introduction 不能超过 500 字';if(companies.some(c=>c.id!==id&&c.name.toUpperCase()===v.companyName.trim().toUpperCase()))return '409　公司名称已存在，field=companyName';return ''}
+function del08(id){
+if(!admin())return notice('403　医师无权删除公司（D04）。','error')
+if(s08==='failed')return notice('请求失败（模拟），未发出删除请求。','error')
+let c=companies.find(x=>x.id===id);if(c.refs.length){dlg.innerHTML='<h2>无法删除 · 引用冲突</h2><p>公司 <b>'+safe(c.name)+'</b>（id='+safe(c.id)+'）仍被以下业务数据引用，D04 返回 409。</p><table><thead><tr><th>referenceType</th><th>references</th></tr></thead><tbody><tr><td>drug</td><td>'+safe(c.refs[0]||'—')+'</td></tr><tr><td>company_policy</td><td>'+safe(c.refs[1]||'—')+'</td></tr></tbody></table><p class="red">删除请求不会提交，列表保持原样。</p><div class="row"><button class="primary" onclick="dlg.close()">知道了</button></div>';dlg.showModal();return}
+dlg.innerHTML='<h2>删除确认</h2><p>确认删除公司 <b>'+safe(c.name)+'</b>（id='+safe(c.id)+'）？此操作仅模拟，不写入数据。</p><div class="row"><button type="button" onclick="dlg.close()">取消</button><button class="primary" onclick="doDel(\''+id+'\')">确认删除</button></div>';dlg.showModal()
+}
+function doDel(id){let i=companies.findIndex(x=>x.id===id);if(i>=0)companies.splice(i,1);dlg.close();s08='normal';p=1;render08();notice('204　已模拟删除公司，无响应正文。','ok')}
+function render09(){
+let body='<section><h1>09　管理员数据面板</h1><small>UC-04 · D05 GET /api/dashboard · 管理员专用；医师无菜单入口，直接请求返回 403</small>'+scen(['normal','empty','cached','failed','loading'],s09,'setS09')+'<div class="live"></div>'
+if(!admin()){body+=banner('403　医师无权访问数据面板（D05），菜单中不显示 09；若直接调用接口，服务端返回 {"message":"无权执行该操作"}。','error')+'</section>';app.innerHTML=body;return}
+if(s09==='failed'&&lastDash)body+=banner('500 / 503　统计加载失败且无可用缓存，请稍后重试；原数据保留，不清空。','error')
+if(s09==='cached')body+=banner('统计超时，展示上次缓存结果。snapshotTime='+(lastDash||dash).snapshotTime+'，cached=true。')
+if(s09==='normal')body+=banner('正常路径：四个数量、职称柱状图、科室饼图、最新资讯 5 条与更新时间。','ok')
+let d=s09==='empty'?{counts:{doctor:0,company:0,drug:0,saleLocation:0},titles:[],departments:[],news:[],snapshotTime:'—'}:lastDash||dash
+if(s09==='loading'){body+='<h2>加载中…</h2><div class="cards">'+Array.from({length:4},()=>'<div class="card"><div class="skeleton" style="width:50%"></div><div class="skeleton" style="width:80%"></div></div>').join('')+'</div><p class="muted">正在请求 GET /api/dashboard</p></section>';app.innerHTML=body;setTimeout(()=>{s09='normal';render09()},900);return}
+body+='<div class="row"><b>统计快照</b><small>snapshotTime：'+safe(d.snapshotTime)+'</small><button class="primary push" onclick="s09=\'loading\';render09()">刷新统计</button></div>'
+body+='<div class="cards">'+[['医师数量','doctor'],['医药公司','company'],['药品数量','drug'],['销售网点','saleLocation']].map(([t,k])=>'<div class="card"><span>'+t+'</span><b>'+d.counts[k]+'</b><small>数据源：'+(k==='doctor'?'doctor':k==='company'?'drugcompany':k==='drug'?'drug':'sale_location')+'</small></div>').join('')+'</div>'
+body+='<div class="charts"><div class="chart"><h2>职称分布</h2>'+(d.titles.length?d.titles.map(([t,n])=>'<div class="bar" title="点击跳转到 02 医师管理并筛选职称" onclick="jump(\'02 医师管理\',\'职称='+safe(t)+'\')"><span>'+safe(t)+'</span><i style="width:'+(n*16)+'px"></i><b>'+n+'</b></div>').join(''):'<p class="muted">暂无医师职称数据</p>')+'<small>点击柱条可跳转到 02 医师管理并带筛选条件。</small></div>'
+body+='<div class="chart"><h2>科室分布</h2>'+(d.departments.length?'<div class="pie"></div><div class="legend">'+d.departments.map(([t,n],i)=>'<span onclick="jump(\'02 医师管理\',\'科室='+safe(t)+'\')" style="cursor:pointer"><b style="background:'+['#007570','#1F3864','#6FA8C7','#A8C6D9','#D6E3EC'][i]+'"></b>'+safe(t)+' '+n+'%</span>').join('')+'</div>':'<p class="muted">暂无科室数据</p>')+'</div></div>'
+body+='<h3>最新资讯（最多 5 条 · 两类政策合并）</h3><ul class="news">'+(d.news.length?d.news.map(n=>'<li><span class="tag '+(n[0]==='company'?'company':'')+'">'+(n[0]==='company'?'公司政策':'医保政策')+'</span><span>'+safe(n[1])+'</span><span class="push muted">'+safe(n[2])+'</span></li>').join(''):'<li class="muted">暂无资讯</li>')+'</ul>'
+body+='<details><summary>查看 D05 响应示例</summary><pre>'+safe(JSON.stringify({counts:d.counts,titles:d.titles.map(x=>({title:x[0],count:x[1]})),departments:d.departments.map(x=>({department:x[0],percent:x[1]})),news:d.news.map(x=>({sourceType:x[0],title:x[1],publishDate:x[2]})),snapshotTime:d.snapshotTime,cached:s09==='cached',message:s09==='failed'?'统计超时，请稍后重试':undefined},null,2))+'</pre></details></section>'
+app.innerHTML=body;lastDash=d
+if(s09==='failed')notice('统计超时且无缓存，503 {"message":"统计超时，请稍后重试"}。','error')
+}
+function jump(p,f){notice('跳转 '+p+'，并带入筛选条件「'+f+'」（原型内以提示代替跳转）。')}
+$('role').onchange=()=>{dlg.close();page==='08'?render08():render09()}
+go(location.hash==='#09'?'09':'08')
+</script></html>
