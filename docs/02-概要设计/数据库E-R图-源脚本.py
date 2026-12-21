@@ -45,68 +45,71 @@ THEMES = {
     "orange": ("#B45309", "#FFF8EF", "#B45309"),
     "gray": ("#5B6B7C", "#F7F9FB", "#5B6B7C"),
 }
-BADGE = {"PK": "#B26A00", "FK": "#1D6F8B"}
+BADGE = {"PK": "#B26A00", "FK": "#1D6F8B", "UK": "#6B46C1"}
 
 # 表定义：(key, 中文名, 表名, 主题, x, y, [(key, 字段, 类型), ...])
 TABLES = {
     "city": ("城市", "city", "blue", 40, 40, [
-        ("PK", "city_code", "VARCHAR(12)"),
+        ("PK", "city_id", "BIGINT"),
+        ("UK", "city_code", "VARCHAR(12)"),
         ("", "city_name", "VARCHAR(80)"),
         ("", "remark", "VARCHAR(255)"),
     ]),
     "account": ("账号", "account", "blue", 360, 40, [
         ("PK", "id", "BIGINT UNSIGNED"),
-        ("", "username", "VARCHAR(50)"),
-        ("", "password_hash", "VARCHAR(100)"),
-        ("", "role", "VARCHAR(16)"),
-        ("", "status", "VARCHAR(16)"),
+        ("", "username", "VARCHAR(64)"),
+        ("", "password_hash", "VARCHAR(255)"),
+        ("", "role", "ENUM"),
+        ("", "status", "ENUM"),
+        ("", "token_version", "INT UNSIGNED"),
     ]),
     "doctor": ("医师", "doctor", "blue", 360, 260, [
         ("PK", "id", "BIGINT UNSIGNED"),
-        ("", "doctor_no", "VARCHAR(30)"),
-        ("", "name", "VARCHAR(50)"),
-        ("", "gender", "VARCHAR(10)"),
-        ("", "age", "TINYINT UNSIGNED"),
-        ("", "title", "VARCHAR(20)"),
-        ("", "department", "VARCHAR(20)"),
-        ("", "phone", "VARCHAR(20)"),
-        ("FK", "city_code", "VARCHAR(12)"),
         ("FK", "account_id", "BIGINT UNSIGNED"),
+        ("", "doctor_no", "VARCHAR(32)"),
+        ("", "name", "VARCHAR(64)"),
+        ("", "gender", "VARCHAR(12)"),
+        ("", "phone", "VARCHAR(11)"),
+        ("", "age", "INT UNSIGNED"),
+        ("FK", "city_code", "VARCHAR(12)"),
+        ("", "title", "VARCHAR(16)"),
+        ("", "department", "VARCHAR(16)"),
     ]),
-    "company": ("医药公司", "company", "green", 700, 40, [
-        ("PK", "id", "BIGINT UNSIGNED"),
-        ("", "name", "VARCHAR(100)"),
+    "company": ("医药公司", "drugcompany", "green", 700, 40, [
+        ("PK", "company_id", "BIGINT"),
+        ("UK", "company_name", "VARCHAR(100)"),
         ("", "phone", "VARCHAR(32)"),
         ("", "address", "VARCHAR(255)"),
-        ("", "description", "VARCHAR(500)"),
+        ("", "introduction", "TEXT"),
     ]),
     "company_policy": ("公司政策", "company_policy", "green", 700, 250, [
-        ("PK", "id", "BIGINT UNSIGNED"),
-        ("FK", "company_id", "BIGINT UNSIGNED"),
-        ("", "title", "VARCHAR(150)"),
-        ("", "content", "TEXT"),
+        ("PK", "id", "BIGINT"),
+        ("FK", "company_id", "BIGINT"),
+        ("", "title", "VARCHAR(255)"),
+        ("", "message", "TEXT"),
         ("", "publish_date", "DATE"),
     ]),
-    "insurance": ("医保政策", "medical_insurance_policy", "green", 1030, 460, [
-        ("PK", "id", "BIGINT UNSIGNED"),
-        ("", "name", "VARCHAR(150)"),
-        ("", "content", "TEXT"),
+    "insurance": ("医保政策", "medical_policy", "green", 1030, 460, [
+        ("PK", "id", "BIGINT"),
+        ("FK", "city_id", "BIGINT"),
+        ("", "title", "VARCHAR(255)"),
+        ("", "message", "TEXT"),
         ("", "category", "VARCHAR(10)"),
         ("", "reimbursement_rate", "DECIMAL(5,2)"),
         ("", "publish_date", "DATE"),
         ("", "effective_date", "DATE"),
     ]),
-    "medicine": ("药品", "medicine", "green", 700, 460, [
+    "medicine": ("药品", "drug", "green", 700, 460, [
         ("PK", "id", "BIGINT UNSIGNED"),
-        ("", "name", "VARCHAR(100)"),
-        ("", "spec", "VARCHAR(100)"),
+        ("", "drug_name", "VARCHAR(100)"),
+        ("", "specification", "VARCHAR(100)"),
         ("", "price", "DECIMAL(10,2)"),
-        ("FK", "company_id", "BIGINT UNSIGNED"),
-        ("FK", "insurance_policy_id", "BIGINT UNSIGNED"),
+        ("FK", "company_id", "BIGINT"),
+        ("FK", "insurance_policy_id", "BIGINT"),
         ("", "image_path", "VARCHAR(255)"),
     ]),
     "sale_location": ("销售地点", "sale_location", "blue", 40, 230, [
-        ("PK", "id", "BIGINT UNSIGNED"),
+        ("PK", "id", "BIGINT"),
         ("", "pharmacy_name", "VARCHAR(100)"),
         ("", "phone", "VARCHAR(32)"),
         ("", "address", "VARCHAR(255)"),
@@ -117,17 +120,12 @@ TABLES = {
     "sale_record": ("销售记录", "sale_record", "orange", 360, 560, [
         ("PK", "id", "BIGINT UNSIGNED"),
         ("FK", "doctor_id", "BIGINT UNSIGNED"),
-        ("FK", "medicine_id", "BIGINT UNSIGNED"),
-        ("FK", "location_id", "BIGINT UNSIGNED"),
-        ("", "sale_date", "DATE"),
-        ("", "quantity", "INT UNSIGNED"),
-        ("", "amount", "DECIMAL(10,2)"),
-        ("", "remark", "VARCHAR(255)"),
+        ("FK", "drug_id", "BIGINT UNSIGNED"),
+        ("FK", "location_id", "BIGINT"),
     ]),
     "required_material": ("必备材料", "required_material", "gray", 40, 520, [
         ("PK", "id", "BIGINT UNSIGNED"),
-        ("", "material_no", "VARCHAR(30)"),
-        ("", "title", "VARCHAR(150)"),
+        ("", "title", "VARCHAR(100)"),
         ("", "content", "TEXT"),
     ]),
 }
@@ -219,27 +217,28 @@ def route(points, tags):
 
 
 # 主外键关系与基数：先“1”端，后“N/0..1”端
-route([(300, 110), (338, 110), (338, 330), (360, 330)], [(316, 96, "1"), (338, 250, "N")])          # city 1 : N doctor
-route([(490, 189), (490, 260)], [(490, 207, "1"), (490, 237, "0..1")])                               # account 1 : 0..1 doctor
-route([(170, 147), (170, 230)], [(170, 162, "1"), (170, 207, "N")])                                   # city 1 : N sale_location
-route([(830, 189), (830, 250)], [(830, 205, "1"), (830, 231, "N")])                                   # company 1 : N company_policy
-route([(960, 115), (995, 115), (995, 530), (960, 530)], [(976, 100, "1"), (995, 495, "N")])            # company 1 : N medicine
-route([(1030, 560), (960, 560)], [(1014, 547, "1"), (978, 574, "N")])                                 # insurance 1 : N medicine
-route([(300, 335), (330, 335), (330, 660), (360, 660)], [(314, 322, "1"), (330, 610, "N")])            # sale_location 1 : N sale_record
-route([(490, 514), (490, 560)], [(490, 527, "1"), (490, 549, "N")])                                   # doctor 1 : N sale_record
-route([(700, 590), (670, 590), (670, 700), (620, 700)], [(683, 577, "1"), (670, 660, "N")])            # medicine 1 : N sale_record
+route([(300, 104), (338, 104), (338, 330), (360, 330)], [(316, 90, "1"), (338, 250, "N")])            # city 1 : N doctor
+route([(490, 210), (490, 260)], [(490, 222, "1"), (490, 244, "0..1")])                               # account 1 : 0..1 doctor
+route([(170, 168), (170, 230)], [(170, 186, "1"), (170, 212, "N")])                                   # city 1 : N sale_location
+route([(830, 189), (830, 250)], [(830, 205, "1"), (830, 231, "N")])                                   # drugcompany 1 : N company_policy
+route([(960, 115), (995, 115), (995, 530), (960, 530)], [(976, 100, "1"), (995, 495, "N")])            # drugcompany 1 : N drug
+route([(1030, 560), (960, 560)], [(1014, 547, "1"), (978, 574, "N")])                                 # medical_policy 1 : N drug
+route([(300, 335), (330, 335), (330, 600), (360, 600)], [(314, 322, "1"), (330, 574, "N")])            # sale_location 1 : N sale_record
+route([(490, 514), (490, 560)], [(490, 527, "1"), (490, 546, "N")])                                   # doctor 1 : N sale_record
+route([(700, 600), (680, 600), (680, 650), (620, 650)], [(683, 587, "1"), (668, 626, "N")])            # drug 1 : N sale_record
+route([(190, 40), (190, 26), (1160, 26), (1160, 460)], [(208, 36, "1"), (1160, 444, "0..1")])          # city 1 : N medical_policy (city_id 可空)
 
 # 独立表注记
 text(170, 660, "独立维护，不设外键", font(11), fill="#5B6B7C", anchor="mm")
 text(170, 678, "（按报销事项由管理员维护）", font(10), fill="#7A8A99", anchor="mm")
 
 # 底部说明
-rr(40, 806, 1320, 878, 8, fill="#F8FAFC", outline="#CBD5E1", width=1)
-text(56, 824, "说明：PK＝主键，FK＝外键；连线表示外键引用，两端“1 / N”“1 : 0..1”为基数；全部外键 ON DELETE RESTRICT，不级联删除（BR-02）.",
+rr(40, 802, 1320, 886, 8, fill="#F8FAFC", outline="#CBD5E1", width=1)
+text(56, 820, "说明：PK＝主键，FK＝外键，UK＝唯一键；连线表示外键引用，两端“1 / N”“1 : 0..1”为基数；全部外键 ON DELETE RESTRICT，不级联删除（BR-02）.",
      font(12), fill="#1B2A3A", anchor="lm")
-text(56, 850, "建表顺序（依赖前置）：city → account → doctor → company → company_policy → medical_insurance_policy → medicine / required_material / sale_location → sale_record",
+text(56, 844, "建表顺序（依赖前置）：city → account → doctor → drugcompany → company_policy → medical_policy → drug / required_material / sale_location → sale_record",
      font(11.5), fill="#334255", anchor="lm")
-text(56, 870, "实体与数据表一一对应：10 个实体 → 10 张主表；账号与医师为一对零或一，医师档案删除后账号停用保留。", font(10), fill="#7A8A99", anchor="lm")
+text(56, 866, "实体与数据表一一对应：10 个实体 → 10 张主表；账号与医师为一对零或一；公司、医保政策、网点为有符号 BIGINT，医师、药品为 BIGINT UNSIGNED。", font(10), fill="#7A8A99", anchor="lm")
 
 out = BASE / "数据库E-R图.png"
 im = im.resize((W, H), Image.LANCZOS)
