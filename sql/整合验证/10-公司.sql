@@ -5,6 +5,6 @@ CREATE TABLE drugcompany (
  phone VARCHAR(32) NOT NULL COMMENT '联系电话',
  address VARCHAR(255) NOT NULL COMMENT '经营地址',
  introduction TEXT NULL COMMENT '公司简介',
- KEY ix_company_name(company_name),
+ UNIQUE KEY uk_company_name(company_name),
  CHECK (CHAR_LENGTH(TRIM(company_name))>0 AND CHAR_LENGTH(TRIM(phone))>0 AND CHAR_LENGTH(TRIM(address))>0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='医药公司';
