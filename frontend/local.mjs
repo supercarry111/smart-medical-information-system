@@ -3,7 +3,10 @@ import {readFileSync,existsSync} from 'node:fs'
 import {parseEnv} from 'node:util'
 const file=new URL('../.env.amap.local',import.meta.url)
 const config=existsSync(file)?parseEnv(readFileSync(file,'utf8')):{}
-const host='127.0.0.1:18709'
+const scale=process.env.MED_SCALE==='1'
+const port=scale?18719:18709
+const build=scale?'./target/scale':'./dist'
+const host='127.0.0.1:'+port
 const origin='http://'+host
 const session=process.env.MED_LOCAL_SESSION
 if(!session) throw Error('Start with the local test session')
@@ -21,12 +24,15 @@ createServer(async(req,res)=>{
     if(path==='/' && req.method==='GET'){
       const key=/^[a-z0-9]+$/i.test(config.AMAP_KEY||'') && config.AMAP_JSCODE?config.AMAP_KEY:''
       const role=process.env.MED_LOCAL_ROLE==='DOCTOR'?'DOCTOR':'ADMIN'
-      return end(200,readFileSync(new URL('./dist/index.html',import.meta.url),'utf8')
-        .replace('<head>','<head><meta name="amap-key" content="'+key+'"><meta name="catalog-role" content="'+role+'">'),'text/html; charset=utf-8')
+      const preload=role==='ADMIN' && key
+        ? '<link rel="preload" as="script" href="https://webapi.amap.com/maps?v=2.0&amp;key='+key+'">'
+        : ''
+      return end(200,readFileSync(new URL(build+'/index.html',import.meta.url),'utf8')
+        .replace('<head>','<head>'+preload+'<meta name="amap-key" content="'+key+'"><meta name="catalog-role" content="'+role+'">'),'text/html; charset=utf-8')
     }
     if(/^\/assets\/[\w-]+\.(js|css|woff2?|ttf)$/.test(path)){
       const type={js:'text/javascript',css:'text/css',ttf:'font/ttf',woff:'font/woff',woff2:'font/woff2'}[path.split('.').pop()]
-      return end(200,readFileSync(new URL('./dist'+path,import.meta.url)),type)
+      return end(200,readFileSync(new URL(build+path,import.meta.url)),type)
     }
     let response
     if(path.startsWith('/_AMapService/') && config.AMAP_JSCODE && req.method==='GET'){
@@ -37,7 +43,7 @@ createServer(async(req,res)=>{
       response=await fetch(dest,{redirect:'error',signal:AbortSignal.timeout(10000)})
     }else if(path.startsWith('/api/') || path.startsWith('/uploads/drugs/')){
       if(req.method!=='GET' && req.headers.origin!==origin)return end(403)
-      response=await fetch('http://127.0.0.1:18708'+path+url.search,{
+      response=await fetch('http://127.0.0.1:'+(port-1)+path+url.search,{
         method:req.method,redirect:'error',headers:{'X-Local-Session':session,'Content-Type':req.headers['content-type']||'application/json'},
         body:['POST','PUT'].includes(req.method)?req:undefined,duplex:'half',signal:AbortSignal.timeout(20000)})
     }else return end(404)
@@ -45,4 +51,4 @@ createServer(async(req,res)=>{
     if(config.AMAP_JSCODE && data.includes(config.AMAP_JSCODE))return end(502)
     end(response.status,data,response.headers.get('content-type')||'application/octet-stream')
   }catch{end(502)}
-}).listen(18709,'127.0.0.1',()=>console.log(origin))
+}).listen(port,'127.0.0.1',()=>console.log(origin))

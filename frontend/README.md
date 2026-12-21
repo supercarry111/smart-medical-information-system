@@ -14,3 +14,23 @@ Vue 2.6.11、Element UI 2.4.5 按课程技术栈。进入 frontend 后 npm ci、
 B01–10 使用主源码中的控制器与 MyBatis。图片请求通过带身份的 HTTP 客户端读取 /uploads/drugs 下的文件，展示使用临时对象地址。正式服务需配置上传目录、大小限制和静态资源访问规则。前端直接对接 /api/companies、/api/insurance-policies、/api/cities、/api/sale-locations。测试环境由 src/test 下的 LocalReferences 提供所需字段和网点读写，未覆盖其他成员全部接口。列表按 10 条分页，点位不分页。网点使用 GCJ-02，先经后纬。
 
 integration.py、local.mjs 及测试 Java 入口限本地联调。它们使用服务器指定的测试角色，不能替代团队登录、真实令牌、生产反向代理或正式权限验收。课程依赖版本较旧，仅在隔离环境运行。
+
+## 规模测试
+
+在仓库根目录的独立 PowerShell 窗口运行以下两行。需要与普通联调相同的环境。测试模式使用前端 18719、后端 18718 和独立构建目录 target/scale，不占用普通演示服务端口。
+
+~~~powershell
+$env:MED_SCALE='1'
+.\start-catalog.cmd
+~~~
+
+等待页面就绪后，在配置了 Playwright 和 Edge 的另一个终端从仓库根目录执行。缺少测试依赖时可在 frontend 目录用 npm install --no-save --package-lock=false playwright 临时安装。
+
+~~~powershell
+node frontend/tests/catalog.cjs cold
+node frontend/tests/catalog.cjs admin
+~~~
+
+cold 在独立浏览器上下文清 HTTP 缓存并直开地图五次。admin 会在测试库编辑样本、添加和删除边界记录，请勿用于正式数据。各项输出毫秒数，按最大值判定。首次启动需允许访问高德服务。关闭测试服务时按 Ctrl+C，再次运行将建立全新库。
+
+验证医师时，在启动窗口保留 MED_SCALE=1，另设 $env:MED_LOCAL_ROLE='DOCTOR' 后重新启动，在另一终端执行 node frontend/tests/catalog.cjs doctor。普通演示建议另开干净终端启动，不设置上述变量。

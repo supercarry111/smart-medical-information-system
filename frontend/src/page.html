@@ -1,7 +1,7 @@
-<div class="shell">
+<div class="shell" :aria-busy="busy">
 <header><div class="bar"><strong><i>✚</i> 慧医</strong><nav><a v-for="(label,key) in names" :key="key" :href="'#'+key" :class="{active:key===tab}">{{label}}</a></nav><span>{{admin?'管理员':'医师'}}</span></div></header>
 <main>
-<div class="line"><div><small>智慧数字医疗信息管理系统</small><h1>{{names[tab]}}</h1></div>
+<div class="line"><div><small>智慧数字医疗信息管理系统</small><h1>{{names[tab]}} <span class="badge">{{total}} {{drug?'种':material?'项':'家'}}</span></h1></div>
 <button class="primary" v-if="admin" @click="open()">＋ 新增{{noun}}</button></div>
 <section>
 <form class="tools" @submit.prevent="search">
@@ -12,8 +12,8 @@
 <p class="warn" v-if="notice">{{notice}}</p>
 <div v-if="problem" class="empty">{{problem}} <button @click="load()">重试</button></div>
 <template v-else-if="map">
-<div class="line strip"><span>{{picking?'请点击地图空白位置取点':'高德地图 · 点击标记编辑网点'}}　{{points.length}} 个点位</span><button @click="picking=!picking">{{picking?'取消选点':'选点新增'}}</button></div>
-<point-map :points="points" :picking="picking" @failed="fallback" @edit="open" @pick="open"/>
+<div class="line strip"><span>{{picking?'请点击地图空白位置取点':'高德地图 · 数字展开附近药店，单点编辑'}}　{{points.length}} 个点位</span><button @click="picking=!picking">{{picking?'取消选点':'选点新增'}}</button></div>
+<point-map :focus-id="focusId" :points="points" :picking="picking" @failed="fallback" @edit="open" @pick="open"/>
 </template>
 <div v-else class="scroll">
 <table><thead><tr>
@@ -29,11 +29,11 @@
 <template v-else><td>{{r.pharmacyName}}</td><td>{{r.cityName}}</td><td>{{r.address}}</td><td>{{r.phone||'—'}}</td></template>
 <td v-if="!place||admin" class="actions"><button v-if="drug" @click="open(r,'查看')">详情</button>
 <button v-if="material" @click="expanded=expanded===r.id?null:r.id">{{expanded===r.id?'收起':'展开正文'}}</button>
-<button v-if="admin" @click="open(r)">编辑</button><button v-if="admin&&!place" class="danger" @click="remove(r)">删除</button></td></tr>
+<button v-if="admin&&place" @click="toggle(r.id)">地图定位</button><button v-if="admin" @click="open(r)">编辑</button><button v-if="admin&&!place" class="danger" @click="remove(r)">删除</button></td></tr>
 </template></tbody></table>
 </div>
 <div v-if="busy" role="status" class="empty">正在加载…</div>
-<div v-else-if="!total&&!problem" class="empty">暂无匹配记录</div>
+<div v-else-if="!total&&!problem" class="empty">没有找到匹配记录，试试更短的关键词或清空筛选</div>
 <footer v-if="!map&&!problem" class="line"><span>共 {{total}} 条</span>
 <el-pagination background layout="prev,pager,next" :current-page="page" :page-size="10" :total="total" @current-change="load"/></footer>
 </section></main>
@@ -48,7 +48,7 @@
 <div class="pair"><label>所属公司<input v-if="view" :value="form.companyName"><select v-else name="companyId" v-model="form.companyId" required><option v-for="c in companies" :value="c.id">{{c.companyName}}</option></select></label>
 <label>医保政策<input v-if="view" :value="form.insurancePolicyName"><select v-else name="insurancePolicyId" v-model="form.insurancePolicyId" required><option v-for="p in policies" :value="p.id">{{p.title}}</option></select></label></div>
 <label v-if="!view">药品图片 · JPG / PNG，最大 5 MiB，留空保留原图<input type="file" :disabled="checking" accept="image/jpeg,image/png" @change="choose"></label>
-<img v-if="preview" :src="preview" alt="药品图片"><span v-else-if="view">暂无图片</span>
+<img v-if="preview" :src="preview" alt="药品图片" :class="{zoomed}" @click="zoomed=!zoomed" title="点击切换图片大小"><span v-else-if="view">暂无图片</span>
 </template>
 <template v-else-if="material">
 <label>报销事项<input name="title" v-model.trim="form.title" required maxlength="100"></label>

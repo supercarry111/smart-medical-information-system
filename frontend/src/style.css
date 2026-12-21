@@ -52,3 +52,20 @@ img[alt="药品图片"]{max-width:100%;max-height:180px}
 .picking,.picking *{cursor:crosshair!important}
 .strip{background:#f4f8fc;padding-block:10px}
 @media(max-width:730px){.bar{flex-wrap:wrap;padding-top:14px}nav{order:3;width:100%;margin:0;justify-content:space-between}a{padding:9px 4px}main{padding-top:20px}h1{font-size:24px}.tools,footer{padding:14px}.tools input{flex:auto}.pair{grid-template-columns:1fr}.line{flex-wrap:wrap}.body{max-width:220px}}
+
+.badge{display:inline-block;vertical-align:middle;background:#d9efed;color:#11645e;border-radius:24px;font:600 14px/26px sans-serif;padding:0 12px}
+.single-pin,.cluster{display:grid;place-items:center;width:30px;height:30px;padding:0;border:2px solid white;border-radius:50%;background:#1169ac;color:white;font:bold 22px/1 sans-serif;box-shadow:0 2px 8px #0f365955}
+.cluster{background:#087c74;font-size:14px;outline:5px solid #0b998633}
+.single-pin:hover,.cluster:hover{background:#122f53}
+.point-card{position:absolute;left:16px;top:16px;background:white;padding:18px;border-radius:12px;display:grid;gap:9px;width:min(260px,85%);max-height:70%;overflow:auto;box-shadow:0 4px 18px #18314f33;z-index:200;overflow-wrap:anywhere}
+.point-card span{font-size:13px;color:#526884}
+.dismiss{position:absolute;right:6px;top:5px;border:none;padding:1px 8px}
+.tools button:focus-visible,.actions button:focus-visible,a:focus-visible{outline:3px solid #22b7aa}
+.shell[aria-busy=true] section{border-top-color:#1aaf9c}
+tbody b{color:#144671}
+dialog img{border-radius:10px;object-fit:contain}
+
+@media(max-width:730px){.strip{font-size:13px}.map{height:60vh}.point-card{top:8px;left:8px;max-height:55%}}
+
+dialog img[alt="药品图片"]{cursor:zoom-in}
+dialog img.zoomed{max-height:65vh;width:100%;cursor:zoom-out}

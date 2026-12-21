@@ -6,7 +6,7 @@ import MessageBox from 'element-ui/lib/message-box'
 import 'element-ui/lib/theme-chalk/index.css'
 import './style.css'
 import {catalogApi} from './api/catalog'
-import PointMap from './point-map'
+import PointMap,{sdk} from './point-map'
 import template from './page.html?raw'
 
 Vue.use(Pagination)
@@ -30,8 +30,8 @@ new Vue({
   el:'#app',template,components:{PointMap},
   data:()=>({names,tab:route(),admin:meta('catalog-role')==='ADMIN',draft:'',keyword:'',cityCode:'',
     page:1,total:0,rows:[],busy:false,problem:'',notice:'',version:0,expanded:null,
-    companies:[],policies:[],cities:[],map:false,picking:false,points:[],
-    form:{},mode:'',file:null,checking:false,invalid:false,preview:'',saving:false,issue:'',uncertain:false}),
+    companies:[],policies:[],cities:[],map:false,focusId:null,picking:false,points:[],
+    form:{},mode:'',file:null,checking:false,invalid:false,preview:'',zoomed:false,saving:false,issue:'',uncertain:false}),
   computed:{
     drug(){return this.tab==='drugs'}, material(){return this.tab==='materials'},
     place(){return this.tab==='locations'}, noun(){return this.drug?'药品':this.material?'材料':'网点'},
@@ -40,6 +40,12 @@ new Vue({
   mounted(){
     window.addEventListener('hashchange',this.navigate)
     this.navigate()
+    if(this.admin && !this.place && meta('amap-key')){
+      // Warm the SDK after the initial screen, without requesting location or creating a map.
+      const warm=()=>sdk().catch(()=>{})
+      if(window.requestIdleCallback)window.requestIdleCallback(warm,{timeout:2000})
+      else setTimeout(warm,800)
+    }
   },
   methods:{
     async navigate(){
@@ -55,7 +61,7 @@ new Vue({
     clear(){this.cityCode=this.draft='';this.search()},
     async load(page=this.page){
       const v=++this.version
-      this.page=page;this.busy=true;this.problem='';this.expanded=null;this.picking=false
+      this.focusId=null;this.page=page;this.busy=true;this.problem='';this.expanded=null;this.picking=false
       const params={page,pageSize:10,keyword:this.keyword}
       if(this.place)params.cityCode=this.cityCode
       try{
@@ -74,10 +80,15 @@ new Vue({
       }finally{if(v===this.version)this.busy=false}
     },
     fallback(msg){this.map=this.picking=false;this.notice=msg+'，已返回列表，可手填坐标。'},
-    toggle(){this.notice='';this.map=!this.map;this.load()},
+    toggle(id=null){
+      this.notice='';this.map=!this.map
+      this.points=[]
+      this.load()
+      this.focusId=typeof id==='string'?id:null
+    },
     resetImage(){
       if(this.preview)URL.revokeObjectURL(this.preview)
-      this.preview='';this.file=null
+      this.preview='';this.zoomed=false;this.file=null
     },
     async open(row={},mode='编辑'){
       if(this.$refs.modal.open || this.saving)return

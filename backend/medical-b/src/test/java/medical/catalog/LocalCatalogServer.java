@@ -42,7 +42,7 @@ public class LocalCatalogServer {
         beans.registerSingleton("multipartResolver",new StandardServletMultipartResolver());
         var server=new Tomcat();
         server.setBaseDir(root.toString());
-        server.setPort(18708);
+        server.setPort("1".equals(System.getenv("MED_SCALE")) ? 18718 : 18708);
         server.getConnector().setProperty("address","127.0.0.1");
         var context=server.addContext("",root.toString());
         var servlet=Tomcat.addServlet(context,"mvc",new DispatcherServlet(spring){
