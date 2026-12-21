@@ -1,4 +1,4 @@
--- MySQL 8.0.18+ | 先创建 city(city_code VARCHAR(12) PRIMARY KEY)，字符集与下表一致
+-- MySQL 8.0.18+ | 先创建 city(city_id 主键，city_code VARCHAR(12) UNIQUE KEY)，字符集与下表一致
 -- 销售记录由数据库统稿人建表，doctor_id BIGINT UNSIGNED REFERENCES doctor(id) ON DELETE RESTRICT
 CREATE TABLE account (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '账号主键',
