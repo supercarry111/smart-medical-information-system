@@ -11,7 +11,8 @@ export function sdk(){
     const timer=setTimeout(fail,15000)
     script.onerror=()=>{clearTimeout(timer);fail()}
     script.onload=()=>{clearTimeout(timer);window.AMap?.Map?resolve(window.AMap):fail()}
-    script.src='https://webapi.amap.com/maps?v=2.0&key='+encodeURIComponent(key)
+    script.src=document.querySelector('meta[name="map-sdk"]')?.content==='/map-sdk.js'
+      ? '/map-sdk.js' : 'https://webapi.amap.com/maps?v=2.0&plugin=WebGLRender&key='+encodeURIComponent(key)
     document.head.appendChild(script)
   })
   return loading

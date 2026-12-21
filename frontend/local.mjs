@@ -8,6 +8,29 @@ const port=scale?18719:18709
 const build=scale?'./target/scale':'./dist'
 const host='127.0.0.1:'+port
 const origin='http://'+host
+// A single in-memory representation for this local key. Revalidate on every load.
+const mapEnabled=config.AMAP_KEY && config.AMAP_JSCODE && process.env.MED_LOCAL_ROLE!=='DOCTOR'
+let sdk
+async function validatedSdk(){
+  const previous=sdk
+  const url=new URL('https://webapi.amap.com/maps')
+  url.searchParams.set('v','2.0')
+  url.searchParams.set('plugin','WebGLRender')
+  url.searchParams.set('key',config.AMAP_KEY)
+  const response=await fetch(url,{
+    headers:previous?{'If-None-Match':previous.tag}:{},
+    redirect:'error',signal:AbortSignal.timeout(11000)
+  })
+  if(response.status===304 && previous)return previous.bytes
+  if(response.status!==200 || !/javascript/i.test(response.headers.get('content-type')||''))throw Error('SDK unavailable')
+  const bytes=Buffer.from(await response.arrayBuffer())
+  if(bytes.includes(config.AMAP_JSCODE))throw Error('Invalid SDK')
+  const tag=response.headers.get('etag')
+  sdk=tag && !/no-store/i.test(response.headers.get('cache-control')||'')?{tag,bytes}:undefined
+  return bytes
+}
+// Start concurrently with the local Java test service. Never serve a stale copy on error.
+const bootstrap=mapEnabled?validatedSdk().then(()=>{},()=>{}):Promise.resolve()
 const session=process.env.MED_LOCAL_SESSION
 if(!session) throw Error('Start with the local test session')
 createServer(async(req,res)=>{
@@ -21,14 +44,19 @@ createServer(async(req,res)=>{
     const url=new URL(req.url,origin)
     if(url.origin!==origin)return end(403)
     const path=url.pathname
+    if(path==='/map-sdk.js' && req.method==='GET' && mapEnabled){
+      await bootstrap
+      const bytes=await validatedSdk()
+      return end(200,bytes,'application/javascript; charset=utf-8')
+    }
     if(path==='/' && req.method==='GET'){
       const key=/^[a-z0-9]+$/i.test(config.AMAP_KEY||'') && config.AMAP_JSCODE?config.AMAP_KEY:''
       const role=process.env.MED_LOCAL_ROLE==='DOCTOR'?'DOCTOR':'ADMIN'
       const preload=role==='ADMIN' && key
-        ? '<link rel="preload" as="script" href="https://webapi.amap.com/maps?v=2.0&amp;key='+key+'">'
+        ? '<link rel="preload" as="script" href="/map-sdk.js"><link rel="preconnect" href="https://jsapi.amap.com" crossorigin><link rel="preconnect" href="https://o4.amap.com" crossorigin>'
         : ''
       return end(200,readFileSync(new URL(build+'/index.html',import.meta.url),'utf8')
-        .replace('<head>','<head>'+preload+'<meta name="amap-key" content="'+key+'"><meta name="catalog-role" content="'+role+'">'),'text/html; charset=utf-8')
+        .replace('<head>','<head>'+preload+'<meta name="map-sdk" content="/map-sdk.js"><meta name="amap-key" content="'+key+'"><meta name="catalog-role" content="'+role+'">'),'text/html; charset=utf-8')
     }
     if(/^\/assets\/[\w-]+\.(js|css|woff2?|ttf)$/.test(path)){
       const type={js:'text/javascript',css:'text/css',ttf:'font/ttf',woff:'font/woff',woff2:'font/woff2'}[path.split('.').pop()]
