@@ -78,8 +78,15 @@ class CatalogTest {
         admin(multipart(path).file(drug(99)).file(file).with(r->{r.setMethod("PUT");return r;}),400);
         try(var files=Files.list(dir.resolve("drugs"))){assertEquals(1,files.count());}
         assertEquals(image,admin(multipart(path).file(drug(1)).with(r->{r.setMethod("PUT");return r;}),200).get("imagePath").asText());
-        admin(delete(path),204);
+        assertTrue(Files.exists(dir.resolve(image)), "Rollback must keep the old file");
+        String replacement=admin(multipart(path).file(drug(1)).file(file)
+            .with(r->{r.setMethod("PUT");return r;}),200).get("imagePath").asText();
+        assertNotEquals(image,replacement);
         assertFalse(Files.exists(dir.resolve(image)));
+        assertTrue(Files.exists(dir.resolve(replacement)));
+        assertEquals(replacement,admin(get(path),200).get("imagePath").asText());
+        admin(delete(path),204);
+        assertFalse(Files.exists(dir.resolve(replacement)));
         admin(get(path),404);
         String body="{\"title\":\"Example\",\"content\":\"Receipt\"}";
         var mid=admin(post(m).contentType("application/json").content(body),201).get("id").asText();
@@ -90,5 +97,21 @@ class CatalogTest {
         admin(delete(m+"/"+mid),404);
         assertEquals(1,admin(get(points+"?cityCode=330100"),200).size());
         assertEquals(0,admin(get(points+"?cityCode=330200"),200).size());
+
+        // B10 must return all matching markers even across a ten-row list boundary.
+        var jdbc=new org.springframework.jdbc.core.JdbcTemplate(ds);
+        for(int i=1;i<=10;i++){
+            jdbc.update("INSERT INTO sale_location(pharmacy_name,address,city_code,longitude,latitude) "
+                + "VALUES(?,?,'330100',?,30.2)", "Demo "+i, "Sample Road",120+i/100.0);
+        }
+        var all=admin(get(points).param("cityCode","330100"),200);
+        assertEquals(11,all.size());
+        Set<String> ids=new HashSet<>();
+        for(var marker:all){
+            assertTrue(marker.path("id").isTextual());
+            assertTrue(ids.add(marker.get("id").asText()));
+        }
+        assertEquals(10,admin(get(points).param("cityCode","330100").param("keyword","Road"),200).size());
+        assertEquals(0,admin(get(points).param("cityCode","330200").param("keyword","Road"),200).size());
     }
 }
