@@ -108,7 +108,20 @@ function render(){
  }
  for(const r of hits.slice((page-1)*size,page*size)){
   const tr=list.insertRow();
-  for(const val of [r.id,r.title,r.content])tr.insertCell().textContent=val;
+  for(const val of [r.id,r.title])tr.insertCell().textContent=val;
+  const body=tr.insertCell();
+  const preview=document.createElement('span');
+  preview.textContent=r.content.length>36?r.content.slice(0,36)+'…':r.content;
+  body.append(preview);
+  button(body,'展开正文',()=>{
+   const dlg=$('modal');
+   $('heading').textContent='材料详情';
+   $('summary').textContent='编号 '+r.id+'　'+r.title+'\n'+r.content;
+   $('fields').hidden=$('save').hidden=true;
+   $('problem').textContent='';
+   $('cancel').hidden=false;$('cancel').textContent='关闭';
+   dlg.showModal();
+  });
   if(admin){
    const cell=tr.insertCell();
    button(cell,'编辑',()=>openForm('edit',r));
@@ -140,6 +153,7 @@ $('forbid').onclick=()=>notify('403 · 医师没有新增、编辑或删除权�
 $('add').onclick=()=>openForm('add');
 function openForm(mode,r){
  if(!admin||expired)return;
+ $('save').hidden=false;$('cancel').textContent='取消';
  action=mode;record=r;pending=null;notify();
  const remove=mode==='delete';
  $('heading').textContent={add:'新增材料',edit:'编辑材料',delete:'确认删除材料？'}[mode];
@@ -179,9 +193,9 @@ $('edit').onsubmit=e=>{
  if(!admin||expired)return;
  const title=$('title').value.trim(),content=$('content').value.trim();
  if(action!=='delete'){
-  $('titleError').textContent=title?'':'请输入材料标题';
-  $('contentError').textContent=content?'':'请输入材料内容';
-  if(!title||!content){$(title?'content':'title').focus();return}
+  $('titleError').textContent=!title?'请输入材料标题':Array.from(title).length>100?'标题最多100字':'';
+  $('contentError').textContent=!content?'请输入材料内容':Array.from(content).length>4000?'内容最多4000字':'';
+  if($('titleError').textContent||$('contentError').textContent){$($('titleError').textContent?'title':'content').focus();return}
  }
  const fault=$('fault').value;
  if(fault!=='read')$('fault').value='';
