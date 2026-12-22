@@ -1,24 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Microsoft YaHei, sans-serif" text-anchor="middle">
-<title>包图　｜　页面请求与后端依赖</title>
-<defs><marker id="end" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="#38617e"/></marker></defs>
-<rect width="1200" height="630" fill="#f5f8fb"/>
-<text x="44" y="50" font-size="28" font-weight="bold" fill="#1f3864" text-anchor="start">包图　｜　页面请求与后端依赖</text>
-<text x="44" y="86" font-size="18" fill="#486078" text-anchor="start">箭头从调用方指向被调用方。前端通过 HTTP 接口访问后端，鉴权先于业务处理。</text>
-<g transform="translate(180 185)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="#e3f4f1" stroke="#31857d" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">views / router</text><text y="28" font-size="17" fill="#344e65">角色路由 · Vuex 保存筛选条件</text></g>
-<g transform="translate(600 185)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="white" stroke="#8ca5bf" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">api</text><text y="28" font-size="17" fill="#344e65">Axios 请求与错误处理</text></g>
-<g transform="translate(1020 185)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="white" stroke="#8ca5bf" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">security</text><text y="28" font-size="17" fill="#344e65">校验令牌和角色</text></g>
-<g transform="translate(1020 360)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="white" stroke="#8ca5bf" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">controller</text><text y="28" font-size="17" fill="#344e65">解析路径与校验请求体</text></g>
-<g transform="translate(600 360)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="white" stroke="#8ca5bf" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">service</text><text y="28" font-size="17" fill="#344e65">业务规则与事务</text></g>
-<g transform="translate(180 360)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="#e3f4f1" stroke="#31857d" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">mapper</text><text y="28" font-size="17" fill="#344e65">MyBatis 查询及写入</text></g>
-<g transform="translate(180 535)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="#e3f4f1" stroke="#31857d" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">entity</text><text y="28" font-size="17" fill="#344e65">持久化对象</text></g>
-<g transform="translate(600 535)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="white" stroke="#8ca5bf" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">storage</text><text y="28" font-size="17" fill="#344e65">药品图片读写 · 共用包</text></g>
-<g transform="translate(1020 535)"><rect x="-149" y="-54" width="298" height="108" rx="12" fill="white" stroke="#8ca5bf" stroke-width="2"/><text y="-6" font-size="22" font-weight="bold" fill="#1f3864">dto / vo</text><text y="28" font-size="17" fill="#344e65">表单输入 · 医师列表四字段</text></g>
-<path d="M330 185 h118" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="390" y="174" text-anchor="middle" font-size="16" fill="#274f70">调用</text>
-<path d="M750 185 h118" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="810" y="174" text-anchor="middle" font-size="16" fill="#274f70">HTTP(S)</text>
-<path d="M1020 240 v63" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="1035" y="278" text-anchor="start" font-size="16" fill="#274f70">鉴权通过</text>
-<path d="M870 360 h-118" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="810" y="349" text-anchor="middle" font-size="16" fill="#274f70">调用</text>
-<path d="M450 360 h-118" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="390" y="349" text-anchor="middle" font-size="16" fill="#274f70">读写</text>
-<path d="M180 415 v63" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="195" y="453" text-anchor="start" font-size="16" fill="#274f70">映射</text>
-<path d="M600 415 v63" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="615" y="453" text-anchor="start" font-size="16" fill="#274f70">仅图片业务</text>
-<path d="M1020 415 v63" stroke="#38617e" stroke-width="2" marker-end="url(#end)"/><text x="1035" y="453" text-anchor="start" font-size="16" fill="#274f70">输入与输出</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="820" viewBox="0 0 1160 820"><title>UC-03    前后端包结构与依赖方向</title><defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M1 1L9 5L1 9" stroke="#365676" fill="none"/></marker><marker id="r" markerWidth="13" markerHeight="13" refX="12" refY="6" orient="auto"><path d="M1 1L12 6L1 11Z" stroke="#365676" fill="white"/></marker></defs><rect width="100%" height="100%" fill="white"/><g font-family="Microsoft YaHei, sans-serif" fill="#183955">
+<text x="35" y="44" font-size="25" font-weight="700">UC-03    前后端包结构与依赖方向</text>
+<rect x="34" y="81" width="85" height="19" fill="#d1e3ef" stroke="#456784" stroke-width="1.6"/>
+<rect x="34" y="100" width="1090" height="154" fill="#f3f8fc" stroke="#456784" stroke-width="1.6"/>
+<text x="48" y="128" font-size="18" font-weight="700">frontend</text>
+<rect x="80" y="153" width="80.0" height="19" fill="#d1e3ef" stroke="#456784" stroke-width="1.6"/>
+<rect x="80" y="172" width="160" height="52" fill="#fff" stroke="#456784" stroke-width="1.6"/>
+<text x="94" y="200" font-size="18" font-weight="700">views</text>
+<rect x="400" y="153" width="77.5" height="19" fill="#d1e3ef" stroke="#456784" stroke-width="1.6"/>
+<rect x="400" y="172" width="155" height="52" fill="#fff" stroke="#456784" stroke-width="1.6"/>
+<text x="414" y="200" font-size="18" font-weight="700">store</text>
+<rect x="730" y="153" width="77.5" height="19" fill="#d1e3ef" stroke="#456784" stroke-width="1.6"/>
+<rect x="730" y="172" width="155" height="52" fill="#fff" stroke="#456784" stroke-width="1.6"/>
+<text x="744" y="200" font-size="18" font-weight="700">api</text>
+<path d="M240 198H400" stroke="#365676" stroke-width="2" fill="none" marker-end="url(#a)" stroke-dasharray="8 5"/>
+<path d="M555 198H730" stroke="#365676" stroke-width="2" fill="none" marker-end="url(#a)" stroke-dasharray="8 5"/>
+<rect x="34" y="286" width="85" height="19" fill="#d1e3ef" stroke="#456784" stroke-width="1.6"/>
+<rect x="34" y="305" width="1090" height="444" fill="#f3f8fc" stroke="#456784" stroke-width="1.6"/>
+<text x="48" y="333" font-size="18" font-weight="700">medical.salelocation</text>
+<rect x="68" y="406" width="77.5" height="19" fill="#d1e3ef" stroke="#456784" stroke-width="1.6"/>
+<rect x="68" y="425" width="155" height="53" fill="#fff" stroke="#456784" stroke-width="1.6"/>
+<text x="82" y="453" font-size="18" font-weight="700">controller</text>
+<rect x="335" y="361" width="85" height="19" fill="#d1e3ef" stroke="#456784" stroke-width="1.6"/>
+<rect x="335" y="380" width="380" height="136" fill="#f3f8fc" stroke="#456784" stroke-width="1.6"/>
+<text x="349" y="408" font-size="18" font-weight="700">service</text>
+<rect x="509" y="422" width="83.0" height="19" fill="#d1e3ef" stroke="#456784" stroke-width="1.6"/>
+<rect x="509" y="441" width="166" height="51" fill="#fff" stroke="#456784" stroke-width="1.6"/>
+<text x="523" y="469" font-size="18" font-weight="700">impl</text>
+<rect x="825" y="402" width="80.0" height="19" fill="#d1e3ef" stroke="#456784" stroke-width="1.6"/>
+<rect x="825" y="421" width="160" height="54" fill="#fff" stroke="#456784" stroke-width="1.6"/>
+<text x="839" y="449" font-size="18" font-weight="700">mapper</text>
+<rect x="70" y="651" width="77.5" height="19" fill="#d1e3ef" stroke="#456784" stroke-width="1.6"/>
+<rect x="70" y="670" width="155" height="52" fill="#fff" stroke="#456784" stroke-width="1.6"/>
+<text x="84" y="698" font-size="18" font-weight="700">dto</text>
+<rect x="350" y="651" width="80.0" height="19" fill="#d1e3ef" stroke="#456784" stroke-width="1.6"/>
+<rect x="350" y="670" width="160" height="52" fill="#fff" stroke="#456784" stroke-width="1.6"/>
+<text x="364" y="698" font-size="18" font-weight="700">vo</text>
+<rect x="825" y="651" width="80.0" height="19" fill="#d1e3ef" stroke="#456784" stroke-width="1.6"/>
+<rect x="825" y="670" width="160" height="52" fill="#fff" stroke="#456784" stroke-width="1.6"/>
+<text x="839" y="698" font-size="18" font-weight="700">entity</text>
+<path d="M223 450H335" stroke="#365676" stroke-width="2" fill="none" marker-end="url(#a)" stroke-dasharray="8 5"/>
+<path d="M675 465H825" stroke="#365676" stroke-width="2" fill="none" marker-end="url(#a)" stroke-dasharray="8 5"/>
+<path d="M145 478V651" stroke="#365676" stroke-width="2" fill="none" marker-end="url(#a)" stroke-dasharray="8 5"/>
+<path d="M390 516V651" stroke="#365676" stroke-width="2" fill="none" marker-end="url(#a)" stroke-dasharray="8 5"/>
+<path d="M930 475V670" stroke="#365676" stroke-width="2" fill="none" marker-end="url(#a)" stroke-dasharray="8 5"/>
+<path d="M194 478V598H375V651" stroke="#365676" stroke-width="2" fill="none" marker-end="url(#a)" stroke-dasharray="8 5"/>
+<path d="M344 516V564H208V670" stroke="#365676" stroke-width="2" fill="none" marker-end="url(#a)" stroke-dasharray="8 5"/>
+<path d="M858 475V617H485V670" stroke="#365676" stroke-width="2" fill="none" marker-end="url(#a)" stroke-dasharray="8 5"/>
+<path d="M626 516V580H842V651" stroke="#365676" stroke-width="2" fill="none" marker-end="url(#a)" stroke-dasharray="8 5"/>
+<path d="M949 475V635H221V670" stroke="#365676" stroke-width="2" fill="none" marker-end="url(#a)" stroke-dasharray="8 5"/>
+<text x="955" y="195" font-size="16" font-weight="400">目标结构</text>
+<text x="35" y="790" font-size="18" font-weight="400">虚线箭头指向被依赖的包。跨端 HTTP 通信见部署图，impl 为 service 的子包。</text></g></svg>
