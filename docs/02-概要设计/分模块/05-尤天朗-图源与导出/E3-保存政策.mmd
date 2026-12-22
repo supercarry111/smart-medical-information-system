@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant P0 as 管理员页面
+    participant P1 as 鉴权与控制器
+    participant P2 as 政策服务
+    participant P3 as MySQL
+    P0->>P1: 提交完整表单
+    P1->>P2: create / update
+    P2->>P3: 复查公司或地区
+    alt 字段或归属无效
+    P2-->>P0: 400 标记字段并保留输入；更新目标消失返回 404
+    else 校验通过
+    P2->>P3: 事务写入政策
+    P3-->>P2: 提交并返回主键
+    P2-->>P0: 201 返回主键或 200 返回对象，按原条件刷新
+    end

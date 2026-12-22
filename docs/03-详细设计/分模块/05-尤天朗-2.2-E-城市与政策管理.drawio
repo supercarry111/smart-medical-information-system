@@ -1,0 +1,194 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="Electron">
+  <diagram name="2.2-E 城市与政策管理" id="group13-E-ytl">
+    <mxGraphModel pageWidth="1740" pageHeight="600" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" parent="1" vertex="1" value="" style="group;">
+          <mxGeometry x="24" y="28" width="540" height="192" as="geometry" />
+        </mxCell>
+        <mxCell id="3" parent="2" vertex="1" value="" style="rounded=1;arcSize=4;fillColor=#FFEBD1;gradientColor=#FFFFFF;gradientDirection=east;strokeColor=#777777;shadow=1;">
+          <mxGeometry x="0" y="0" width="540" height="192" as="geometry" />
+        </mxCell>
+        <mxCell id="4" parent="2" vertex="1" value="CityService" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#201E1F;fontStyle=1;align=center;verticalAlign=middle;">
+          <mxGeometry x="0" y="0" width="540" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="5" parent="2" vertex="1" value="" style="strokeColor=none;fillColor=#898989;">
+          <mxGeometry x="0" y="36" width="540" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="6" parent="2" vertex="1" value="" style="strokeColor=none;fillColor=#898989;">
+          <mxGeometry x="0" y="70" width="540" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="7" parent="2" vertex="1" value="− mapper: CityMapper" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="37" width="520" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="8" parent="2" vertex="1" value="+ page(q: CityQuery): PageVO&lt;CityVO&gt;" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="77" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="9" parent="2" vertex="1" value="+ create(v: CityForm): String" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="103" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="10" parent="2" vertex="1" value="+ delete(code: String): void" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="129" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="11" parent="1" vertex="1" value="" style="group;">
+          <mxGeometry x="24" y="315" width="540" height="222" as="geometry" />
+        </mxCell>
+        <mxCell id="12" parent="11" vertex="1" value="" style="rounded=1;arcSize=4;fillColor=#EDE5FA;gradientColor=#FFFFFF;gradientDirection=east;strokeColor=#777777;shadow=1;">
+          <mxGeometry x="0" y="0" width="540" height="222" as="geometry" />
+        </mxCell>
+        <mxCell id="13" parent="11" vertex="1" value="«interface»&#10;CityMapper" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#201E1F;fontStyle=1;align=center;verticalAlign=middle;">
+          <mxGeometry x="0" y="0" width="540" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="14" parent="11" vertex="1" value="" style="strokeColor=none;fillColor=#898989;">
+          <mxGeometry x="0" y="48" width="540" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="15" parent="11" vertex="1" value="+ selectPage(q: CityQuery): List&lt;CityVO&gt;" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="55" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="16" parent="11" vertex="1" value="+ insert(v: CityForm): int" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="81" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="17" parent="11" vertex="1" value="+ delete(code: String): int" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="107" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="18" parent="11" vertex="1" value="+ count(q: CityQuery): long" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="133" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="19" parent="11" vertex="1" value="+ referenceType(code: String): String" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="159" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="20" parent="1" edge="1" source="2" target="11" style="endArrow=open;endFill=0;strokeWidth=1.2;strokeColor=#383838;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="21" parent="1" vertex="1" value="" style="group;">
+          <mxGeometry x="606" y="28" width="540" height="192" as="geometry" />
+        </mxCell>
+        <mxCell id="22" parent="21" vertex="1" value="" style="rounded=1;arcSize=4;fillColor=#FFEBD1;gradientColor=#FFFFFF;gradientDirection=east;strokeColor=#777777;shadow=1;">
+          <mxGeometry x="0" y="0" width="540" height="192" as="geometry" />
+        </mxCell>
+        <mxCell id="23" parent="21" vertex="1" value="CompanyPolicyService" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#201E1F;fontStyle=1;align=center;verticalAlign=middle;">
+          <mxGeometry x="0" y="0" width="540" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="24" parent="21" vertex="1" value="" style="strokeColor=none;fillColor=#898989;">
+          <mxGeometry x="0" y="36" width="540" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="25" parent="21" vertex="1" value="" style="strokeColor=none;fillColor=#898989;">
+          <mxGeometry x="0" y="70" width="540" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="26" parent="21" vertex="1" value="− mapper: CompanyPolicyMapper" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="37" width="520" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="27" parent="21" vertex="1" value="+ page(q: CompanyPolicyQuery): PageVO&lt;CompanyPolicyVO&gt;" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="77" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="28" parent="21" vertex="1" value="+ create(v: CompanyPolicyForm): Long" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="103" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="29" parent="21" vertex="1" value="+ update(id: Long, v: CompanyPolicyForm): CompanyPolicyVO" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="129" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="30" parent="21" vertex="1" value="+ delete(id: Long): void" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="155" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="31" parent="1" vertex="1" value="" style="group;">
+          <mxGeometry x="606" y="315" width="540" height="222" as="geometry" />
+        </mxCell>
+        <mxCell id="32" parent="31" vertex="1" value="" style="rounded=1;arcSize=4;fillColor=#EDE5FA;gradientColor=#FFFFFF;gradientDirection=east;strokeColor=#777777;shadow=1;">
+          <mxGeometry x="0" y="0" width="540" height="222" as="geometry" />
+        </mxCell>
+        <mxCell id="33" parent="31" vertex="1" value="«interface»&#10;CompanyPolicyMapper" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#201E1F;fontStyle=1;align=center;verticalAlign=middle;">
+          <mxGeometry x="0" y="0" width="540" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="34" parent="31" vertex="1" value="" style="strokeColor=none;fillColor=#898989;">
+          <mxGeometry x="0" y="48" width="540" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="35" parent="31" vertex="1" value="+ selectPage(q: CompanyPolicyQuery): List&lt;CompanyPolicyVO&gt;" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="55" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="36" parent="31" vertex="1" value="+ insert(v: CompanyPolicyForm): int" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="81" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="37" parent="31" vertex="1" value="+ update(id: Long, v: CompanyPolicyForm): int" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="107" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="38" parent="31" vertex="1" value="+ delete(id: Long): int" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="133" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="39" parent="31" vertex="1" value="+ count(q: CompanyPolicyQuery): long" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="159" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="40" parent="31" vertex="1" value="+ findById(id: Long): CompanyPolicyVO" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="185" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="41" parent="1" edge="1" source="21" target="31" style="endArrow=open;endFill=0;strokeWidth=1.2;strokeColor=#383838;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="42" parent="1" vertex="1" value="" style="group;">
+          <mxGeometry x="1188" y="28" width="540" height="192" as="geometry" />
+        </mxCell>
+        <mxCell id="43" parent="42" vertex="1" value="" style="rounded=1;arcSize=4;fillColor=#FFEBD1;gradientColor=#FFFFFF;gradientDirection=east;strokeColor=#777777;shadow=1;">
+          <mxGeometry x="0" y="0" width="540" height="192" as="geometry" />
+        </mxCell>
+        <mxCell id="44" parent="42" vertex="1" value="MedicalPolicyService" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#201E1F;fontStyle=1;align=center;verticalAlign=middle;">
+          <mxGeometry x="0" y="0" width="540" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="45" parent="42" vertex="1" value="" style="strokeColor=none;fillColor=#898989;">
+          <mxGeometry x="0" y="36" width="540" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="46" parent="42" vertex="1" value="" style="strokeColor=none;fillColor=#898989;">
+          <mxGeometry x="0" y="70" width="540" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="47" parent="42" vertex="1" value="− mapper: MedicalPolicyMapper" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="37" width="520" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="48" parent="42" vertex="1" value="+ page(q: MedicalPolicyQuery): PageVO&lt;MedicalPolicyVO&gt;" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="77" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="49" parent="42" vertex="1" value="+ create(v: MedicalPolicyForm): Long" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="103" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="50" parent="42" vertex="1" value="+ update(id: Long, v: MedicalPolicyForm): MedicalPolicyVO" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="129" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="51" parent="42" vertex="1" value="+ delete(id: Long): void" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="155" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="52" parent="1" vertex="1" value="" style="group;">
+          <mxGeometry x="1188" y="315" width="540" height="222" as="geometry" />
+        </mxCell>
+        <mxCell id="53" parent="52" vertex="1" value="" style="rounded=1;arcSize=4;fillColor=#EDE5FA;gradientColor=#FFFFFF;gradientDirection=east;strokeColor=#777777;shadow=1;">
+          <mxGeometry x="0" y="0" width="540" height="222" as="geometry" />
+        </mxCell>
+        <mxCell id="54" parent="52" vertex="1" value="«interface»&#10;MedicalPolicyMapper" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=16;fontColor=#201E1F;fontStyle=1;align=center;verticalAlign=middle;">
+          <mxGeometry x="0" y="0" width="540" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="55" parent="52" vertex="1" value="" style="strokeColor=none;fillColor=#898989;">
+          <mxGeometry x="0" y="48" width="540" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="56" parent="52" vertex="1" value="+ selectPage(q: MedicalPolicyQuery): List&lt;MedicalPolicyVO&gt;" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="55" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="57" parent="52" vertex="1" value="+ insert(v: MedicalPolicyForm): int" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="81" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="58" parent="52" vertex="1" value="+ update(id: Long, v: MedicalPolicyForm): int" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="107" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="59" parent="52" vertex="1" value="+ delete(id: Long): int" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="133" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="60" parent="52" vertex="1" value="+ count(q: MedicalPolicyQuery): long" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="159" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="61" parent="52" vertex="1" value="+ findById(id: Long): MedicalPolicyVO" style="text;whiteSpace=wrap;fontFamily=Arial;fontSize=15;fontColor=#201E1F;fontStyle=0;align=left;verticalAlign=middle;">
+          <mxGeometry x="10" y="185" width="524" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="62" parent="1" edge="1" source="42" target="52" style="endArrow=open;endFill=0;strokeWidth=1.2;strokeColor=#383838;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

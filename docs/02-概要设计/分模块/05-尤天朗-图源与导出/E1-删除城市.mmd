@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant P0 as 管理员页面
+    participant P1 as 鉴权与控制器
+    participant P2 as CityService
+    participant P3 as MySQL
+    P0->>P1: DELETE /api/cities/{code}
+    P1->>P2: delete(code)
+    P2->>P3: 按唯一代码锁定城市
+    P3-->>P2: 返回 cityId 或空
+    alt 城市不存在或仍有引用
+    P2-->>P1: 未找到 / 引用冲突
+    P1-->>P0: 404 / 409，保留列表
+    else 未发现引用
+    P2->>P3: 删除并提交
+    P3-->>P2: 成功或外键拒绝
+    P2-->>P0: 204 刷新选项；若新增引用则回滚，返回 409
+    end
