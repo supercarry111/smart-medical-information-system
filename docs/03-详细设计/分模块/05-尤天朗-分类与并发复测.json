@@ -1,0 +1,225 @@
+{
+  "date": "2026-12-22 20:52:03",
+  "environment": "8.0.45\tREPEATABLE-READ\tSYSTEM",
+  "queries": [
+    {
+      "name": "E01 城市代码",
+      "sql": "SELECT city_code,city_name,remark FROM city WHERE city_code='000042'",
+      "rows": 1,
+      "samples": [
+        0.18,
+        0.152,
+        0.155,
+        0.152,
+        0.152
+      ],
+      "maximum": 0.18,
+      "plan": [
+        "-> Rows fetched before execution  (cost=0..0 rows=1) (actual time=100e-6..100e-6 rows=1 loops=1)"
+      ]
+    },
+    {
+      "name": "E04 公司筛选",
+      "sql": "SELECT p.*,c.company_name FROM company_policy p JOIN drugcompany c ON c.company_id=p.company_id WHERE p.company_id=2 ORDER BY p.publish_date DESC,p.id DESC LIMIT 10",
+      "rows": 10,
+      "samples": [
+        0.35,
+        0.354,
+        0.283,
+        0.287,
+        0.317
+      ],
+      "maximum": 0.354,
+      "plan": [
+        "-> Limit: 10 row(s)  (cost=8.75 rows=10) (actual time=0.0064..0.0187 rows=10 loops=1)",
+        "    -> Index lookup on p using ix_cp_company (company_id=2) (reverse)  (cost=8.75 rows=50) (actual time=0.0061..0.0183 rows=10 loops=1)"
+      ]
+    },
+    {
+      "name": "E04 分类组合",
+      "sql": "SELECT p.* FROM company_policy p WHERE p.category='合作政策' AND p.company_id=2 AND (p.title LIKE '%政策%' OR p.message LIKE '%政策%') ORDER BY p.publish_date DESC,p.id DESC LIMIT 10",
+      "rows": 10,
+      "samples": [
+        0.281,
+        0.252,
+        0.251,
+        0.243,
+        0.333
+      ],
+      "maximum": 0.333,
+      "plan": [
+        "-> Limit: 10 row(s)  (cost=4.01 rows=2.62) (actual time=0.0077..0.0246 rows=10 loops=1)",
+        "    -> Filter: ((p.category = '合作政策') and ((p.title like '%政策%') or (p.message like '%政策%')))  (cost=4.01 rows=2.62) (actual time=0.0073..0.0239 rows=10 loops=1)",
+        "        -> Index lookup on p using ix_cp_company (company_id=2) (reverse)  (cost=4.01 rows=50) (actual time=0.0063..0.0205 rows=19 loops=1)"
+      ]
+    },
+    {
+      "name": "E08 首页",
+      "sql": "SELECT p.*,c.city_name,c.city_code FROM medical_policy p LEFT JOIN city c ON c.city_id=p.city_id  ORDER BY p.publish_date DESC,p.id DESC LIMIT 10",
+      "rows": 10,
+      "samples": [
+        0.603,
+        0.587,
+        0.57,
+        0.685,
+        0.653
+      ],
+      "maximum": 0.685,
+      "plan": [
+        "-> Limit: 10 row(s)  (cost=226 rows=10) (actual time=0.28..0.289 rows=10 loops=1)",
+        "    -> Nested loop left join  (cost=226 rows=500) (actual time=0.28..0.288 rows=10 loops=1)",
+        "        -> Sort: p.publish_date DESC, p.id DESC, limit input to 10 row(s) per chunk  (cost=51.2 rows=500) (actual time=0.276..0.277 rows=10 loops=1)",
+        "            -> Table scan on p  (cost=51.2 rows=500) (actual time=0.0067..0.205 rows=500 loops=1)",
+        "        -> Single-row index lookup on c using PRIMARY (city_id=p.city_id)  (cost=0.25 rows=1) (actual time=830e-6..860e-6 rows=1 loops=10)"
+      ]
+    },
+    {
+      "name": "E08 末页",
+      "sql": "SELECT p.*,c.city_name,c.city_code FROM medical_policy p LEFT JOIN city c ON c.city_id=p.city_id  ORDER BY p.publish_date DESC,p.id DESC LIMIT 10 OFFSET 490",
+      "rows": 10,
+      "samples": [
+        0.918,
+        1.045,
+        1.2,
+        1.095,
+        0.856
+      ],
+      "maximum": 1.2,
+      "plan": [
+        "-> Limit/Offset: 10/490 row(s)  (cost=226 rows=10) (actual time=0.594..0.6 rows=10 loops=1)",
+        "    -> Nested loop left join  (cost=226 rows=500) (actual time=0.291..0.592 rows=500 loops=1)",
+        "        -> Sort: p.publish_date DESC, p.id DESC, limit input to 500 row(s) per chunk  (cost=51.2 rows=500) (actual time=0.288..0.336 rows=500 loops=1)",
+        "            -> Table scan on p  (cost=51.2 rows=500) (actual time=0.0073..0.206 rows=500 loops=1)",
+        "        -> Single-row index lookup on c using PRIMARY (city_id=p.city_id)  (cost=0.25 rows=1) (actual time=422e-6..436e-6 rows=1 loops=500)"
+      ]
+    },
+    {
+      "name": "E08 城市及类别",
+      "sql": "SELECT p.*,c.city_name,c.city_code FROM medical_policy p LEFT JOIN city c ON c.city_id=p.city_id WHERE p.category='乙类' AND (c.city_name LIKE '%000042%' OR c.city_code LIKE '%000042%' OR p.title LIKE '%000042%' OR p.message LIKE '%000042%') ORDER BY p.publish_date DESC,p.id DESC LIMIT 10",
+      "rows": 5,
+      "samples": [
+        0.521,
+        0.538,
+        0.478,
+        0.475,
+        0.532
+      ],
+      "maximum": 0.538,
+      "plan": [
+        "-> Limit: 10 row(s)  (cost=60 rows=10) (actual time=0.0202..0.221 rows=5 loops=1)",
+        "    -> Filter: ((c.city_name like '%000042%') or (c.city_code like '%000042%') or (p.title like '%000042%') or (p.message like '%000042%'))  (cost=60 rows=125) (actual time=0.0197..0.22 rows=5 loops=1)",
+        "        -> Nested loop left join  (cost=60 rows=125) (actual time=0.0099..0.185 rows=125 loops=1)",
+        "            -> Index lookup on p using ix_mp_category (category='乙类') (reverse)  (cost=16.2 rows=125) (actual time=0.0075..0.117 rows=125 loops=1)",
+        "            -> Single-row index lookup on c using PRIMARY (city_id=p.city_id)  (cost=0.251 rows=1) (actual time=444e-6..460e-6 rows=1 loops=125)"
+      ]
+    },
+    {
+      "name": "E08 无匹配",
+      "sql": "SELECT p.*,c.city_name,c.city_code FROM medical_policy p LEFT JOIN city c ON c.city_id=p.city_id WHERE p.message LIKE '%无此正文%' ORDER BY p.publish_date DESC,p.id DESC LIMIT 10",
+      "rows": 0,
+      "samples": [
+        0.735,
+        0.652,
+        0.639,
+        0.569,
+        0.607
+      ],
+      "maximum": 0.735,
+      "plan": [
+        "-> Limit: 10 row(s)  (cost=14.9 rows=1.11) (actual time=0.397..0.397 rows=0 loops=1)",
+        "    -> Nested loop left join  (cost=14.9 rows=1.11) (actual time=0.397..0.397 rows=0 loops=1)",
+        "        -> Filter: (p.message like '%无此正文%')  (cost=0.916 rows=1.11) (actual time=0.397..0.397 rows=0 loops=1)",
+        "            -> Index scan on p using ix_mp_feed (reverse)  (cost=0.916 rows=10) (actual time=0.0102..0.363 rows=500 loops=1)",
+        "        -> Single-row index lookup on c using PRIMARY (city_id=p.city_id)  (cost=0.252 rows=1) (never executed)"
+      ]
+    },
+    {
+      "name": "D05 原查询",
+      "sql": "SELECT source_type,id,title,publish_date FROM (\n SELECT 0 AS priority,'medical' AS source_type,id,title,publish_date\n FROM medical_policy WHERE publish_date<=CURRENT_DATE\n UNION ALL\n SELECT 1,'company',id,title,publish_date\n FROM company_policy WHERE publish_date<=CURRENT_DATE\n) AS feed ORDER BY publish_date DESC,priority ASC,id DESC LIMIT 5",
+      "rows": 5,
+      "samples": [
+        0.779,
+        0.758,
+        0.687,
+        0.842,
+        0.828
+      ],
+      "maximum": 0.842,
+      "plan": [
+        "-> Limit: 5 row(s)  (cost=319..319 rows=5) (actual time=0.527..0.528 rows=5 loops=1)",
+        "    -> Sort: feed.publish_date DESC, feed.priority, feed.id DESC, limit input to 5 row(s) per chunk  (cost=319..319 rows=5) (actual time=0.527..0.527 rows=5 loops=1)",
+        "        -> Table scan on feed  (cost=203..218 rows=1000) (actual time=0.377..0.433 rows=1000 loops=1)",
+        "            -> Union all materialize  (cost=202..202 rows=1000) (actual time=0.376..0.376 rows=1000 loops=1)",
+        "                -> Filter: (medical_policy.publish_date <= <cache>(curdate()))  (cost=51.2 rows=500) (actual time=0.01..0.103 rows=500 loops=1)",
+        "                    -> Table scan on medical_policy  (cost=51.2 rows=500) (actual time=0.0093..0.0781 rows=500 loops=1)",
+        "                -> Filter: (company_policy.publish_date <= <cache>(curdate()))  (cost=51.2 rows=500) (actual time=0.0109..0.0993 rows=500 loops=1)",
+        "                    -> Table scan on company_policy  (cost=51.2 rows=500) (actual time=0.0107..0.0757 rows=500 loops=1)"
+      ]
+    },
+    {
+      "name": "D05 分来源取五条",
+      "sql": "SELECT source_type,id,title,publish_date FROM (\n (SELECT 0 AS priority,'medical' AS source_type,id,title,publish_date\n FROM medical_policy WHERE publish_date<=CURRENT_DATE ORDER BY publish_date DESC,id DESC LIMIT 5)\n UNION ALL\n (SELECT 1,'company',id,title,publish_date\n FROM company_policy WHERE publish_date<=CURRENT_DATE ORDER BY publish_date DESC,id DESC LIMIT 5)\n) AS feed ORDER BY publish_date DESC,priority ASC,id DESC LIMIT 5",
+      "rows": 5,
+      "samples": [
+        0.617,
+        0.584,
+        0.608,
+        0.588,
+        0.544
+      ],
+      "maximum": 0.617,
+      "plan": [
+        "-> Limit: 5 row(s)  (cost=108..108 rows=5) (actual time=0.288..0.288 rows=5 loops=1)",
+        "    -> Sort: feed.publish_date DESC, feed.priority, feed.id DESC, limit input to 5 row(s) per chunk  (cost=108..108 rows=5) (actual time=0.288..0.288 rows=5 loops=1)",
+        "        -> Table scan on feed  (cost=104..106 rows=10) (actual time=0.283..0.284 rows=10 loops=1)",
+        "            -> Union all materialize  (cost=104..104 rows=10) (actual time=0.283..0.283 rows=10 loops=1)",
+        "                -> Limit: 5 row(s)  (cost=51.2 rows=5) (actual time=0.143..0.143 rows=5 loops=1)",
+        "                    -> Sort: medical_policy.publish_date DESC, medical_policy.id DESC, limit input to 5 row(s) per chunk  (cost=51.2 rows=500) (actual time=0.143..0.143 rows=5 loops=1)",
+        "                        -> Filter: (medical_policy.publish_date <= <cache>(curdate()))  (cost=51.2 rows=500) (actual time=0.0105..0.101 rows=500 loops=1)",
+        "                            -> Table scan on medical_policy  (cost=51.2 rows=500) (actual time=0.0099..0.0777 rows=500 loops=1)",
+        "                -> Limit: 5 row(s)  (cost=51.2 rows=5) (actual time=0.132..0.133 rows=5 loops=1)",
+        "                    -> Sort: company_policy.publish_date DESC, company_policy.id DESC, limit input to 5 row(s) per chunk  (cost=51.2 rows=500) (actual time=0.132..0.132 rows=5 loops=1)",
+        "                        -> Filter: (company_policy.publish_date <= <cache>(curdate()))  (cost=51.2 rows=500) (actual time=0.0061..0.0919 rows=500 loops=1)",
+        "                            -> Table scan on company_policy  (cost=51.2 rows=500) (actual time=0.0059..0.0707 rows=500 loops=1)"
+      ]
+    }
+  ],
+  "races": [
+    {
+      "name": "并发新增同码",
+      "first": "INSERT INTO city(city_code,city_name) VALUES('990001','争用城市')",
+      "second": "INSERT INTO city(city_code,city_name) VALUES('990001','争用城市')",
+      "lock_observed": true,
+      "elapsed_ms": 205.22,
+      "error": 1062,
+      "verify": "SELECT COUNT(*) FROM city WHERE city_code='990001'",
+      "result": [
+        "1"
+      ]
+    },
+    {
+      "name": "先绑定后删城",
+      "first": "INSERT INTO medical_policy(title,message,city_id,category,reimbursement_rate,publish_date,effective_date) VALUES('并发测试','示例',901,'甲类',100,CURRENT_DATE,CURRENT_DATE)",
+      "second": "DELETE FROM city WHERE city_id=901",
+      "lock_observed": true,
+      "elapsed_ms": 204.47,
+      "error": 1451,
+      "verify": "SELECT (SELECT COUNT(*) FROM city WHERE city_id=901),(SELECT COUNT(*) FROM medical_policy WHERE city_id=901)",
+      "result": [
+        "1\t1"
+      ]
+    },
+    {
+      "name": "先删城后绑定",
+      "first": "DELETE FROM city WHERE city_id=902",
+      "second": "INSERT INTO medical_policy(title,message,city_id,category,reimbursement_rate,publish_date,effective_date) VALUES('并发测试','示例',902,'甲类',100,CURRENT_DATE,CURRENT_DATE)",
+      "lock_observed": true,
+      "elapsed_ms": 203.32,
+      "error": 1452,
+      "verify": "SELECT (SELECT COUNT(*) FROM city WHERE city_id=902),(SELECT COUNT(*) FROM medical_policy WHERE city_id=902)",
+      "result": [
+        "0\t0"
+      ]
+    }
+  ]
+}

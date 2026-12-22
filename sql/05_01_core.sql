@@ -24,6 +24,9 @@ CREATE TABLE company_policy (
  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '最近修改时间',
  CONSTRAINT ck_cp_text CHECK (CHAR_LENGTH(TRIM(title))>0 AND CHAR_LENGTH(TRIM(message))>0),
  CONSTRAINT fk_cp_company FOREIGN KEY(company_id) REFERENCES drugcompany(company_id) ON DELETE RESTRICT,
+ category VARCHAR(10) NOT NULL COMMENT '政策分类',
+ CONSTRAINT ck_cp_category CHECK(category IN ('价格政策','合作政策','返利政策','其他')),
+ KEY ix_cp_category(category,publish_date,id),
  KEY ix_cp_company(company_id,publish_date,id),
  KEY ix_cp_feed(publish_date,id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

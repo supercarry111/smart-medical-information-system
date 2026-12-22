@@ -37,11 +37,14 @@ try:
   a.q((root/f).read_text(encoding='utf-8-sig'))
  a.q("INSERT INTO drugcompany(company_id,company_name,phone,address) VALUES "+','.join(f"({i},'模拟公司{i}','000','测试路')" for i in range(1,11)))
  a.q("INSERT INTO city(city_id,city_code,city_name) VALUES "+','.join(f"({i},'{i:06}','样例市{i}')" for i in range(1,101)))
- for table,fields in [('company_policy','company_id'),('medical_policy','city_id,category,reimbursement_rate,effective_date')]:
+ for table,fields in [('company_policy','company_id,category'),('medical_policy','city_id,category,reimbursement_rate,effective_date')]:
   def extra(i):
-   if table=='company_policy':return str(i%10+1)
+   if table=='company_policy':return f"{i%10+1},'{['价格政策','合作政策','返利政策','其他'][i%4]}'"
    return f"{i%100+1},'{['甲类','乙类','丙类','自费'][i%4]}',80,CURRENT_DATE+INTERVAL 1 DAY"
   a.q(f"INSERT INTO {table}(id,title,message,publish_date,{fields}) VALUES "+','.join(f"({i},'政策{i}','模拟正文{i}',CURRENT_DATE-INTERVAL {i%30} DAY,{extra(i)})" for i in range(1,501)))
+ assert a.q('SELECT COUNT(DISTINCT category) FROM company_policy')==['4']
+ a.q("UPDATE company_policy SET category='甲类' WHERE id=1",3819)
+ assert a.q("SELECT id FROM company_policy WHERE company_id=2 AND category='合作政策' AND (title='政策1' OR message='模拟正文1')")==['1']
  a.q('ANALYZE TABLE city,company_policy,medical_policy')
  assert a.q('SELECT (SELECT COUNT(*) FROM city),(SELECT COUNT(*) FROM company_policy),(SELECT COUNT(*) FROM medical_policy)')==['100\t500\t500']
  feed=(root/'05_01_core.sql').read_text(encoding='utf8').split('SELECT source_type')[-1].strip().rstrip(';')
@@ -52,6 +55,7 @@ try:
  queries=[
  ('E01 城市代码','SELECT city_code,city_name,remark FROM city WHERE city_code=\'000042\'',1),
  ('E04 公司筛选','SELECT p.*,c.company_name FROM company_policy p JOIN drugcompany c ON c.company_id=p.company_id WHERE p.company_id=2'+order,10),
+ ('E04 分类组合',"SELECT p.* FROM company_policy p WHERE p.category='合作政策' AND p.company_id=2 AND (p.title LIKE '%政策%' OR p.message LIKE '%政策%')"+order,10),
  ('E08 首页',page+order,10),('E08 末页',page+order+' OFFSET 490',10),
  ('E08 城市及类别',page+"WHERE p.category='乙类' AND (c.city_name LIKE '%000042%' OR c.city_code LIKE '%000042%' OR p.title LIKE '%000042%' OR p.message LIKE '%000042%')"+order,5),
  ('E08 无匹配',page+"WHERE p.message LIKE '%无此正文%'"+order,0),
