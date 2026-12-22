@@ -68,9 +68,9 @@ let body='<section><h1>08　医药公司管理</h1><small>UC-07 · D01 列表 / 
 scen(['normal','empty','validate','conflict','failed'],s08,'setS08')+'<div class="live"></div>'
 if(!admin())body+=banner('403　当前为医院医师：仅可查询公司列表，无新增、编辑、删除入口（D02–D04 仅管理员）。')
 if(s08==='failed')body+=banner('500　请求失败（模拟），原列表与筛选条件已保留，请重试。','error')
-if(s08==='normal')body+=banner('正常路径：管理员查询、新增、编辑、删除；医师只读。D001 仍被引用，D004 可删除。','ok')
-body+='<div id="filters"><input id="kw" placeholder="公司名称关键词" value="'+safe(kw)+'"><button class="primary" onclick="query08()">查询</button><button onclick="kw=\'\';p=1;render08()">重置</button>'+(admin()?'<button class="primary push" onclick="edit08()">＋ 新增公司</button>':'')+'</div>'
-let list=companies.filter(c=>!kw||c.name.includes(kw)||c.id.includes(kw)),last=Math.max(1,Math.ceil(list.length/10));p=Math.min(last,Math.max(1,p))
+if(s08==='normal')body+=banner('正常路径：管理员查询、新增、编辑、删除；医师只读。12 号仍被引用，11 号可删除。','ok')
+body+='<div id="filters"><input id="kw" placeholder="公司名称或编号关键词" value="'+safe(kw)+'"><button class="primary" onclick="query08()">查询</button><button onclick="kw=\'\';p=1;render08()">重置</button>'+(admin()?'<button class="primary push" onclick="edit08()">＋ 新增公司</button>':'')+'</div>'
+let list=filter08(),last=Math.max(1,Math.ceil(list.length/10));p=Math.min(last,Math.max(1,p))
 body+='<div style="overflow:auto"><table><thead><tr><th>公司编号</th><th>公司名称</th><th>联系电话</th><th>公司地址</th><th>公司简介</th><th>操作</th></tr></thead><tbody>'
 body+=list.slice((p-1)*10,p*10).map(c=>'<tr><td>'+safe(c.id)+'</td><td>'+safe(c.name)+'</td><td>'+safe(c.phone)+'</td><td>'+safe(c.address)+'</td><td>'+(c.intro?safe(c.intro):'<span class="muted">—</span>')+'</td><td>'+(admin()?'<button class="link" onclick="edit08(\''+c.id+'\')">编辑</button><button class="link red" onclick="del08(\''+c.id+'\')">删除</button>':'<span class="muted">只读</span>')+'</td></tr>').join('')||'<tr><td colspan="6">没有符合条件的公司，请调整筛选条件。</td></tr>'
 body+='</tbody></table></div><div class="row" style="margin-top:14px"><small>共 '+list.length+' 条　'+p+' / '+last+' 页</small><span class="push"><button onclick="turn(-1)" '+(p===1?'disabled':'')+'>上一页</button> <button onclick="turn(1)" '+(p===last?'disabled':'')+'>下一页</button></span></div></section>'
@@ -88,7 +88,8 @@ if(s08==='conflict')del08('12')
 }
 function render08OnceEmpty(){let rows=app.querySelectorAll('tbody tr');app.querySelector('tbody').innerHTML='<tr><td colspan="6">没有符合条件的公司，请调整筛选条件。</td></tr>';app.querySelector('.row small').textContent='共 0 条　1 / 1 页'}
 function query08(){if(s08==='failed')return notice('请求失败（模拟），原列表已保留。','error');kw=$('kw').value.trim();p=1;s08='normal';render08()}
-function turn(d){let list=companies.filter(c=>!kw||c.name.includes(kw)||c.id.includes(kw)),last=Math.max(1,Math.ceil(list.length/10));p=Math.min(last,Math.max(1,p+d));render08()}
+function filter08(){return companies.filter(c=>!kw||c.name.includes(kw)||c.id.includes(kw))}
+function turn(d){let list=filter08(),last=Math.max(1,Math.ceil(list.length/10));p=Math.min(last,Math.max(1,p+d));render08()}
 function edit08(id,demo){
 if(!admin())return notice('403　医师无权新增或编辑公司（D02/D03）。','error')
 if(s08==='failed')return notice('请求失败（模拟），表单未提交。','error')
