@@ -1,0 +1,78 @@
+@startuml
+skinparam classAttributeIconSize 0
+class "AccessPolicy" {
++access(http: HttpSecurity, auth: AuthService) : SecurityFilterChain
+}
+class "AdminBootstrap" {
+-db : JdbcTemplate
+-auth : AuthService
++run(args: ApplicationArguments) : void
+}
+class "AuthService.Actor" {
+-id : String
+-role : String
+-version : long
+}
+class "AuthService" {
+-db : JdbcTemplate
+-key : SecretKeySpec
+-encoder : BCryptPasswordEncoder
+-dummy : String
+-TTL : int
+~hash(password: String) : String
++login(username: String, password: String) : Map<String,Object>
++authenticate(header: String) : Optional<AuthService.Actor>
+}
+class "DoctorService.Form" {
+-doctorNo : String
+-name : String
+-gender : String
+-phone : String
+-age : Integer
+-cityCode : String
+-title : String
+-department : String
+-initialPassword : String
+}
+class "DoctorService" {
+-db : JdbcTemplate
+-auth : AuthService
+-FROM : String
+-SELECT : String
+-FILTER : Map<String,String>
+-TITLES : Set<String>
+-DEPTS : Set<String>
++page(args: Map<String,String>, page: int, size: int) : Map<String,Object>
++detail(id: String) : Map<String,Object>
++create(f: DoctorService.Form) : Map<String,Object>
++update(id: String, f: DoctorService.Form) : Map<String,Object>
++delete(id: String) : void
++resetPassword(id: String, password: String) : void
+}
+class "IdentityController.Login" {
+-username : String
+-password : String
+}
+class "IdentityController.Password" {
+-newPassword : String
+}
+class "IdentityController" {
+-auth : AuthService
+-doctors : DoctorService
++login(login: IdentityController.Login) : Map<String,Object>
++menus(user: Authentication) : Map<String,Object>
++page(args: Map<String,String>, page: int, pageSize: int) : Map<String,Object>
++detail(id: String) : Map<String,Object>
++create(form: DoctorService.Form) : Map<String,Object>
++update(id: String, form: DoctorService.Form) : Map<String,Object>
++delete(id: String) : void
++resetPassword(id: String, password: IdentityController.Password) : void
+}
+IdentityController --> "1" AuthService
+IdentityController --> "1" DoctorService
+DoctorService --> "1" AuthService
+AccessPolicy ..> AuthService
+AdminBootstrap --> "1" AuthService
+interface ApplicationRunner
+AdminBootstrap ..|> ApplicationRunner
+@enduml
