@@ -1,0 +1,1175 @@
+{
+ "info": {
+  "name": "第13组 网点专项 B10 C01-C05 仅限独立测试库",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "item": [
+  {
+   "name": "C01 杭州第1页",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{adminToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations?cityCode=330100&page=1&pageSize=10",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations"
+     ],
+     "query": [
+      {
+       "key": "cityCode",
+       "value": "330100"
+      },
+      {
+       "key": "page",
+       "value": "1"
+      },
+      {
+       "key": "pageSize",
+       "value": "10"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('C01 杭州第1页',function(){pm.response.to.have.status(200);const r=pm.response.json();pm.expect(r.total).to.eql(11);pm.expect(r.records.map(x=>x.id)).to.eql([\"11\",\"10\",\"9\",\"8\",\"7\",\"6\",\"5\",\"4\",\"3\",\"2\"]);});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "C01 杭州第2页",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{adminToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations?cityCode=330100&page=2&pageSize=10",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations"
+     ],
+     "query": [
+      {
+       "key": "cityCode",
+       "value": "330100"
+      },
+      {
+       "key": "page",
+       "value": "2"
+      },
+      {
+       "key": "pageSize",
+       "value": "10"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('C01 杭州第2页',function(){pm.response.to.have.status(200);const r=pm.response.json();pm.expect(r.total).to.eql(11);pm.expect(r.records.map(x=>x.id)).to.eql([\"1\"]);});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "B10 跨页",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{adminToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations/markers?cityCode=330100",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations",
+      "markers"
+     ],
+     "query": [
+      {
+       "key": "cityCode",
+       "value": "330100"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('B10 跨页',function(){pm.response.to.have.status(200);pm.expect(pm.response.json().map(x=>x.id)).to.have.members('1 2 3 4 5 6 7 8 9 10 11'.split(' '));});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "C01 清和药店 10 店",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{adminToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations?cityCode=330100&keyword=清和药店 10 店",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations"
+     ],
+     "query": [
+      {
+       "key": "cityCode",
+       "value": "330100"
+      },
+      {
+       "key": "keyword",
+       "value": "清和药店 10 店"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('C01 清和药店 10 店',function(){pm.response.to.have.status(200);pm.expect(pm.response.json().total).to.eql(1);});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "B10 清和药店 10 店",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{adminToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations/markers?cityCode=330100&keyword=清和药店 10 店",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations",
+      "markers"
+     ],
+     "query": [
+      {
+       "key": "cityCode",
+       "value": "330100"
+      },
+      {
+       "key": "keyword",
+       "value": "清和药店 10 店"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('B10 清和药店 10 店',function(){pm.response.to.have.status(200);pm.expect(pm.response.json().length).to.eql(1);});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "C01 示例路 1 号",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{adminToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations?cityCode=330100&keyword=示例路 1 号",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations"
+     ],
+     "query": [
+      {
+       "key": "cityCode",
+       "value": "330100"
+      },
+      {
+       "key": "keyword",
+       "value": "示例路 1 号"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('C01 示例路 1 号',function(){pm.response.to.have.status(200);pm.expect(pm.response.json().total).to.eql(1);});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "B10 示例路 1 号",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{adminToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations/markers?cityCode=330100&keyword=示例路 1 号",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations",
+      "markers"
+     ],
+     "query": [
+      {
+       "key": "cityCode",
+       "value": "330100"
+      },
+      {
+       "key": "keyword",
+       "value": "示例路 1 号"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('B10 示例路 1 号',function(){pm.response.to.have.status(200);pm.expect(pm.response.json().length).to.eql(1);});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "C01 不存在BC",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{adminToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations?cityCode=330100&keyword=不存在BC",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations"
+     ],
+     "query": [
+      {
+       "key": "cityCode",
+       "value": "330100"
+      },
+      {
+       "key": "keyword",
+       "value": "不存在BC"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('C01 不存在BC',function(){pm.response.to.have.status(200);pm.expect(pm.response.json().total).to.eql(0);});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "B10 不存在BC",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{adminToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations/markers?cityCode=330100&keyword=不存在BC",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations",
+      "markers"
+     ],
+     "query": [
+      {
+       "key": "cityCode",
+       "value": "330100"
+      },
+      {
+       "key": "keyword",
+       "value": "不存在BC"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('B10 不存在BC',function(){pm.response.to.have.status(200);pm.expect(pm.response.json().length).to.eql(0);});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "C02 详情",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{adminToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations/11",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations",
+      "11"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('C02 详情', function () {",
+       "  pm.response.to.have.status(200);",
+       "  pm.expect(pm.response.json()).to.eql({",
+       "    id:'11', pharmacyName:'清和药店 11 店', address:'示例路 11 号',",
+       "    cityCode:'330100', cityName:'杭州', phone:'0571-00000011',",
+       "    longitude:120.17, latitude:30.23",
+       "  });",
+       "});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "C01 医师",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{doctorToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations?cityCode=330100",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations"
+     ],
+     "query": [
+      {
+       "key": "cityCode",
+       "value": "330100"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('C01 医师',function(){pm.response.to.have.status(200);pm.response.json().records.forEach(x=>pm.expect(x).to.have.keys('pharmacyName','address','phone','cityName'));});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "未登录 列表",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('未登录 列表',function(){pm.response.to.have.status(401);});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "未登录 /markers",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations/markers",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations",
+      "markers"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('未登录 /markers',function(){pm.response.to.have.status(401);});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "医师禁止 /markers",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{doctorToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations/markers",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations",
+      "markers"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('医师禁止 /markers',function(){pm.response.to.have.status(403);});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "未登录 /1",
+   "request": {
+    "method": "GET",
+    "header": [],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations/1",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations",
+      "1"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('未登录 /1',function(){pm.response.to.have.status(401);});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "医师禁止 /1",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{doctorToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations/1",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations",
+      "1"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('医师禁止 /1',function(){pm.response.to.have.status(403);});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "C03 越界",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{adminToken}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"pharmacyName\": \"联调新增{{runNo}}\",\n  \"address\": \"联调路 21 号\",\n  \"phone\": \"0571-00000021\",\n  \"cityCode\": \"330100\",\n  \"longitude\": 180.0000001,\n  \"latitude\": 30.238765\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "prerequest",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "if(pm.environment.get('writeBase')!==pm.environment.get('baseUrl') || !/^https:\\/\\//.test(pm.environment.get('baseUrl'))) throw Error('请确认独立测试环境');"
+      ]
+     }
+    },
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('C03 越界',function(){pm.response.to.have.status(400);});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "C03 新增",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{adminToken}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"pharmacyName\": \"联调新增{{runNo}}\",\n  \"address\": \"联调路 21 号\",\n  \"phone\": \"0571-00000021\",\n  \"cityCode\": \"330100\",\n  \"longitude\": 120.178901,\n  \"latitude\": 30.238765\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "prerequest",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "if(pm.environment.get('writeBase')!==pm.environment.get('baseUrl') || !/^https:\\/\\//.test(pm.environment.get('baseUrl'))) throw Error('请确认独立测试环境');"
+      ]
+     }
+    },
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('C03 新增',function(){pm.response.to.have.status(201);const id=pm.response.json().id;pm.expect(id).to.be.a('string');pm.expect(Number(id)).to.be.above(100);pm.environment.set('createdId',id);});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "C02 新增回读",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{adminToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations/{{createdId}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations",
+      "{{createdId}}"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('C02 新增回读', function () {",
+       "  pm.response.to.have.status(200);",
+       "  const id = pm.environment.get('createdId');",
+       "  const run = pm.environment.get('runNo');",
+       "  pm.expect(String(run || '').trim()).not.to.eql('');",
+       "  pm.expect(id).to.be.a('string');",
+       "  pm.expect(Number(id)).to.be.above(100);",
+       "  pm.expect(pm.response.json()).to.eql({",
+       "    id:id, pharmacyName:'联调新增'+run, address:'联调路 21 号',",
+       "    cityCode:'330100', cityName:'杭州', phone:'0571-00000021',",
+       "    longitude:120.178901, latitude:30.238765",
+       "  });",
+       "});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "医师禁止 POST",
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{doctorToken}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"pharmacyName\": \"联调新增{{runNo}}\",\n  \"address\": \"联调路 21 号\",\n  \"phone\": \"0571-00000021\",\n  \"cityCode\": \"330100\",\n  \"longitude\": 120.178901,\n  \"latitude\": 30.238765\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "prerequest",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "if(pm.environment.get('writeBase')!==pm.environment.get('baseUrl') || !/^https:\\/\\//.test(pm.environment.get('baseUrl'))) throw Error('请确认独立测试环境');"
+      ]
+     }
+    },
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('医师禁止 POST',function(){pm.response.to.have.status(403);});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "医师禁止 PUT",
+   "request": {
+    "method": "PUT",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{doctorToken}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations/{{createdId}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations",
+      "{{createdId}}"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"pharmacyName\": \"联调新增{{runNo}}\",\n  \"address\": \"滨江路 10 号\",\n  \"phone\": null,\n  \"cityCode\": \"330200\",\n  \"longitude\": 121.52,\n  \"latitude\": 29.85\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "prerequest",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "if(pm.environment.get('writeBase')!==pm.environment.get('baseUrl') || !/^https:\\/\\//.test(pm.environment.get('baseUrl'))) throw Error('请确认独立测试环境');",
+       "if(!/^[1-9]\\d{2,}$/.test(pm.environment.get('createdId')) || Number(pm.environment.get('createdId'))<=100) throw Error('请先执行 C03');"
+      ]
+     }
+    },
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('医师禁止 PUT',function(){pm.response.to.have.status(403);});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "医师禁止 DELETE",
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{doctorToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations/{{createdId}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations",
+      "{{createdId}}"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "prerequest",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "if(pm.environment.get('writeBase')!==pm.environment.get('baseUrl') || !/^https:\\/\\//.test(pm.environment.get('baseUrl'))) throw Error('请确认独立测试环境');",
+       "if(!/^[1-9]\\d{2,}$/.test(pm.environment.get('createdId')) || Number(pm.environment.get('createdId'))<=100) throw Error('请先执行 C03');"
+      ]
+     }
+    },
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('医师禁止 DELETE',function(){pm.response.to.have.status(403);});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "C04 跨城市",
+   "request": {
+    "method": "PUT",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{adminToken}}"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations/{{createdId}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations",
+      "{{createdId}}"
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"pharmacyName\": \"联调新增{{runNo}}\",\n  \"address\": \"滨江路 10 号\",\n  \"phone\": null,\n  \"cityCode\": \"330200\",\n  \"longitude\": 121.52,\n  \"latitude\": 29.85\n}",
+     "options": {
+      "raw": {
+       "language": "json"
+      }
+     }
+    }
+   },
+   "event": [
+    {
+     "listen": "prerequest",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "if(pm.environment.get('writeBase')!==pm.environment.get('baseUrl') || !/^https:\\/\\//.test(pm.environment.get('baseUrl'))) throw Error('请确认独立测试环境');",
+       "if(!/^[1-9]\\d{2,}$/.test(pm.environment.get('createdId')) || Number(pm.environment.get('createdId'))<=100) throw Error('请先执行 C03');"
+      ]
+     }
+    },
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('C04 跨城市',function(){pm.response.to.have.status(200);const r=pm.response.json();pm.expect(r.phone).to.eql(null);pm.expect(r.cityCode).to.eql('330200');});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "B10 宁波",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{adminToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations/markers?cityCode=330200",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations",
+      "markers"
+     ],
+     "query": [
+      {
+       "key": "cityCode",
+       "value": "330200"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('B10 宁波', function () {",
+       "  pm.response.to.have.status(200);",
+       "  const id = pm.environment.get('createdId');",
+       "  pm.expect(id).to.be.a('string');",
+       "  pm.expect(Number(id)).to.be.above(100);",
+       "  const points = pm.response.json();",
+       "  pm.expect(points).to.be.an('array').with.lengthOf(2);",
+       "  pm.expect(points.map(p => p.id)).to.have.members(['12', id]);",
+       "});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "C05 引用拒删",
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{adminToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations/1",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations",
+      "1"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "prerequest",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "if(pm.environment.get('writeBase')!==pm.environment.get('baseUrl') || !/^https:\\/\\//.test(pm.environment.get('baseUrl'))) throw Error('请确认独立测试环境');"
+      ]
+     }
+    },
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('C05 引用拒删',function(){pm.response.to.have.status(409);pm.expect(pm.response.json().referenceType).to.eql('sale_record');});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "C05 清理新增",
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{adminToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations/{{createdId}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations",
+      "{{createdId}}"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "prerequest",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "if(pm.environment.get('writeBase')!==pm.environment.get('baseUrl') || !/^https:\\/\\//.test(pm.environment.get('baseUrl'))) throw Error('请确认独立测试环境');",
+       "if(!/^[1-9]\\d{2,}$/.test(pm.environment.get('createdId')) || Number(pm.environment.get('createdId'))<=100) throw Error('请先执行 C03');"
+      ]
+     }
+    },
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('C05 清理新增',function(){pm.response.to.have.status(204);});"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "C02 删除后",
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Authorization",
+      "value": "Bearer {{adminToken}}"
+     }
+    ],
+    "url": {
+     "raw": "{{baseUrl}}/api/sale-locations/{{createdId}}",
+     "host": [
+      "{{baseUrl}}"
+     ],
+     "path": [
+      "api",
+      "sale-locations",
+      "{{createdId}}"
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('C02 删除后',function(){pm.response.to.have.status(404);});"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

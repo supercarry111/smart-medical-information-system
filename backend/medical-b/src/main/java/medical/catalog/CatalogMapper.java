@@ -5,18 +5,23 @@ import java.util.*;
 
 @Mapper
 public interface CatalogMapper {
-    String DRUG = "SELECT CAST(d.id AS CHAR) id, d.drug_name drugName,d.specification,d.price,"
+    String COLUMNS = "SELECT CAST(d.id AS CHAR) id, d.drug_name drugName,d.specification,d.price,"
         + "CAST(d.company_id AS CHAR) companyId, CAST(d.insurance_policy_id AS CHAR) insurancePolicyId,"
-        + "c.company_name companyName,p.title insurancePolicyName,d.image_path imagePath "
-        + "FROM drug d JOIN drugcompany c ON c.company_id=d.company_id "
+        + "c.company_name companyName,p.title insurancePolicyName,d.image_path imagePath ";
+    String JOINS = " JOIN drugcompany c ON c.company_id=d.company_id "
         + "JOIN medical_policy p ON p.id=d.insurance_policy_id ";
-    String MATCH = " WHERE LOCATE(#{keyword},drug_name)>0 ";
+    String MATCH = " <if test='keyword != null and keyword.length() > 0'>WHERE LOCATE(#{keyword},drug_name)>0</if> ";
+    String DRUG = COLUMNS+"FROM drug d"+JOINS;
     String MATERIAL = "SELECT CAST(id AS CHAR) id,title,content FROM required_material ";
-    String TITLE = " WHERE LOCATE(#{keyword},title)>0 ";
+    String TITLE = " <if test='keyword != null and keyword.length() > 0'>WHERE LOCATE(#{keyword},title)>0</if> ";
 
-    @Select("SELECT COUNT(*) FROM drug"+MATCH)
+    @Select("<script>SELECT COUNT(*) FROM drug"+MATCH+"</script>")
     long countDrugs(@Param("keyword") String keyword);
-    @Select(DRUG+MATCH+" ORDER BY d.id DESC LIMIT #{offset},#{size}")
+    // Both references are mandatory foreign keys. Join only the requested page.
+    @Select("<script><choose><when test='keyword != null and keyword.length() > 0'>"
+        +DRUG+"WHERE LOCATE(#{keyword},drug_name)>0 ORDER BY d.id DESC LIMIT #{offset},#{size}"
+        +"</when><otherwise>"+COLUMNS+"FROM (SELECT * FROM drug"
+        +" ORDER BY id DESC LIMIT #{offset},#{size}) d"+JOINS+" ORDER BY d.id DESC</otherwise></choose></script>")
     List<Map<String,Object>> drugs(@Param("keyword") String keyword,@Param("offset") long offset,@Param("size") int size);
     @Select(DRUG+"WHERE d.id=#{id}")
     Map<String,Object> drug(String id);
@@ -32,9 +37,9 @@ public interface CatalogMapper {
     @Delete("DELETE FROM drug WHERE id=#{id}")
     void deleteDrug(String id);
 
-    @Select("SELECT COUNT(*) FROM required_material"+TITLE)
+    @Select("<script>SELECT COUNT(*) FROM required_material"+TITLE+"</script>")
     long countMaterials(@Param("keyword") String keyword);
-    @Select(MATERIAL+TITLE+" ORDER BY required_material.id DESC LIMIT #{offset},#{size}")
+    @Select("<script>"+MATERIAL+TITLE+" ORDER BY required_material.id DESC LIMIT #{offset},#{size}</script>")
     List<Map<String,Object>> materials(@Param("keyword") String keyword,@Param("offset") long offset,@Param("size") int size);
     @Select(MATERIAL+"WHERE id=#{id} FOR UPDATE")
     Map<String,Object> lockMaterial(String id);

@@ -1,0 +1,71 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5fa;color:#18314f;font:15px/1.6 "Microsoft YaHei",sans-serif}
+header{background:#153354;color:white}
+.bar,main{width:min(1190px,94%);margin:auto}
+.bar,.line,.tools,.end,nav{display:flex;align-items:center;gap:12px}
+.bar,.line{justify-content:space-between}
+strong{font-size:23px;letter-spacing:2px}
+i{font-style:normal;background:#1eb4a3;border-radius:10px;padding:4px 7px}
+nav{margin-right:auto;margin-left:36px}
+a{text-decoration:none;color:#dbe5ef;padding:23px 17px 20px;border-bottom:3px solid transparent}
+a.active,a:hover{color:white;border-color:#58dfcc;background:#ffffff0c}
+.bar span{border:1px solid #607e99;border-radius:20px;padding:3px 16px}
+main{padding-top:36px}
+small,footer,.strip{color:#54708c}
+h1,h2{margin:0;letter-spacing:1px}
+section,dialog{background:white;border:1px solid #dfe8f2;border-radius:16px;box-shadow:0 6px 18px #183c6508}
+section{margin-top:21px;overflow:hidden}
+.tools,footer,.strip{padding:21px 24px}
+.tools{flex-wrap:wrap}
+button,input,select,textarea{border:1px solid #cad7e6;border-radius:7px;background:white;padding:9px 14px;color:inherit;font:inherit;line-height:1.4;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #3a8bb7}
+button{cursor:pointer;white-space:nowrap}
+button:hover{background:#edf6ff}
+button:disabled{opacity:.65;cursor:default}
+.primary{color:white;background:#1462ad;border-color:#1462ad}
+.primary:hover{background:#104b88}
+.tools input{width:min(340px,100%)}
+.right{margin-left:auto}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
+th,td{padding:14px 19px;border-bottom:1px solid #e6edf4;font-size:14px}
+th{background:#f4f8fc;color:#567088;font-weight:500}
+tr:hover{background:#f7fbff}
+.actions button{color:#1264aa;border:none;padding:4px 8px;background:transparent}
+.actions button:hover{text-decoration:underline}
+.actions .danger,.warn{color:#bd422f}
+.warn{padding:10px 18px;background:#fff5ed}
+.body{white-space:pre-wrap;overflow-wrap:anywhere;max-width:480px}
+.fold{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{text-align:center;padding:42px;color:#526c88}
+dialog{width:min(550px,94%);padding:24px;color:inherit}
+dialog::backdrop{background:#10274570}
+fieldset{border:none;padding:0;margin:0}
+label{display:grid;gap:6px;margin:15px 0;font-size:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pair label{margin:0;min-width:0}
+img[alt="药品图片"]{max-width:100%;max-height:180px}
+.end{justify-content:flex-end;margin-top:20px}
+.map-content{height:100%;width:100%}
+.map-content:empty::before{content:"正在加载高德地图…";display:block;text-align:center;padding:100px 0;color:#54708c}
+.map{position:relative;overflow:hidden;isolation:isolate;height:clamp(360px,56vh,660px)}
+.picking,.picking *{cursor:crosshair!important}
+.strip{background:#f4f8fc;padding-block:10px}
+@media(max-width:730px){.bar{flex-wrap:wrap;padding-top:14px}nav{order:3;width:100%;margin:0;justify-content:space-between}a{padding:9px 4px}main{padding-top:20px}h1{font-size:24px}.tools,footer{padding:14px}.tools input{flex:auto}.pair{grid-template-columns:1fr}.line{flex-wrap:wrap}.body{max-width:220px}}
+
+.badge{display:inline-block;vertical-align:middle;background:#d9efed;color:#11645e;border-radius:24px;font:600 14px/26px sans-serif;padding:0 12px}
+.single-pin,.cluster{display:grid;place-items:center;width:30px;height:30px;padding:0;border:2px solid white;border-radius:50%;background:#1169ac;color:white;font:bold 22px/1 sans-serif;box-shadow:0 2px 8px #0f365955}
+.cluster{background:#087c74;font-size:14px;outline:5px solid #0b998633}
+.single-pin:hover,.cluster:hover{background:#122f53}
+.point-card{position:absolute;left:16px;top:16px;background:white;padding:18px;border-radius:12px;display:grid;gap:9px;width:min(260px,85%);max-height:70%;overflow:auto;box-shadow:0 4px 18px #18314f33;z-index:200;overflow-wrap:anywhere}
+.point-card span{font-size:13px;color:#526884}
+.dismiss{position:absolute;right:6px;top:5px;border:none;padding:1px 8px}
+.tools button:focus-visible,.actions button:focus-visible,a:focus-visible{outline:3px solid #22b7aa}
+.shell[aria-busy=true] section{border-top-color:#1aaf9c}
+tbody b{color:#144671}
+dialog img{border-radius:10px;object-fit:contain}
+
+@media(max-width:730px){.strip{font-size:13px}.map{height:60vh}.point-card{top:8px;left:8px;max-height:55%}}
+
+dialog img[alt="药品图片"]{cursor:zoom-in}
+dialog img.zoomed{max-height:65vh;width:100%;cursor:zoom-out}

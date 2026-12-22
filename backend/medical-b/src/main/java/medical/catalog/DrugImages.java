@@ -23,6 +23,10 @@ final class DrugImages {
                     case "png" -> ".png";
                     default -> throw new IllegalArgumentException();
                 };
+                String mime=part.getContentType();
+                String expected=ext.equals(".jpg")?"image/jpeg":"image/png";
+                if(mime!=null && !mime.equalsIgnoreCase("application/octet-stream") && !expected.equalsIgnoreCase(mime))
+                    throw new IllegalArgumentException();
                 reader.setInput(stream);
                 if((long)reader.getWidth(0)*reader.getHeight(0)>24000000L) throw new IllegalArgumentException();
                 reader.read(0);
