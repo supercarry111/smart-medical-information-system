@@ -1,0 +1,4 @@
+flowchart LR
+ CP[公司政策] -->|companyId| C[drugcompany]
+ MP[医保政策] -->|cityCode 转可空 city_id| CITY[city]
+ D[药品] -->|insurancePolicyId| P[medical_policy]

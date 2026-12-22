@@ -1,0 +1,33 @@
+classDiagram
+class CityService {
+ -CityMapper mapper
+ +page(Query q) PageVO
+ +create(Form v) String
+ +delete(String code) void
+}
+class CityMapper {
+ <<interface>>
+}
+CityService --> CityMapper : mapper
+class CompanyPolicyService {
+ -CompanyPolicyMapper mapper
+ +page(Query q) PageVO
+ +create(Form v) Long
+ +delete(Long id) void
+ +update(Long id, Form v) VO
+}
+class CompanyPolicyMapper {
+ <<interface>>
+}
+CompanyPolicyService --> CompanyPolicyMapper : mapper
+class MedicalPolicyService {
+ -MedicalPolicyMapper mapper
+ +page(Query q) PageVO
+ +create(Form v) Long
+ +delete(Long id) void
+ +update(Long id, Form v) VO
+}
+class MedicalPolicyMapper {
+ <<interface>>
+}
+MedicalPolicyService --> MedicalPolicyMapper : mapper
