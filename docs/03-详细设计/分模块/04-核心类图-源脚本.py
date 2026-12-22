@@ -1,588 +1,633 @@
 # -*- coding: utf-8 -*-
-"""孙智攀 04 · 核心类图与逐类说明表源脚本（D01–D05：医药公司管理 / 首页面板）。
+"""生成 D01-D05 核心类图（PNG + drawio）与逐类说明表。
 
-单一数据源生成三份交付物，保证图、drawio 与逐类说明表的方法名和参数一致：
-  - 04-核心类图.png          离线预览图（UML 三栏类框：名称 / 属性 / 操作）
-  - 04-核心类图.drawio       可编辑源文件（待迁入 CodeArts 模型工程）
-  - 04-孙智攀-核心类图与类说明表.md  按课堂模板逐类填写属性、方法、事件
-
-属性一律写 Java 类型，SQL 的 BIGINT/VARCHAR/TEXT 只留在数据字典；
-大整数主键在 JSON 层以十进制字符串传输，Service/Mapper 层用 Long。
+风格对照《UML-CodeArts 软件建模》第 19-22 页示例：
+- 每个模块一张 5-6 个类的朴素 UML 类图，使用 draw.io 默认淡紫类框；
+- 属性写成「可见性 类型 名称」，方法写成「可见性 方法名(参数名: 类型) 返回类型」；
+- 只画三种关系：依赖（虚线开箭头）、关联（实线开箭头）、实现（虚线空心三角）；
+- 异常、默认值、事件等明细放在逐类说明表，不塞进类框。
 """
-from pathlib import Path
-from xml.sax.saxutils import escape
+
+import html
+import pathlib
 from PIL import Image, ImageDraw, ImageFont
 
-OUT = Path(__file__).resolve().parent
-W, H = 2240, 1980
+BASE = pathlib.Path(__file__).resolve().parent
 FONT = "C:/Windows/Fonts/msyh.ttc"
 BOLD = "C:/Windows/Fonts/msyhbd.ttc"
-f_title = ImageFont.truetype(BOLD, 32)
-f_sub = ImageFont.truetype(FONT, 17)
-f_name = ImageFont.truetype(BOLD, 20)
-f_sec = ImageFont.truetype(BOLD, 14)
-f_attr = ImageFont.truetype(FONT, 13)
-f_op = ImageFont.truetype(FONT, 12)
-f_edge = ImageFont.truetype(FONT, 14)
-f_note = ImageFont.truetype(FONT, 16)
 
-# ---------------------------------------------------------------------------
-# 单一数据源：类与接口定义
-# access: + Pub / - Prv / # Pro / ~ Pkg
-# ---------------------------------------------------------------------------
-CLASSES = [
-    dict(
-        key="CompanyController", kind="class", name="CompanyController", pkg="medical.company",
-        x=40, y=120, w=500,
-        inherits="无显式继承", implements="无",
-        attrs=[("- companyService", "CompanyService", "构造注入，无默认值", "Prv，final")],
-        methods=[
-            ("+", "page", "keyword: String, page: int, size: int", "PageVO<CompanyVO>", "IllegalArgumentException", "D01 按公司名称或编号分页查询"),
-            ("+", "create", "form: CompanyForm", "CompanyVO", "IllegalArgumentException, DuplicateCompanyException", "D02 新增医药公司"),
-            ("+", "update", "id: String, form: CompanyForm", "CompanyVO", "IllegalArgumentException, NoSuchElementException, DuplicateCompanyException", "D03 修改医药公司"),
-            ("+", "delete", "id: String", "void", "NoSuchElementException, ReferenceConflictException", "D04 删除医药公司"),
-            ("-", "requireAdmin", "", "void", "ForbiddenException", "越权校验，医师返回 403"),
+f_title = ImageFont.truetype(BOLD, 17)
+f_cls = ImageFont.truetype(BOLD, 14)
+f_line = ImageFont.truetype(FONT, 13)
+f_edge = ImageFont.truetype(FONT, 12)
+
+BG = "#FFFFFF"
+BOX = "#ECECFF"       # draw.io 默认 UML 类填充
+IFACE = "#DAE8FC"     # 接口稍作区分
+BORDER = "#666666"
+SPLIT = "#B4B4B4"
+TEXT = "#000000"
+
+
+def a(v, t, n):
+    return (v, t, n)
+
+
+def m(v, name, params, ret):
+    return (v, name, params, ret)
+
+
+MODULES = [
+    {
+        "title": "图 2.2-1　医药公司管理类图（D01–D04）",
+        "png": "04-核心类图.png",
+        "w": 1240,
+        "h": 950,
+        "classes": [
+            {
+                "name": "CompanyController", "kind": "class",
+                "x": 420, "y": 70, "w": 340,
+                "attrs": [a("-", "CompanyService", "companyService")],
+                "methods": [
+                    m("+", "list", "keyword: String, pageNum: int, pageSize: int", "Result"),
+                    m("+", "add", "dto: CompanyDTO", "Result"),
+                    m("+", "update", "id: Long, dto: CompanyDTO", "Result"),
+                    m("+", "delete", "id: Long", "Result"),
+                ],
+                "pkg": "medical.company", "extends": "无", "implements": "无",
+                "default": "由 Spring 依赖注入，无显式默认值",
+                "method_desc": {
+                    "list": "D01 名称或编号模糊分页查询，医师同样可查",
+                    "add": "D02 管理员新增公司，重名返回 409",
+                    "update": "D03 管理员修改公司，重名返回 409",
+                    "delete": "D04 删除无引用公司，有引用返回 409",
+                },
+                "exception": {
+                    "list": "IllegalArgumentException",
+                    "add": "IllegalArgumentException、DuplicateCompanyException",
+                    "update": "IllegalArgumentException、DuplicateCompanyException、NoSuchElementException",
+                    "delete": "NoSuchElementException、ReferenceConflictException",
+                },
+                "normal": "管理员按名称或编号查询公司分页列表，再新增或修改一条记录",
+                "error": "医师写操作 403；重名 409；删除有药品或公司政策引用时 409",
+                "table": "drugcompany",
+            },
+            {
+                "name": "CompanyDTO", "kind": "class",
+                "x": 30, "y": 280, "w": 250,
+                "attrs": [
+                    a("-", "String", "companyName"),
+                    a("-", "String", "phone"),
+                    a("-", "String", "address"),
+                    a("-", "String", "introduction"),
+                ],
+                "methods": [m("+", "get/set", "", "void")],
+                "pkg": "medical.company.dto", "extends": "无", "implements": "无",
+                "default": "字段均未赋默认值；introduction 可为 null",
+                "method_desc": {"get/set": "各字段的读写方法"},
+                "exception": {"get/set": "无"},
+                "normal": "接收新增或修改表单的四个字段",
+                "error": "companyName、phone、address 为空或超长时由 Controller 拒绝，返回 400",
+                "table": "drugcompany",
+            },
+            {
+                "name": "CompanyService", "kind": "interface",
+                "x": 880, "y": 250, "w": 330,
+                "attrs": [],
+                "methods": [
+                    m("+", "list", "keyword: String, pageNum: int, pageSize: int", "List<Company>"),
+                    m("+", "add", "company: Company", "int"),
+                    m("+", "update", "company: Company", "int"),
+                    m("+", "delete", "id: Long", "int"),
+                ],
+                "pkg": "medical.company.service", "extends": "无", "implements": "无",
+                "default": "接口无属性",
+                "method_desc": {
+                    "list": "按关键词分页查询公司实体列表",
+                    "add": "保存新公司，返回影响行数",
+                    "update": "按主键更新公司，返回影响行数",
+                    "delete": "校验引用后按主键删除，返回影响行数",
+                },
+                "exception": {
+                    "list": "无",
+                    "add": "DuplicateCompanyException",
+                    "update": "DuplicateCompanyException、NoSuchElementException",
+                    "delete": "NoSuchElementException、ReferenceConflictException",
+                },
+                "normal": "供 CompanyController 调用的业务接口",
+                "error": "由 CompanyServiceImpl 抛出，Controller 统一转为约定错误体",
+                "table": "drugcompany、drug、company_policy",
+            },
+            {
+                "name": "CompanyServiceImpl", "kind": "class",
+                "x": 400, "y": 470, "w": 350,
+                "attrs": [a("-", "CompanyMapper", "companyMapper")],
+                "methods": [
+                    m("+", "list", "keyword: String, pageNum: int, pageSize: int", "List<Company>"),
+                    m("+", "add", "company: Company", "int"),
+                    m("+", "update", "company: Company", "int"),
+                    m("+", "delete", "id: Long", "int"),
+                ],
+                "pkg": "medical.company.service.impl", "extends": "无", "implements": "CompanyService",
+                "default": "companyMapper 由构造器注入，无显式默认值",
+                "method_desc": {
+                    "list": "去空格后调用 Mapper 按名称或编号筛选，并计算分页",
+                    "add": "校验必填与长度后插入，捕获唯一键冲突转 409",
+                    "update": "先查存在性再更新，捕获唯一键冲突转 409",
+                    "delete": "先查药品与政策引用，无引用才执行删除",
+                },
+                "exception": {
+                    "list": "IllegalArgumentException",
+                    "add": "IllegalArgumentException、DuplicateCompanyException",
+                    "update": "IllegalArgumentException、DuplicateCompanyException、NoSuchElementException",
+                    "delete": "NoSuchElementException、ReferenceConflictException",
+                },
+                "normal": "去首尾空格后查库分页；新增/修改后由 Controller 返回最新列表所需结果",
+                "error": "数据库 uk_company_name 冲突转 409；删除前查到引用转 409 并附 referenceType",
+                "table": "drugcompany",
+            },
+            {
+                "name": "CompanyMapper", "kind": "interface",
+                "x": 30, "y": 700, "w": 320,
+                "attrs": [],
+                "methods": [
+                    m("+", "selectByKeyword", "keyword: String", "List<Company>"),
+                    m("+", "selectById", "id: Long", "Company"),
+                    m("+", "insert", "company: Company", "int"),
+                    m("+", "updateById", "company: Company", "int"),
+                    m("+", "deleteById", "id: Long", "int"),
+                ],
+                "pkg": "medical.company.mapper", "extends": "无", "implements": "无",
+                "default": "接口无属性",
+                "method_desc": {
+                    "selectByKeyword": "按 company_name 或 company_id 模糊查询",
+                    "selectById": "按公司主键查询单条记录",
+                    "insert": "插入一条公司记录",
+                    "updateById": "按主键更新公司记录",
+                    "deleteById": "按主键删除公司记录",
+                },
+                "exception": {
+                    "selectByKeyword": "无", "selectById": "无",
+                    "insert": "DuplicateKeyException",
+                    "updateById": "DuplicateKeyException", "deleteById": "无",
+                },
+                "normal": "对 drugcompany 表执行查询、插入、更新、删除",
+                "error": "违反 uk_company_name 时由 MyBatis 抛 DuplicateKeyException",
+                "table": "drugcompany",
+            },
+            {
+                "name": "Company", "kind": "class",
+                "x": 880, "y": 660, "w": 330,
+                "attrs": [
+                    a("-", "Long", "companyId"),
+                    a("-", "String", "companyName"),
+                    a("-", "String", "phone"),
+                    a("-", "String", "address"),
+                    a("-", "String", "introduction"),
+                ],
+                "methods": [m("+", "get/set", "", "void")],
+                "pkg": "medical.company.entity", "extends": "无", "implements": "无",
+                "default": "各字段未赋默认值；introduction 允许 null，其余字段 NOT NULL",
+                "method_desc": {"get/set": "各字段的读写方法"},
+                "exception": {"get/set": "无"},
+                "normal": "映射 drugcompany 表一行，由 Service 传给 Mapper",
+                "error": "JSON 层 companyId 按十进制字符串传输，Service/Mapper 层用 Long",
+                "table": "drugcompany",
+            },
         ],
-        events=[],
-        code="拟实现 · medical/company/CompanyController.java",
-        tables="drugcompany",
-        normal="管理员查询、新增、修改、删除；医师仅可 D01 查询",
-        error="400 参数非法、401 令牌失效、403 越权、404 不存在、409 重名或引用冲突、500 数据库异常",
-    ),
-    dict(
-        key="DashboardController", kind="class", name="DashboardController", pkg="medical.dashboard",
-        x=580, y=120, w=500,
-        inherits="无显式继承", implements="无",
-        attrs=[("- dashboardService", "DashboardService", "构造注入，无默认值", "Prv，final")],
-        methods=[
-            ("+", "overview", "", "DashboardVO", "UnauthorizedException, ForbiddenException, DashboardTimeoutException", "D05 首页统计聚合"),
-            ("-", "requireAdmin", "", "void", "ForbiddenException", "仅管理员，医师 403"),
+        "edges": [
+            ("CompanyController", "left", "CompanyDTO", "top", "assoc", ""),
+            ("CompanyController", "right", "CompanyService", "top", "dep", ""),
+            ("CompanyServiceImpl", "right", "CompanyService", "bottom", "impl", ""),
+            ("CompanyServiceImpl", "left", "CompanyMapper", "right", "dep", ""),
+            ("CompanyServiceImpl", "bottom", "Company", "top", "assoc", ""),
+            ("CompanyMapper", "right", "Company", "left", "assoc", ""),
         ],
-        events=[],
-        code="拟实现 · medical/dashboard/DashboardController.java",
-        tables="doctor、drugcompany、drug、sale_location、medical_policy、company_policy",
-        normal="管理员取得同一快照的四项统计、两组分布与五条资讯",
-        error="401 令牌失效、403 越权、503 统计超时且无缓存",
-    ),
-    dict(
-        key="CompanyForm", kind="class", name="CompanyForm", pkg="medical.company.dto",
-        x=1120, y=120, w=500, stereo="«DTO»",
-        inherits="无显式继承", implements="无",
-        attrs=[
-            ("+ companyName", "String", "null（必填，trim 后非空，≤100 字符）", "Pub"),
-            ("+ phone", "String", "null（必填，trim 后非空，≤32 字符）", "Pub"),
-            ("+ address", "String", "null（必填，trim 后非空，≤255 字符）", "Pub"),
-            ("+ introduction", "String", "null（选填，允许 null，≤500 字符）", "Pub"),
+        "note": "关系说明：Controller 依赖 Service 接口、关联 CompanyDTO；ServiceImpl 实现 Service 接口，依赖 Mapper 并关联 Company；Mapper 关联 Company。",
+    },
+    {
+        "title": "图 2.2-2　首页数据面板类图（D05）",
+        "png": "04-数据面板类图.png",
+        "w": 1240,
+        "h": 850,
+        "classes": [
+            {
+                "name": "DashboardController", "kind": "class",
+                "x": 420, "y": 70, "w": 340,
+                "attrs": [a("-", "DashboardService", "dashboardService")],
+                "methods": [m("+", "overview", "", "Result")],
+                "pkg": "medical.dashboard", "extends": "无", "implements": "无",
+                "default": "由 Spring 依赖注入，无显式默认值",
+                "method_desc": {"overview": "D05 返回首页统计快照，仅管理员可访问"},
+                "exception": {"overview": "ForbiddenException、ServiceUnavailableException"},
+                "normal": "管理员请求 GET /api/dashboard，返回同一快照的统计与资讯",
+                "error": "医师 403；统计超时且无缓存 503，保留已显示内容并提示重试",
+                "table": "doctor、drugcompany、drug、sale_location、medical_policy、company_policy",
+            },
+            {
+                "name": "DashboardService", "kind": "interface",
+                "x": 880, "y": 240, "w": 330,
+                "attrs": [],
+                "methods": [m("+", "overview", "", "DashboardVO")],
+                "pkg": "medical.dashboard.service", "extends": "无", "implements": "无",
+                "default": "接口无属性",
+                "method_desc": {"overview": "获取面板快照的业务接口"},
+                "exception": {"overview": "ServiceUnavailableException"},
+                "normal": "供 DashboardController 调用的面板业务接口",
+                "error": "超时无快照时由实现类抛出",
+                "table": "同 DashboardServiceImpl",
+            },
+            {
+                "name": "DashboardServiceImpl", "kind": "class",
+                "x": 400, "y": 410, "w": 350,
+                "attrs": [
+                    a("-", "DashboardMapper", "dashboardMapper"),
+                    a("-", "Map<String, DashboardVO>", "cache"),
+                ],
+                "methods": [m("+", "overview", "", "DashboardVO")],
+                "pkg": "medical.dashboard.service.impl", "extends": "无", "implements": "DashboardService",
+                "default": "cache 初始化为空 ConcurrentHashMap，按账号隔离",
+                "method_desc": {"overview": "取同一快照填充 counts、职称、科室与资讯；超时按缓存兜底"},
+                "exception": {"overview": "ServiceUnavailableException"},
+                "normal": "统计成功返回 200、cached=false 并更新快照与缓存",
+                "error": "超时有上次快照返回 200、cached=true 且提示数据延迟；无快照 503；权限失效清空缓存",
+                "table": "同 DashboardMapper",
+            },
+            {
+                "name": "DashboardVO", "kind": "class",
+                "x": 30, "y": 540, "w": 310,
+                "attrs": [
+                    a("-", "Map<String, Long>", "counts"),
+                    a("-", "List<Map<String, Object>>", "titles"),
+                    a("-", "List<Map<String, Object>>", "departments"),
+                    a("-", "List<Map<String, Object>>", "news"),
+                    a("-", "String", "snapshotTime"),
+                    a("-", "boolean", "cached"),
+                    a("-", "String", "message"),
+                ],
+                "methods": [m("+", "get/set", "", "void")],
+                "pkg": "medical.dashboard.vo", "extends": "无", "implements": "无",
+                "default": "counts 与三个列表初始化为空集合；cached 默认 false；message 默认 null",
+                "method_desc": {"get/set": "各字段的读写方法"},
+                "exception": {"get/set": "无"},
+                "normal": "封装面板一次查询的同一快照结果，直接序列化为 JSON",
+                "error": "字段与 D05 一致，不返回数据库内部字段",
+                "table": "无直接表映射，由多表统计组装",
+            },
+            {
+                "name": "DashboardMapper", "kind": "interface",
+                "x": 880, "y": 470, "w": 330,
+                "attrs": [],
+                "methods": [
+                    m("+", "countDoctors", "", "Long"),
+                    m("+", "countCompanies", "", "Long"),
+                    m("+", "countDrugs", "", "Long"),
+                    m("+", "countLocations", "", "Long"),
+                    m("+", "groupTitles", "", "List<Map<String, Object>>"),
+                    m("+", "groupDepartments", "", "List<Map<String, Object>>"),
+                    m("+", "recentNews", "", "List<Map<String, Object>>"),
+                ],
+                "pkg": "medical.dashboard.mapper", "extends": "无", "implements": "无",
+                "default": "接口无属性",
+                "method_desc": {
+                    "countDoctors": "统计 doctor 行数",
+                    "countCompanies": "统计 drugcompany 行数",
+                    "countDrugs": "统计 drug 行数",
+                    "countLocations": "统计 sale_location 行数",
+                    "groupTitles": "按职称分组计数，含未填写",
+                    "groupDepartments": "按科室分组计数，其他与未填写分开",
+                    "recentNews": "合并两类政策，日期倒序、同日医保优先，取前 5 条",
+                },
+                "exception": {k: "无" for k in ("countDoctors", "countCompanies", "countDrugs", "countLocations", "groupTitles", "groupDepartments", "recentNews")},
+                "normal": "为面板提供四项计数、两个分组统计与五条资讯",
+                "error": "查询超时由上层捕获并触发缓存兜底",
+                "table": "doctor、drugcompany、drug、sale_location、medical_policy、company_policy",
+            },
         ],
-        methods=[],
-        events=[],
-        code="拟实现 · medical/company/dto/CompanyForm.java",
-        tables="drugcompany",
-        normal="D02/D03 表单承载，字段与接口契约一致",
-        error="由 CompanyServiceImpl 校验并抛 IllegalArgumentException",
-    ),
-    dict(
-        key="CompanyVO", kind="class", name="CompanyVO", pkg="medical.company.vo",
-        x=1660, y=120, w=500, stereo="«VO»",
-        inherits="无显式继承", implements="无",
-        attrs=[
-            ("+ id", "String", "null（JSON 十进制字符串，对应 company_id）", "Pub"),
-            ("+ companyName", "String", "null", "Pub"),
-            ("+ phone", "String", "null", "Pub"),
-            ("+ address", "String", "null", "Pub"),
-            ("+ introduction", "String", "null（允许 null，非 null 时原样返回）", "Pub"),
+        "edges": [
+            ("DashboardController", "right", "DashboardService", "top", "dep", ""),
+            ("DashboardServiceImpl", "right", "DashboardService", "bottom", "impl", ""),
+            ("DashboardServiceImpl", "left", "DashboardVO", "right", "assoc", ""),
+            ("DashboardServiceImpl", "bottom", "DashboardMapper", "left", "dep", ""),
         ],
-        methods=[],
-        events=[],
-        code="拟实现 · medical/company/vo/CompanyVO.java",
-        tables="drugcompany",
-        normal="D01/D02/D03 出参，ids 以十进制字符串传输",
-        error="无（纯 VO，不主动抛异常）",
-    ),
-    dict(
-        key="CompanyService", kind="interface", name="CompanyService", pkg="medical.company",
-        x=40, y=560, w=500,
-        inherits="无（接口）", implements="无（接口）",
-        attrs=[],
-        methods=[
-            ("+", "page", "keyword: String, pageNum: int, pageSize: int", "PageVO<CompanyVO>", "IllegalArgumentException", "D01 分页查询，关键词匹配名称或编号"),
-            ("+", "create", "form: CompanyForm", "CompanyVO", "IllegalArgumentException, DuplicateCompanyException", "D02 新增，唯一索引兜底重名"),
-            ("+", "update", "id: Long, form: CompanyForm", "CompanyVO", "IllegalArgumentException, NoSuchElementException, DuplicateCompanyException", "D03 修改，查重排除自身"),
-            ("+", "delete", "id: Long", "void", "NoSuchElementException, ReferenceConflictException", "D04 删除，有引用时拒绝"),
-            ("+", "listReferences", "id: Long", "List<String>", "NoSuchElementException", "返回引用来源描述，供 409 references"),
-        ],
-        events=[],
-        code="拟实现 · medical/company/CompanyService.java",
-        tables="drugcompany、drug、company_policy",
-        normal="业务规则与事务边界，Controller 只做路由与角色校验",
-        error="重名与引用冲突由 Service 统一转换为业务异常",
-    ),
-    dict(
-        key="CompanyServiceImpl", kind="class", name="CompanyServiceImpl", pkg="medical.company",
-        x=580, y=560, w=500,
-        inherits="无显式继承", implements="CompanyService",
-        attrs=[
-            ("- companyMapper", "CompanyMapper", "构造注入，无默认值", "Prv，final"),
-            ("- referenceMapper", "ReferenceMapper", "构造注入，无默认值", "Prv，final"),
-            ("- log", "org.slf4j.Logger", "LoggerFactory.getLogger(CompanyServiceImpl.class)", "Prv，static final"),
-        ],
-        methods=[
-            ("+", "page", "keyword: String, pageNum: int, pageSize: int", "PageVO<CompanyVO>", "IllegalArgumentException", "转义 %/_、去空格后分页并映射 VO"),
-            ("+", "create", "form: CompanyForm", "CompanyVO", "IllegalArgumentException, DuplicateCompanyException", "校验非空与长度，捕获唯一键冲突转 409"),
-            ("+", "update", "id: Long, form: CompanyForm", "CompanyVO", "IllegalArgumentException, NoSuchElementException, DuplicateCompanyException", "查重排除自身，存在则更新"),
-            ("+", "delete", "id: Long", "void", "NoSuchElementException, ReferenceConflictException", "先查引用来源，非空则抛冲突异常"),
-            ("+", "listReferences", "id: Long", "List<String>", "NoSuchElementException", "汇总 drug 与 company_policy 引用描述"),
-            ("-", "normalize", "keyword: String", "String", "无", "trim 并转义 % 与 _ 为字面量"),
-        ],
-        events=[],
-        code="拟实现 · medical/company/CompanyServiceImpl.java",
-        tables="drugcompany、drug、company_policy",
-        normal="单事务内完成查重与写入；删除前读取引用来源",
-        error="DuplicateCompanyException → 409；ReferenceConflictException → 409 带 referenceType/references",
-    ),
-    dict(
-        key="DashboardService", kind="interface", name="DashboardService", pkg="medical.dashboard",
-        x=1120, y=560, w=500,
-        inherits="无（接口）", implements="无（接口）",
-        attrs=[],
-        methods=[
-            ("+", "overview", "", "DashboardVO", "ForbiddenException, DashboardTimeoutException", "D05 取同一快照并组装面板 VO"),
-        ],
-        events=[],
-        code="拟实现 · medical/dashboard/DashboardService.java",
-        tables="doctor、drugcompany、drug、sale_location、medical_policy、company_policy",
-        normal="聚合统计与缓存兜底的策略接口",
-        error="权限失效或统计超时交由 Controller 映射 403 / 503",
-    ),
-    dict(
-        key="DashboardServiceImpl", kind="class", name="DashboardServiceImpl", pkg="medical.dashboard",
-        x=1660, y=560, w=500,
-        inherits="无显式继承", implements="DashboardService",
-        attrs=[
-            ("- dashboardMapper", "DashboardMapper", "构造注入，无默认值", "Prv，final"),
-            ("- cache", "DashboardCache", "构造注入，无默认值", "Prv，final"),
-            ("- clock", "java.time.Clock", "Clock.systemUTC()", "Prv，final"),
-        ],
-        methods=[
-            ("+", "overview", "", "DashboardVO", "ForbiddenException, DashboardTimeoutException", "读缓存/聚合同一快照，超时返回上次结果"),
-            ("-", "buildCounts", "snapshot: DashboardSnapshot", "CountsVO", "无", "按 BR-06 去重并统计四项数量"),
-            ("-", "mergeNews", "medical: List<NewsVO>, company: List<NewsVO>", "List<NewsVO>", "无", "按发布日期倒序、同日医保优先、同类 id 降序取 5"),
-        ],
-        events=[],
-        code="拟实现 · medical/dashboard/DashboardServiceImpl.java",
-        tables="doctor、drugcompany、drug、sale_location、medical_policy、company_policy",
-        normal="成功 200 且 cached=false；超时有快照 200 且 cached=true 并提示延迟",
-        error="超时且无快照抛 DashboardTimeoutException → 503",
-    ),
-    dict(
-        key="CompanyMapper", kind="interface", name="CompanyMapper", pkg="medical.company",
-        x=40, y=1080, w=500, stereo="«Mapper»",
-        inherits="无（接口）", implements="无（接口）",
-        attrs=[],
-        methods=[
-            ("+", "selectPage", "keyword: String, offset: long, limit: int", "List<CompanyEntity>", "无", "按名称或编号字面模糊分页"),
-            ("+", "countByKeyword", "keyword: String", "long", "无", "统计匹配总数"),
-            ("+", "selectById", "id: Long", "CompanyEntity", "无", "不存在返回 null"),
-            ("+", "existsByName", "companyName: String", "boolean", "无", "新增查重"),
-            ("+", "existsByNameExcludingId", "companyName: String, id: Long", "boolean", "无", "修改查重排除自身"),
-            ("+", "insert", "entity: CompanyEntity", "int", "DuplicateKeyException", "落库，uk_company_name 兜底"),
-            ("+", "updateById", "entity: CompanyEntity", "int", "DuplicateKeyException", "按主键更新"),
-            ("+", "deleteById", "id: Long", "int", "无", "按主键删除"),
-        ],
-        events=[],
-        code="拟实现 · medical/company/CompanyMapper.java",
-        tables="drugcompany",
-        normal="CRUD 与分页 COUNT/LIMIT",
-        error="唯一键冲突由 MyBatis 抛 DuplicateKeyException",
-    ),
-    dict(
-        key="ReferenceMapper", kind="interface", name="ReferenceMapper", pkg="medical.company",
-        x=580, y=1080, w=500, stereo="«Mapper»",
-        inherits="无（接口）", implements="无（接口）",
-        attrs=[],
-        methods=[
-            ("+", "countDrugByCompany", "companyId: Long", "long", "无", "统计 drug.company_id 引用"),
-            ("+", "countPolicyByCompany", "companyId: Long", "long", "无", "统计 company_policy.company_id 引用"),
-            ("+", "existsByDoctor", "doctorId: Long", "boolean", "无", "统计 sale_record.doctor_id 引用"),
-            ("+", "existsByLocation", "locationId: Long", "boolean", "无", "统计 sale_record.location_id 引用"),
-            ("+", "countByCompany", "companyId: Long", "Map<String, Long>", "无", "按引用来源分组计数"),
-        ],
-        events=[],
-        code="拟实现 · medical/company/ReferenceMapper.java",
-        tables="drug、company_policy、sale_record",
-        normal="D04 删除前给出引用来源清单",
-        error="无（只读查询）",
-    ),
-    dict(
-        key="DashboardMapper", kind="interface", name="DashboardMapper", pkg="medical.dashboard",
-        x=1120, y=1080, w=500, stereo="«Mapper»",
-        inherits="无（接口）", implements="无（接口）",
-        attrs=[],
-        methods=[
-            ("+", "countDoctors", "", "long", "无", "医师数量"),
-            ("+", "countCompanies", "", "long", "无", "医药公司数量"),
-            ("+", "countDrugs", "", "long", "无", "药品数量"),
-            ("+", "countSaleLocations", "", "long", "无", "销售地点数量"),
-            ("+", "groupByTitle", "", "List<GroupVO>", "无", "职称分组，缺项归未填写"),
-            ("+", "groupByDepartment", "", "List<GroupVO>", "无", "科室分组，其他与未填写分列"),
-            ("+", "recentMedicalPolicies", "limit: int", "List<NewsVO>", "无", "按发布日期取医保政策"),
-            ("+", "recentCompanyPolicies", "limit: int", "List<NewsVO>", "无", "按发布日期取公司政策"),
-        ],
-        events=[],
-        code="拟实现 · medical/dashboard/DashboardMapper.java",
-        tables="doctor、drugcompany、drug、sale_location、medical_policy、company_policy",
-        normal="同一快照内完成四项统计、两组分布与两类资讯取数",
-        error="查询超时由 Service 捕获并走缓存兜底",
-    ),
-    dict(
-        key="DashboardCache", kind="class", name="DashboardCache", pkg="medical.dashboard",
-        x=1660, y=1080, w=500,
-        inherits="无显式继承", implements="无",
-        attrs=[
-            ("- store", "java.util.Map<Long, DashboardVO>", "new ConcurrentHashMap<>()", "Prv，final"),
-            ("- ttl", "java.time.Duration", "Duration.ofMinutes(5)", "Prv，final"),
-        ],
-        methods=[
-            ("+", "get", "accountId: Long", "DashboardVO", "无", "按账号取上次成功快照，未命中返回 null"),
-            ("+", "put", "accountId: Long, vo: DashboardVO", "void", "无", "成功聚合后写入快照与 snapshotTime"),
-            ("+", "clear", "accountId: Long", "void", "无", "权限变更或令牌失效时清空"),
-        ],
-        events=[],
-        code="拟实现 · medical/dashboard/DashboardCache.java",
-        tables="无（内存缓存，不落库）",
-        normal="按账号隔离，缓存按 TTL 失效",
-        error="无（超时兜底由 Service 判定）",
-    ),
-    dict(
-        key="DashboardVO", kind="class", name="DashboardVO", pkg="medical.dashboard.vo",
-        x=40, y=1580, w=500, stereo="«VO»",
-        inherits="无显式继承", implements="无",
-        attrs=[
-            ("+ counts", "CountsVO", "null（聚合后赋值）", "Pub"),
-            ("+ titles", "List<GroupVO>", "Collections.emptyList()", "Pub"),
-            ("+ departments", "List<GroupVO>", "Collections.emptyList()", "Pub"),
-            ("+ news", "List<NewsVO>", "Collections.emptyList()", "Pub"),
-            ("+ snapshotTime", "String", "null（ISO-8601 快照时间）", "Pub"),
-            ("+ cached", "boolean", "false", "Pub"),
-            ("+ message", "String", "null（延迟时置「数据可能存在延迟」）", "Pub"),
-        ],
-        methods=[],
-        events=[],
-        code="拟实现 · medical/dashboard/vo/DashboardVO.java",
-        tables="对应 D05 响应体",
-        normal="成功 cached=false；超时有缓存 cached=true",
-        error="无（纯 VO，不主动抛异常）",
-    ),
-    dict(
-        key="ReferenceConflictException", kind="class", name="ReferenceConflictException", pkg="medical.company.exception",
-        x=580, y=1580, w=500,
-        inherits="java.lang.RuntimeException", implements="无",
-        attrs=[
-            ("- referenceType", "String", "构造时传入，无默认值", "Prv，final"),
-            ("- references", "List<String>", "构造时传入，无默认值", "Prv，final"),
-        ],
-        methods=[
-            ("+", "getReferenceType", "", "String", "无", "返回引用类型，如 drug / company_policy"),
-            ("+", "getReferences", "", "List<String>", "无", "返回引用来源描述清单"),
-        ],
-        events=[],
-        code="拟实现 · medical/company/exception/ReferenceConflictException.java",
-        tables="对应 409 错误体",
-        normal="Service 检出引用后抛出，全局异常处理器映射 409",
-        error="无（异常类本身）",
-    ),
-    dict(
-        key="DuplicateCompanyException", kind="class", name="DuplicateCompanyException", pkg="medical.company.exception",
-        x=1120, y=1580, w=500,
-        inherits="java.lang.RuntimeException", implements="无",
-        attrs=[("- companyName", "String", "构造时传入，无默认值", "Prv，final")],
-        methods=[("+", "getCompanyName", "", "String", "无", "返回冲突的公司名称")],
-        events=[],
-        code="拟实现 · medical/company/exception/DuplicateCompanyException.java",
-        tables="drugcompany.uk_company_name",
-        normal="捕获 DuplicateKeyException 或应用层查重命中后抛出",
-        error="无（异常类本身）",
-    ),
-    dict(
-        key="PageVO", kind="class", name="PageVO<T>", pkg="medical.common.vo",
-        x=1660, y=1580, w=500, stereo="«VO»",
-        inherits="无显式继承", implements="无",
-        attrs=[
-            ("+ total", "long", "0L", "Pub"),
-            ("+ records", "List<T>", "Collections.emptyList()", "Pub"),
-        ],
-        methods=[],
-        events=[],
-        code="拟实现 · medical/common/vo/PageVO.java",
-        tables="对应组内分页约定",
-        normal="返回 {\"total\": ..., \"records\": [...]}，不套 data",
-        error="无（纯 VO）",
-    ),
+        "note": "关系说明：Controller 依赖 Service 接口；ServiceImpl 实现 Service 接口，依赖 Mapper 并关联 DashboardVO。资讯合并遵循 BR-06。",
+    },
 ]
 
-# 关系：起点、终点、类型（dep 依赖 / impl 实现 / assoc 关联）、标签、多重性
-# 依赖：虚线开箭头；实现：虚线空心三角；关联：实线，注明角色与多重性
-EDGES = [
-    ("CompanyController", "CompanyService", "dep", "调用", ""),
-    ("CompanyController", "CompanyForm", "dep", "接收", ""),
-    ("CompanyController", "CompanyVO", "dep", "返回", ""),
-    ("DashboardController", "DashboardService", "dep", "调用", ""),
-    ("DashboardController", "DashboardVO", "dep", "返回", ""),
-    ("CompanyServiceImpl", "CompanyService", "impl", "实现", ""),
-    ("DashboardServiceImpl", "DashboardService", "impl", "实现", ""),
-    ("CompanyServiceImpl", "CompanyMapper", "assoc", "持有", "0..1"),
-    ("CompanyServiceImpl", "ReferenceMapper", "assoc", "持有", "0..1"),
-    ("DashboardServiceImpl", "DashboardMapper", "assoc", "持有", "0..1"),
-    ("DashboardServiceImpl", "DashboardCache", "assoc", "持有", "0..1"),
-    ("CompanyServiceImpl", "DuplicateCompanyException", "dep", "抛出", ""),
-    ("CompanyServiceImpl", "ReferenceConflictException", "dep", "抛出", ""),
-]
 
-IDX = {c["key"]: i for i, c in enumerate(CLASSES)}
-
-
-def exc_chunks(exc):
-    if exc == "无":
-        return []
-    parts = [e.strip() for e in exc.split(",")]
-    return [", ".join(parts[i:i + 2]) for i in range(0, len(parts), 2)]
-
-
-def heights():
-    """与 draw_class 完全一致的 fy 推进逻辑，确保文本不溢出。"""
-    hs = []
-    for c in CLASSES:
-        fy = 48 + 20 + len(c["attrs"]) * 20 + 20 + 20
-        for _, _, _, _, exc, _ in c["methods"]:
-            fy += 16 + len(exc_chunks(exc)) * 15
-        hs.append(max(fy + 12, 150))
-    return hs
+def wrap(draw, text, font, max_w):
+    """按空格分词折行，续行缩进两个空格；单个词超宽才按字符断。"""
+    lines, cur = [], ""
+    for tok in text.split(" "):
+        if not cur:
+            cur = tok
+            continue
+        trial = cur + " " + tok
+        if draw.textlength(trial, font=font) <= max_w:
+            cur = trial
+        else:
+            lines.append(cur)
+            cur = "  " + tok
+    if cur:
+        lines.append(cur)
+    if not lines:
+        return [""]
+    # 单个 token 自身超宽时退化为按字符折行
+    out = []
+    for line in lines:
+        if draw.textlength(line, font=font) <= max_w:
+            out.append(line)
+            continue
+        buf = ""
+        for ch in line:
+            if buf and draw.textlength(buf + ch, font=font) > max_w:
+                out.append(buf)
+                buf = "  " + ch
+            else:
+                buf += ch
+        if buf:
+            out.append(buf)
+    return out
 
 
-HS = heights()
+def fmt_attr(a_):
+    v, t, n = a_
+    return f"{v} {t} {n}"
 
 
-def draw_class(g, idx):
-    c = CLASSES[idx]
-    x, y, w, h = c["x"], c["y"], c["w"], HS[idx]
-    head = c["name"] + ("  " + c["stereo"] if c.get("stereo") else "")
-    g.rounded_rectangle((x, y, x + w, y + h), radius=6, fill="#FFFFFF", outline="#1F3864", width=2)
-    g.rectangle((x, y, x + w, y + 38), fill="#E8EFF8", outline="#1F3864", width=2)
-    g.text((x + 12, y + 19), head, font=f_name, fill="#1F3864", anchor="lm")
-    fy = y + 48
-    g.text((x + 12, fy), "属性", font=f_sec, fill="#526985", anchor="lm")
-    fy += 20
-    for aname, atype, default, acc in c["attrs"]:
-        g.text((x + 14, fy), f"{aname}: {atype}  [{default}]", font=f_attr, fill="#24405D", anchor="lm")
-        fy += 20
-    g.line((x, fy + 4, x + w, fy + 4), fill="#C7D5E6", width=1)
-    fy += 20
-    g.text((x + 12, fy), "操作", font=f_sec, fill="#526985", anchor="lm")
-    fy += 20
-    for acc, mname, params, ret, exc, desc in c["methods"]:
-        sig = f"{acc} {mname}({params}): {ret}"
-        g.text((x + 14, fy), sig, font=f_op, fill="#1F3864", anchor="lm")
-        fy += 16
-        for i, chunk in enumerate(exc_chunks(exc)):
-            g.text((x + 24, fy), ("throws " if i == 0 else "       ") + chunk,
-                   font=f_op, fill="#8A4B08", anchor="lm")
-            fy += 15
+def fmt_method(m_):
+    v, name, params, ret = m_
+    return f"{v} {name}({params}) {ret}"
 
 
-def anchor(idx, other):
-    c = CLASSES[idx]
-    x, y, w, h = c["x"], c["y"], c["w"], HS[idx]
-    oc = CLASSES[other]
-    ox, oy = oc["x"], oc["y"]
-    if abs(oy - y) < 150:
-        return (x + w, y + h / 2) if ox > x else (x, y + h / 2)
-    return (x + w / 2, y + h) if oy > y else (x + w / 2, y)
+def class_lines(draw, c):
+    title = "«interface»" if c["kind"] == "interface" else ""
+    alines = [wrap(draw, fmt_attr(x), f_line, c["w"] - 28) for x in c["attrs"]]
+    mlines = [wrap(draw, fmt_method(x), f_line, c["w"] - 28) for x in c["methods"]]
+    flat_a = [s for part in alines for s in part]
+    flat_m = [s for part in mlines for s in part]
+    h = 36 + (18 if title else 0) + 14 + len(flat_a) * 20 + 12 + len(flat_m) * 20 + 10
+    return title, flat_a, flat_m, h
 
 
-def arrow(g, a, b, kind, label, mult):
-    import math
-    x1, y1 = a
-    x2, y2 = b
-    col = "#1F3864" if kind == "impl" else "#247778"
+def arrow(draw, p1, p2, kind, color="#333333"):
     if kind == "dep":
-        for t in range(0, 100, 14):
-            g.line((x1 + (x2 - x1) * t / 100, y1 + (y2 - y1) * t / 100,
-                    x1 + (x2 - x1) * min(t + 7, 100) / 100,
-                    y1 + (y2 - y1) * min(t + 7, 100) / 100), fill=col, width=2)
-    else:
-        g.line((x1, y1, x2, y2), fill=col, width=2)
-    ang = math.atan2(y2 - y1, x2 - x1)
-    tip = [(x2, y2),
-           (x2 - 13 * math.cos(ang - 0.42), y2 - 13 * math.sin(ang - 0.42)),
-           (x2 - 13 * math.cos(ang + 0.42), y2 - 13 * math.sin(ang + 0.42))]
-    if kind == "impl":
-        g.polygon(tip, fill="#FFFFFF", outline=col, width=2)
-    else:
-        g.polygon(tip, fill=col)
-    mx, my = (x1 + x2) / 2, (y1 + y2) / 2
-    if abs(x2 - x1) < 60:
-        mx += 52
-    else:
-        my -= 16
-    txt = label + (f" {mult}" if mult else "")
-    tw = g.textlength(txt, font=f_edge)
-    g.rectangle((mx - tw / 2 - 5, my - 11, mx + tw / 2 + 5, my + 11), fill="#F7FAFD")
-    g.text((mx, my), txt, font=f_edge, fill="#007570", anchor="mm")
+        draw.line([p1, p2], fill=color, width=1)
+        dash = 7
+        dx, dy = p2[0] - p1[0], p2[1] - p1[1]
+        length = (dx * dx + dy * dy) ** 0.5 or 1
+        ux, uy = dx / length, dy / length
+        px, py = -uy, ux
+        s = 0
+        while s < length - 10:
+            e = min(s + dash, length - 10)
+            draw.line([(p1[0] + ux * s, p1[1] + uy * s), (p1[0] + ux * e, p1[1] + uy * e)], fill=color, width=1)
+            s += dash + 8
+        # 开放箭头
+        ax, ay = p2[0] - ux * 9, p2[1] - uy * 9
+        draw.line([(ax + px * 5, ay + py * 5), p2, (ax - px * 5, ay - py * 5)], fill=color, width=1)
+    elif kind == "impl":
+        draw.line([p1, p2], fill=color, width=1)
+        dx, dy = p2[0] - p1[0], p2[1] - p1[1]
+        length = (dx * dx + dy * dy) ** 0.5 or 1
+        ux, uy = dx / length, dy / length
+        px, py = -uy, ux
+        s = 0
+        while s < length - 11:
+            e = min(s + 6, length - 11)
+            draw.line([(p1[0] + ux * s, p1[1] + uy * s), (p1[0] + ux * e, p1[1] + uy * e)], fill=color, width=1)
+            s += 14
+        ax, ay = p2[0] - ux * 11, p2[1] - uy * 11
+        tip = [(ax + px * 7, ay + py * 7), p2, (ax - px * 7, ay - py * 7)]
+        draw.polygon(tip, fill="#FFFFFF", outline=color)
+        draw.line(tip + [tip[0]], fill=color, width=1)
+    else:  # assoc 实线开箭头
+        draw.line([p1, p2], fill=color, width=1)
+        dx, dy = p2[0] - p1[0], p2[1] - p1[1]
+        length = (dx * dx + dy * dy) ** 0.5 or 1
+        ux, uy = dx / length, dy / length
+        px, py = -uy, ux
+        ax, ay = p2[0] - ux * 9, p2[1] - uy * 9
+        draw.line([(ax + px * 4, ay + py * 4), p2, (ax - px * 4, ay - py * 4)], fill=color, width=1)
 
 
-def make_png():
-    im = Image.new("RGB", (W, H), "#F7FAFD")
-    g = ImageDraw.Draw(im)
-    g.text((W / 2, 36), "第13组 · 核心类图（医药公司管理 D01–D04 / 首页面板 D05）", font=f_title, fill="#1F3864", anchor="mm")
-    g.text((W / 2, 74), "孙智攀 04 · 属性使用 Java 类型、方法含完整签名与异常 · UML 三栏类框 · 待迁入 CodeArts 模型工程",
-           font=f_sub, fill="#526985", anchor="mm")
-    for a, b, kind, label, mult in EDGES:
-        arrow(g, anchor(IDX[a], IDX[b]), anchor(IDX[b], IDX[a]), kind, label, mult)
-    for i in range(len(CLASSES)):
-        draw_class(g, i)
-    g.rounded_rectangle((40, H - 66, W - 40, H - 18), radius=8, fill="#EAF4F7", outline="#A2C0CF", width=2)
-    g.text((W / 2, H - 42),
-           "图例：虚线开箭头＝依赖；虚线空心三角＝实现；实线＝关联（0..1 持有）。JSON 大整数主键用 String；SQL 类型见附录数据字典。",
-           font=f_note, fill="#1F3864", anchor="mm")
-    im.save(OUT / "04-核心类图.png")
+def anchor(box, side):
+    x, y, w, h = box
+    return {
+        "top": (x + w / 2, y),
+        "bottom": (x + w / 2, y + h),
+        "left": (x, y + h / 2),
+        "right": (x + w, y + h / 2),
+    }[side]
 
 
-def drawio_html(c):
-    """UML 三栏类框（名称 / 属性 / 操作），html=1 可直接在 draw.io 与 CodeArts 中编辑。"""
-    esc = escape
-    stereo = f"&lt;&lt;{c['stereo'].strip('«»')}&gt;&gt;&lt;br&gt;" if c.get("stereo") else ""
-    title = f"<b>{esc(c['name'])}</b>"
-    if c["kind"] == "interface":
-        title = "&lt;&lt;interface&gt;&gt;&lt;br&gt;" + title
-    elif c.get("stereo"):
-        title = esc(c["stereo"]) + "&lt;br&gt;" + title
-    a_rows = "".join(
-        f"<tr><td style='padding:1px 6px;white-space:nowrap;'>{esc(an)}: {esc(at)} = {esc(df)} [{esc(ac)}]</td></tr>"
-        for an, at, df, ac in c["attrs"]
-    ) or "<tr><td style='padding:1px 6px;color:#888;'>&lt;i&gt;无属性&lt;/i&gt;</td></tr>"
-    m_rows = "".join(
-        f"<tr><td style='padding:1px 6px;white-space:nowrap;'>{esc(acc)} {esc(mn)}({esc(pa)}): {esc(rt)} throws {esc(ex)}</td></tr>"
-        for acc, mn, pa, rt, ex, _ in c["methods"]
-    ) or "<tr><td style='padding:1px 6px;color:#888;'>&lt;i&gt;无操作&lt;/i&gt;</td></tr>"
+def draw_module(mod):
+    img = Image.new("RGB", (mod["w"], mod["h"]), BG)
+    g = ImageDraw.Draw(img)
+    g.text((30, 22), mod["title"], font=f_title, fill=TEXT)
+    boxes = {}
+    for c in mod["classes"]:
+        title, flat_a, flat_m, h = class_lines(g, c)
+        x, y, w = c["x"], c["y"], c["w"]
+        boxes[c["name"]] = (x, y, w, h)
+        fill = IFACE if c["kind"] == "interface" else BOX
+        g.rectangle((x, y, x + w, y + h), fill=fill, outline=BORDER, width=1)
+        fy = y
+        if title:
+            g.text((x + w / 2, fy + 16), title, font=f_line, fill=TEXT, anchor="mm")
+            fy += 30
+        g.text((x + w / 2, fy + 18), c["name"], font=f_cls, fill=TEXT, anchor="mm")
+        fy += 36
+        if not flat_a and not flat_m:
+            continue
+        if flat_a:
+            g.line((x, fy, x + w, fy), fill=SPLIT)
+            fy += 7
+            for s in flat_a:
+                g.text((x + 12, fy + 8), s, font=f_line, fill=TEXT, anchor="lm")
+                fy += 20
+            fy += 5
+        else:
+            g.line((x, fy, x + w, fy), fill=SPLIT)
+            fy += 7
+        if flat_m:
+            g.line((x, fy, x + w, fy), fill=SPLIT)
+            fy += 7
+            for s in flat_m:
+                g.text((x + 12, fy + 8), s, font=f_line, fill=TEXT, anchor="lm")
+                fy += 20
+    for frm, fside, to, tside, kind, label in mod["edges"]:
+        p1 = anchor(boxes[frm], fside)
+        p2 = anchor(boxes[to], tside)
+        arrow(g, p1, p2, kind)
+        if label:
+            g.text(((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2 - 10), label, font=f_edge, fill=TEXT, anchor="mm")
+    img.save(BASE / mod["png"])
+    return boxes
+
+
+def drawio_html(c, title, flat_a, flat_m):
+    def cell(lines):
+        return "".join(f'<div style="white-space:nowrap;">{html.escape(s)}</div>' for s in lines)
+    parts = [f'<div style="text-align:center;font-weight:bold;">{html.escape(c["name"])}</div>']
+    if title:
+        parts.insert(0, f'<div style="text-align:center;">{html.escape(title)}</div>')
+    if c["attrs"] or c["methods"]:
+        parts.append('<hr size="1" style="border-color:#B4B4B4;"/>')
+        if c["attrs"]:
+            parts.append(cell(flat_a))
+        if c["attrs"] and c["methods"]:
+            parts.append('<hr size="1" style="border-color:#B4B4B4;"/>')
+        if c["methods"]:
+            parts.append(cell(flat_m))
     return (
-        "<table style='width:100%;height:100%;border-collapse:collapse;font-family:Microsoft YaHei;font-size:11px;'>"
-        f"<tr><td style='background:#E8EFF8;border:1px solid #1F3864;padding:4px 6px;text-align:center;'>{title}</td></tr>"
-        f"<tr><td style='border:1px solid #1F3864;padding:2px 0;'>{a_rows}</td></tr>"
-        f"<tr><td style='border:1px solid #1F3864;padding:2px 0;'>{m_rows}</td></tr>"
-        "</table>"
+        '<div style="background-color:' + (IFACE if c["kind"] == "interface" else BOX)
+        + ';border:1px solid #666666;font-family:Microsoft YaHei;font-size:13px;color:#000000;padding:2px;">'
+        + "".join(parts) + "</div>"
     )
 
 
-def make_drawio():
-    cells = []
-    for i, c in enumerate(CLASSES):
-        cells.append(
-            f'<mxCell id="c{i}" value="{escape(drawio_html(c))}" '
-            'style="html=1;whiteSpace=wrap;rounded=0;fillColor=#FFFFFF;strokeColor=#1F3864;align=left;verticalAlign=top;spacing=0;" '
-            f'vertex="1" parent="1"><mxGeometry x="{c["x"]}" y="{c["y"]}" width="{c["w"]}" height="{HS[i]}" as="geometry"/></mxCell>'
+def drawio_xml():
+    pages = []
+    for mi, mod in enumerate(MODULES):
+        g = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+        cells = []
+        boxes = {}
+        for ci, c in enumerate(mod["classes"]):
+            title, flat_a, flat_m, h = class_lines(g, c)
+            boxes[c["name"]] = (c["x"], c["y"], c["w"], h)
+            style = "rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;align=left;verticalAlign=top;"
+            cells.append(
+                f'<mxCell id="c{mi}_{ci}" value="{html.escape(drawio_html(c, title, flat_a, flat_m), quote=True)}" '
+                f'style="{style}" vertex="1" parent="1">'
+                f'<mxGeometry x="{c["x"]}" y="{c["y"]}" width="{c["w"]}" height="{h}" as="geometry"/></mxCell>'
+            )
+        for ei, (frm, fside, to, tside, kind, label) in enumerate(mod["edges"]):
+            p1, p2 = anchor(boxes[frm], fside), anchor(boxes[to], tside)
+            if kind == "dep":
+                style = "endArrow=open;dashed=1;strokeColor=#333333;html=1;"
+            elif kind == "impl":
+                style = "endArrow=block;endFill=0;dashed=1;strokeColor=#333333;html=1;"
+            else:
+                style = "endArrow=open;strokeColor=#333333;html=1;"
+            cells.append(
+                f'<mxCell id="e{mi}_{ei}" value="{html.escape(label)}" style="{style}" edge="1" parent="1">'
+                f'<mxGeometry relative="1" as="geometry">'
+                f'<mxPoint x="{p1[0]:.0f}" y="{p1[1]:.0f}" as="sourcePoint"/>'
+                f'<mxPoint x="{p2[0]:.0f}" y="{p2[1]:.0f}" as="targetPoint"/>'
+                f'</mxGeometry></mxCell>'
+            )
+        pages.append(
+            f'<diagram id="m{mi}" name="{html.escape(mod["title"])}">'
+            + "<mxGraphModel dx=\"1180\" dy=\"950\" grid=\"1\" gridSize=\"10\" guides=\"1\" page=\"1\">"
+            + '<root><mxCell id="0"/><mxCell id="1" parent="0"/>'
+            + "".join(cells)
+            + "</root></mxGraphModel></diagram>"
         )
-    for i, (a, b, kind, label, mult) in enumerate(EDGES):
-        if kind == "dep":
-            style = "edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=open;endFill=0;strokeColor=#247778;fontColor=#007570;html=1;"
-        elif kind == "impl":
-            style = "edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;endFill=0;strokeColor=#1F3864;fontColor=#1F3864;html=1;"
-        else:
-            style = "edgeStyle=orthogonalEdgeStyle;endArrow=open;endFill=0;strokeColor=#247778;fontColor=#007570;html=1;"
-        val = escape(label + (f" {mult}" if mult else ""))
-        cells.append(
-            f'<mxCell id="e{i}" value="{val}" style="{style}" edge="1" parent="1" '
-            f'source="c{IDX[a]}" target="c{IDX[b]}"><mxGeometry relative="1" as="geometry"/></mxCell>'
-        )
-    xml = ('<mxfile host="app.diagrams.net"><diagram name="孙智攀-核心类图(D01-D05)" id="sun-core-class-v2">'
-           f'<mxGraphModel dx="{W}" dy="{H}" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" '
-           f'fold="1" page="1" pageScale="1" pageWidth="{W}" pageHeight="{H}" math="0" shadow="0"><root>'
-           '<mxCell id="0"/><mxCell id="1" parent="0"/>' + "".join(cells) + '</root></mxGraphModel></diagram></mxfile>')
-    (OUT / "04-核心类图.drawio").write_text(xml, encoding="utf-8")
+    return '<mxfile host="app.diagrams.net" version="21.0.0">' + "".join(pages) + "</mxfile>"
 
 
-def spec_line(rows):
-    return "\n".join("| " + " | ".join(str(x) for x in r) + " |" for r in rows)
-
-
-def make_spec_md():
-    L = []
-    L.append("# 孙智攀 04 · 核心类图与逐类说明表（D01–D05）\n")
-    L.append("## 建模工程与交付信息\n")
-    L.append("| 项目 | 内容 |")
-    L.append("| --- | --- |")
-    L.append("| 建模工程 | 第13组 CodeArts 模型工程（组内模型工程，待组长开通编辑权限后迁入） |")
-    L.append("| 图名与模型路径 | `第13组核心类图 / 孙智攀-D01至D05核心类图`（待迁入；路径以组内工程为准） |")
-    L.append("| 可编辑源文件 | `docs/03-详细设计/分模块/04-核心类图.drawio`（UML 三栏类框，非截图）；源脚本 `04-核心类图-源脚本.py` |")
-    L.append("| 导出日期 | 2026-12-22 |")
-    L.append("| 对应代码提交号 | D01–D05 为拟实现设计类，尚无后端代码提交；对照基线为组长合稿 `cee26e0`、接口总表与 `sql/整合验证/` |")
-    L.append("| 图号与图名 | 图 2.2-1　医药公司管理与首页面板核心类图 |")
-    L.append("| 类型口径 | 属性一律用 Java 类型；SQL 的 `BIGINT`/`VARCHAR`/`TEXT` 仅留在数据字典；JSON 大整数主键以十进制字符串传输 |")
-    L.append("| 状态说明 | 当前账号未提供 CodeArts 模型工程编辑权限，先交可编辑 drawio 源文件并标注**待迁入**，不以 PNG 截图充当已建模证明 |\n")
-    L.append("## 图 2.2-1　医药公司管理与首页面板核心类图\n")
-    L.append("![核心类图](04-核心类图.png)\n")
-    L.append("**调用与分工说明**：`CompanyController` / `DashboardController` 只做路由、角色校验与异常映射；"
-             "`CompanyService` / `DashboardService` 接口定义业务契约，`CompanyServiceImpl` / `DashboardServiceImpl` 承担校验、事务与缓存兜底；"
-             "`CompanyMapper` / `ReferenceMapper` / `DashboardMapper` 接口负责数据访问，ServiceImpl 以 0..1 关联长期持有；"
-             "Controller → Service 与 ServiceImpl → 异常类为临时调用依赖（虚线开箭头），ServiceImpl → Service 为实现（虚线空心三角）。"
-             "失败处理：重名与引用冲突由 Service 抛业务异常映射 409（引用冲突携带 `referenceType`、`references`）；"
-             "面板统计超时有快照返回 200 且 `cached=true`、`message=数据可能存在延迟`，无快照返回 503。\n")
-    L.append("## 逐类与接口说明表\n")
-    L.append("按《第13组-设计类说明表-示例与空表》逐项填写；未定义的继承、实现或事件填“无”并说明适用范围。\n")
-    for c in CLASSES:
-        kind = "接口" if c["kind"] == "interface" else "类"
-        L.append(f"### {c['name']}（{kind}）\n")
-        L.append("| 项目 | 内容 |")
-        L.append("| --- | --- |")
-        L.append(f"| 类名 | `{c['name']}` |")
-        L.append(f"| 所属包 | `{c['pkg']}` |")
-        L.append(f"| 继承 | {c['inherits']} |")
-        L.append(f"| 实现 | {c['implements']} |")
-        L.append(f"| 对应表字段 | {c['tables']} |")
-        L.append(f"| 代码位置或目标包名 | {c['code']} |")
-        L.append(f"| 图号与图名 | 图 2.2-1　医药公司管理与首页面板核心类图 |")
-        L.append("| 建模路径 | `第13组核心类图 / 孙智攀-D01至D05核心类图`（待迁入 CodeArts 模型工程） |")
-        L.append("")
-        L.append("**属性**\n")
-        L.append("| 名称 | 类型 | 默认值 | Pub/Prv/Pro |")
-        L.append("| --- | --- | --- | --- |")
-        if c["attrs"]:
-            L.append(spec_line(c["attrs"]))
-        else:
-            L.append("| 无 | 接口不定义实例属性 | 无 | 适用范围：接口契约 |")
-        L.append("")
-        L.append("**方法**\n")
-        L.append("| 名称 | 参数 | 返回值 | 异常 | 访问级别 | 描述 |")
-        L.append("| --- | --- | --- | --- | --- | --- |")
-        if c["methods"]:
-            L.append(spec_line([(f"{acc} {mn}", pa if pa else "无", rt, ex, acc, desc)
-                                for acc, mn, pa, rt, ex, desc in c["methods"]]))
-        else:
-            L.append("| 无 | 无 | 无 | 无 | 适用范围：纯 DTO/VO，仅承载字段 | 无业务方法 |")
-        L.append("")
-        L.append("**事件**\n")
-        L.append("| 名称 | 条件 | 参数 | 目的 |")
-        L.append("| --- | --- | --- | --- |")
-        if c["events"]:
-            L.append(spec_line(c["events"]))
-        else:
-            L.append("| 无 | 本类不发布事件 | 无 | 适用范围：同步请求/响应模型，无异步事件 |")
-        L.append("")
-        L.append(f"**正常路径**：{c['normal']}  \n**异常分支**：{c['error']}  \n**测试结果与提交号**：设计稿，待后端实现与联调验证；本版对应合稿 `cee26e0`。\n")
-    L.append("## 辅助类型说明（被上述类引用）\n")
-    L.append("| 类型 | 所属包 | 属性（Java 类型 / 默认值） | 用途 |")
-    L.append("| --- | --- | --- | --- |")
-    L.append("| `CompanyEntity` | `medical.company.entity` | `companyId: Long`（未赋值）、`companyName: String`（null）、`phone: String`（null）、`address: String`（null）、`introduction: String`（null） | Mapper 与 `drugcompany` 表映射 |")
-    L.append("| `CountsVO` | `medical.dashboard.vo` | `doctor: long`（0L）、`company: long`（0L）、`drug: long`（0L）、`saleLocation: long`（0L） | D05 四项数量 |")
-    L.append("| `GroupVO` | `medical.dashboard.vo` | `name: String`（null）、`count: long`（0L） | 职称柱状图与科室饼图分组 |")
-    L.append("| `NewsVO` | `medical.dashboard.vo` | `source: String`（null）、`id: String`（十进制字符串）、`title: String`（null）、`publishDate: String`（null） | 两类政策合并资讯 |")
-    L.append("| `DashboardSnapshot` | `medical.dashboard` | `counts: CountsVO`、`titles: List<GroupVO>`、`departments: List<GroupVO>`、`news: List<NewsVO>`、`snapshotTime: String` | 同一快照聚合结果，供缓存复用 |")
-    L.append("| `DuplicateCompanyException` / `ReferenceConflictException` | `medical.company.exception` | 见上文逐类说明表 | 409 错误体与引用来源 |")
-    L.append("")
-    (OUT / "04-孙智攀-核心类图与类说明表.md").write_text("\n".join(L), encoding="utf-8")
+def spec_md():
+    out = [
+        "# D01–D05 核心类图与逐类说明表",
+        "",
+        "孙智攀 · 成员 4 · 医药公司管理（D01–D04）与首页数据面板（D05）",
+        "",
+        "## 1 建模口径",
+        "",
+        "- 依据《UML-CodeArts 软件建模》第 19–22 页与学院《设计类说明表》模板；每张模块视图控制在 5–6 个类，与课件“用户模块 UML 类图”示例保持同一粒度。",
+        "- 类框中属性写「可见性 类型 名称」，方法写「可见性 方法名(参数名: 类型) 返回类型」；异常、默认值、事件等明细放在逐类说明表，不挤入类框。",
+        "- 关系只画三种：虚线开箭头＝依赖（临时调用），实线开箭头＝关联（长期持有），虚线空心三角＝实现（指向接口）。",
+        "- 属性一律使用 Java 类型；SQL 的 BIGINT、VARCHAR 留在数据字典，JSON 层大整数主键以十进制字符串传输。",
+        "- 仓库当前尚无后端实现类，下列类名与签名均为**拟实现**，待 CodeArts 模型工程开通后迁入并对照代码核实。",
+        "",
+        "| 建模登记项 | 当前值 |",
+        "|---|---|",
+        "| 建模工具 | 待迁入组内 CodeArts 模型工程（现交可编辑 drawio 源文件，不以截图充当建模证明） |",
+        "| 工程名 / 图名 | 待组长确认；图名暂定「第13组-核心类图」，含「医药公司管理」「首页数据面板」两页 |",
+        "| 模型路径 / 导出日期 | 待迁入后回填 |",
+        "| 对应代码提交号 | 对照基线 `cee26e0`（D01–D05 为拟实现，尚无后端代码提交） |",
+        "",
+        "## 2 核心类图",
+        "",
+        "| 图号与图名 | 文件 | 覆盖范围 |",
+        "|---|---|---|",
+    ]
+    for mod in MODULES:
+        out.append(f'| {mod["title"]} | `{mod["png"]}` | {", ".join(c["name"] for c in mod["classes"])} |')
+    out += ["", "## 3 逐类说明表", ""]
+    idx = 0
+    for mi, mod in enumerate(MODULES, 1):
+        for c in mod["classes"]:
+            idx += 1
+            label = "接口" if c["kind"] == "interface" else "类"
+            out += [
+                f"### 3.{idx} {c['name']}（{label}）",
+                "",
+                "| 项目 | 内容 |",
+                "|---|---|",
+                f"| 类名 | {c['name']} |",
+                f"| 所属包 | {c['pkg']} |",
+                f"| 继承 | {c['extends']} |",
+                f"| 实现 | {c['implements']} |",
+                "| 状态 | 拟实现（对照基线 cee26e0，尚无后端代码） |",
+                "",
+                "属性：",
+                "",
+                "| 名称 | 类型 | 默认值 | Pub/Prv/Pro |",
+                "|---|---|---|---|",
+            ]
+            if c["attrs"]:
+                for v, t, n in c["attrs"]:
+                    acc = {"+": "Pub", "-": "Prv", "#": "Pro", "~": "包内"}[v]
+                    out.append(f"| {n} | {t} | 未赋默认值 | {acc} |")
+            else:
+                out.append("| 无 | 无 | 接口无属性 | 无 |")
+            out += ["", f"> 默认值与可空说明：{c['default']}。", ""]
+            out += [
+                "",
+                "方法：",
+                "",
+                "| 名称 | 参数 | 返回值 | 异常 | 描述 |",
+                "|---|---|---|---|---|",
+            ]
+            for v, name, params, ret in c["methods"]:
+                acc = {"+": "Pub", "-": "Prv", "#": "Pro", "~": "包内"}[v]
+                out.append(
+                    f"| {acc} {name} | {params if params else '无'} | {ret} | "
+                    f"{c['exception'].get(name, '无')} | {c['method_desc'].get(name, '')} |"
+                )
+            out += [
+                "",
+                "事件：",
+                "",
+                "| 名称 | 条件 | 参数 | 目的 |",
+                "|---|---|---|---|",
+                "| 无 | 本类不发布事件（适用范围：D01–D05 同步请求响应，未引入异步事件） | 无 | 无 |",
+                "",
+                f"代码位置或目标包名：`{c['pkg']}.{c['name']}`（拟实现）　图号与图名：{mod['title']}　对应表字段：{c['table']}",
+                "",
+                f"正常路径：{c['normal']}　异常分支：{c['error']}",
+                "",
+            ]
+    out += [
+        "## 4 图与说明",
+        "",
+    ]
+    for mod in MODULES:
+        out += [f"- {mod['note']}", ""]
+    out += [
+        "- 两张图对应本人负责的 D01–D05；类图中的 `Result` 为本组统一响应包装，分页结果为 `{\"total\",\"records\"}`（不套 `data`）。",
+        "- 说明表中的异常名是拟实现时的处理约定，最终以后端工程实际抛出并捕获的类型为准，待代码落地后逐项核实。",
+    ]
+    return "\n".join(out) + "\n"
 
 
 if __name__ == "__main__":
-    make_png()
-    make_drawio()
-    make_spec_md()
-    print("generated:", OUT / "04-核心类图.png", OUT / "04-核心类图.drawio", OUT / "04-孙智攀-核心类图与类说明表.md")
+    for mod in MODULES:
+        boxes = draw_module(mod)
+        print(mod["png"], "classes:", len(boxes), "edges:", len(mod["edges"]),
+              "sizes:", [(k, v[2], v[3]) for k, v in boxes.items()])
+    (BASE / "04-核心类图.drawio").write_text(drawio_xml(), encoding="utf-8")
+    (BASE / "04-孙智攀-核心类图与类说明表.md").write_text(spec_md(), encoding="utf-8")
+    print("drawio pages:", len(MODULES), "spec written")
