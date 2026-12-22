@@ -1,0 +1,142 @@
+@startuml deployment
+left to right direction
+node "用户终端" as pc <<device>> {
+ node "浏览器" as browser <<executionEnvironment>>
+}
+node "高德地图" as amap <<external system>>
+node "阿里云 ECS / openEuler 22.03" as ecs <<device>> {
+ node "Nginx 1.20.1" as web <<executionEnvironment>> {
+  artifact "frontend/ Vue 2.6.11" as front
+ }
+ node "JDK 17 / Spring Boot 2.5.3" as app <<executionEnvironment>> {
+  artifact "后端 JAR" as jar
+  artifact "uploads/ 药品图片" as images
+ }
+ node "MySQL 8.0.18" as db <<executionEnvironment>>
+}
+browser -- web : HTTP(S)
+browser -- amap : HTTPS 管理员
+web -- app : HTTP /api
+app -- db : JDBC 127.0.0.1
+@enduml
+
+@startuml packages
+package frontend {
+ package views {}
+ package store {}
+ package api {}
+ views ..> store
+ store ..> api
+}
+package medical.salelocation {
+ package controller {}
+ package service {
+  package impl {}
+ }
+ package mapper {}
+ package entity {}
+ package dto {}
+ package vo {}
+ controller ..> service
+ controller ..> dto
+ controller ..> vo
+ service ..> dto
+ service ..> vo
+ impl ..> mapper
+ impl ..> entity
+ mapper ..> entity
+ mapper ..> dto
+ mapper ..> vo
+}
+@enduml
+
+@startuml location
+skinparam classAttributeIconSize 0
+class LocationController {
+  - service : LocationService
+  + page(q: LocationQuery) : PageResult<?>
+  + detail(id: Long) : LocationVO
+  + create(form: LocationForm) : String
+  + update(id: Long, form: LocationForm) : LocationVO
+  + delete(id: Long) : void
+}
+interface LocationService {
+  + page(q: LocationQuery) : PageResult<?>
+  + detail(id: Long) : LocationVO
+  + create(form: LocationForm) : String
+  + update(id: Long, form: LocationForm) : LocationVO
+  + delete(id: Long) : void
+}
+class LocationServiceImpl {
+  - mapper : LocationMapper
+  + page(q: LocationQuery) : PageResult<?>
+  + detail(id: Long) : LocationVO
+  + create(form: LocationForm) : String
+  + update(id: Long, form: LocationForm) : LocationVO
+  + delete(id: Long) : void
+}
+interface LocationMapper {
+  + lock(id: Long) : Long
+  + list(q: LocationQuery) : List<LocationVO>
+  + forDoctor(q: LocationQuery) : List<DoctorLocationVO>
+  + find(id: Long) : LocationVO
+  + insert(row: SaleLocation) : int
+  + update(row: SaleLocation) : int
+  + referenced(id: Long) : boolean
+  + delete(id: Long) : int
+  + cityExists(code: String) : boolean
+}
+class LocationQuery {
+  - cityCode : String
+  - keyword : String
+  - page : int
+  - pageSize : int
+}
+class LocationForm {
+  - pharmacyName : String
+  - address : String
+  - phone : String
+  - cityCode : String
+  - longitude : BigDecimal
+  - latitude : BigDecimal
+}
+class SaleLocation {
+  - id : Long
+  - pharmacyName : String
+  - address : String
+  - phone : String
+  - cityCode : String
+  - longitude : BigDecimal
+  - latitude : BigDecimal
+}
+class LocationVO {
+  - id : String
+  - pharmacyName : String
+  - address : String
+  - phone : String
+  - cityCode : String
+  - longitude : BigDecimal
+  - latitude : BigDecimal
+  - cityName : String
+}
+class DoctorLocationVO {
+  - pharmacyName : String
+  - address : String
+  - phone : String
+  - cityName : String
+}
+class PageResult<T> {
+  - total : long
+  - records : List<T>
+}
+
+LocationController --> "1" LocationService
+LocationServiceImpl ..|> LocationService
+LocationServiceImpl --> "1" LocationMapper
+LocationServiceImpl ..> LocationQuery
+LocationServiceImpl ..> LocationForm
+LocationServiceImpl ..> LocationVO
+LocationServiceImpl ..> DoctorLocationVO
+LocationMapper ..> SaleLocation
+LocationService ..> PageResult
+@enduml

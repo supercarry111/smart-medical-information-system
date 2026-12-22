@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>销售地点 · 慧医</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#233852;font:14px/1.6 "Microsoft YaHei",sans-serif;--navy:#1f3864;--blue:#215ca5;--teal:#08796e;--line:#dce4ee}
+header,.row,.actions,.tools,footer,.brand,.nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:var(--navy);color:white;padding:15px max(4%,(100% - 1170px)/2);justify-content:space-between}
+.brand{font-size:18px;font-weight:bold}.brand svg{width:32px}.brand small{border-left:1px solid #8190af;padding-left:15px;font-size:14px;font-weight:400}
+main{width:min(1170px,92%);margin:28px auto}.row,footer{justify-content:space-between}
+h1,h2{font-size:18px;margin:0;color:var(--navy)}h1{display:flex;align-items:center;gap:10px}h1:before{content:"";width:4px;height:19px;background:var(--teal);border-radius:2px}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid #cbd6e4;background:white;border-radius:6px;padding:7px 14px}button,select{cursor:pointer}button:hover:enabled{background:#edf5ff;border-color:#94b7dc}button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #69b0ef;outline-offset:2px}
+.nav{gap:3px;padding:3px;background:#112b50;border-radius:7px}.nav button{color:#d6e4f6;padding:4px 14px;background:transparent;border:none}.nav button[aria-pressed=true],.nav button:hover:enabled{background:#fff;color:var(--navy)}
+.primary{background:var(--blue);border-color:var(--blue);color:white}.primary:hover:enabled{background:#194778}
+section,details{background:white;border:1px solid var(--line);border-radius:10px;margin-top:18px;box-shadow:0 3px 11px #1f386405}
+.tools{padding:20px 22px}.tools label{font-weight:bold}.tools input{width:min(330px,100%);padding-left:36px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%237187a2' stroke-width='1.7'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l5 5'/%3E%3C/svg%3E") no-repeat 12px center}
+#grid{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;table-layout:fixed;min-width:750px}th,td{padding:13px 20px;border-bottom:1px solid #e5ebf2;overflow-wrap:anywhere}th{background:#edf3f9;color:#405777;border-top:1px solid var(--line);font-weight:600}th:first-child{width:115px}th:nth-child(2){width:23%}
+td:first-child{font-variant-numeric:tabular-nums;color:#657990}td:nth-child(2){color:var(--navy);font-weight:600}
+td:nth-child(3){white-space:pre-wrap;color:#475d74}tbody tr:hover{background:#f7fbff}
+#grid td button{background:transparent;color:var(--blue);border:0;padding:3px 5px}#grid button[data-action="delete"],.error{color:#b73637}dialog button[data-action="delete"],dialog button[data-action="delete"]:hover:enabled{background:#af2c35;color:white}
+footer{padding:16px 20px}footer button,footer select{padding:4px 10px}footer .actions{gap:7px}button[aria-current="true"]{background:var(--navy);color:white}small{color:#677990}header small{color:#c9d9ee}
+dialog{color:inherit;width:min(510px,94%);border:0;border-radius:12px;padding:26px;box-shadow:0 20px 90px #12284733}dialog::backdrop{background:#10233f66}
+dialog label{display:block;margin-top:15px;font-weight:600}dialog input,textarea{display:block;width:100%;margin-top:6px;font-weight:400}textarea{resize:vertical;min-height:130px}
+dialog .actions{justify-content:flex-end;margin-top:22px}.error{font-size:13px;white-space:pre-line}
+details{padding:12px 20px;background:transparent;box-shadow:none}summary{cursor:pointer;color:#566c89}details .actions{padding-top:12px}
+#notice:not(:empty){padding:10px 16px;background:#e3f5ef;color:#09695b;margin-top:15px;border-radius:6px}#notice[role="alert"]:not(:empty){background:#fff0ed;color:#a5332b}
+[hidden]{display:none!important}@media(max-width:680px){.brand small{display:none}.tools{padding:14px}.tools input{width:100%}header{gap:10px}main{margin-top:18px}th,td{padding:12px}table{min-width:615px}.row{gap:5px}}
+
+#plane{height:430px;position:relative;overflow:hidden;background:repeating-linear-gradient(65deg,transparent 0 92px,white 93px 100px),repeating-linear-gradient(-18deg,#ebf2e9 0 70px,white 71px 80px);cursor:crosshair}
+#plane:before{content:"";position:absolute;inset:0;background:#b7dfed;clip-path:polygon(0 60%,36% 39%,70% 56%,100% 25%,100% 32%,70% 63%,36% 46%,0 67%)}
+#plane button{position:absolute;transform:translate(-50%,-50%);padding:4px 7px;background:#1f3864;color:white;border-radius:20px;box-shadow:0 3px 7px #23385233}
+#plane button:hover:enabled{background:#08796e}
+.tools input{flex:1;min-width:160px}.tools{gap:10px}#grid table{min-width:820px}
+#grid th:first-child{width:26%}#grid th:nth-child(2){width:29%}#grid th:nth-child(3){width:12%}
+#grid th:last-child{width:163px}#grid td:first-child{color:var(--navy);font-weight:600}
+#grid td:nth-child(2){font-weight:400;color:#405777}#grid td{padding:10px 20px}
+#grid small{display:block;font-weight:400;font-size:12px}#map{border-top:1px solid var(--line)}
+#hint{padding:12px 20px;background:#edf7f6;color:#08665c}
+#amap{height:430px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+dialog select{display:block;width:100%;margin-top:6px}dialog input{min-width:0}
+dialog p{overflow-wrap:anywhere}#fields small{display:block;margin-top:12px}
+#nav button{min-width:34px}button[aria-current="true"]:hover:enabled{color:var(--navy)}
+#mode{font-size:13px;color:#596e89}details{background:white}#empty{padding:55px 15px;text-align:center}
+@media(max-width:760px){
+ #grid table,#grid tbody,#grid tr,#grid td{display:block;min-width:0;width:100%}
+ #grid thead{display:none}#grid td{border:0;padding:3px 16px}#grid tr{padding:10px 0;border-top:1px solid var(--line)}
+ #grid td[data-title]:before{content:attr(data-title);color:#687d93;margin-right:12px}
+ .tools input{flex-basis:100%}.pair{grid-template-columns:1fr;gap:0}.row{gap:12px}
+}
+</style></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#48c4ae"/><path fill="white" d="M13 6h6v7h7v6h-7v7h-6v-7H6v-6h7z"/></svg>慧医 <small>智慧数字医疗信息管理系统</small></div>
+<div class="actions"><small>原型角色</small><div class="nav"><button id="admin">管理员</button><button id="doctor">医师</button></div></div></header>
+
+<main>
+<div class="row"><h1 id="heading"></h1><div class="actions" id="modes">
+<button id="list">列表</button><button id="pins">地图</button>
+<button id="add" class="primary">＋ 添加销售地点</button></div></div>
+<div id="notice" role="status"></div>
+<section>
+<form class="tools" id="search">
+<label for="city">城市</label><select id="city"><option value="">全部城市</option><option selected>杭州</option><option>宁波</option></select>
+<input type="search" id="q" aria-label="药店名称或地址" placeholder="搜索药店名称或地址">
+<button class="primary">查询</button><button type="button" id="clear">清空</button>
+</form>
+<div id="grid"></div>
+<div id="map" hidden><div id="hint"></div><div id="amap" hidden></div><div id="plane"></div></div>
+<footer><span id="count"></span><div id="nav" class="actions"></div></footer>
+</section>
+<p id="mode"></p>
+<details id="demo"><summary>演示设置 · 模拟数据，刷新后复原</summary><div class="actions">
+<select id="scenario" aria-label="下一次写入"><option value="">正常保存</option><option value="fail">模拟写入失败</option><option value="gone">模拟他人已删除</option></select>
+<button id="outage">模拟地图故障</button><button id="race">模拟筛选响应乱序</button></div>
+<p>杭州的清和药店 1 店已有销售记录，可在第 2 页验证拒删。地图使用离线示意图。</p></details>
+</main>
+<dialog id="pop"><form id="form">
+<h2 id="title"></h2><p id="info"></p>
+<div id="fields">
+<label>药店名称<input name="pharmacyName" required maxlength="100"></label>
+<label>详细地址<input name="address" required maxlength="255"></label>
+<div class="pair">
+<label>城市<select name="cityCode" required><option value="330100">杭州</option><option value="330200">宁波</option></select></label>
+<label>联系电话（选填）<input type="tel" name="phone" maxlength="32"></label>
+</div>
+<div class="pair">
+<label>经度<input name="longitude" required placeholder="−180 至 180"></label>
+<label>纬度<input name="latitude" required placeholder="−90 至 90"></label>
+</div>
+<small>GCJ-02 坐标，保存时保留六位小数。</small>
+</div>
+<p class="error" id="err" role="alert"></p>
+<div class="actions"><button type="button" id="cancel">取消</button><button id="ok" data-action="edit" class="primary">保存</button></div>
+</form></dialog>
+<script>
+'use strict';
+// 沿用李添乐 06B（f942856）的页头、样式、离线点位和选点方式。
+const byId=id=>document.getElementById(id);
+const cities={'330100':'杭州','330200':'宁波'};
+const code=name=>Object.keys(cities).find(k=>cities[k]===name);
+const data=Array.from({length:11},(_,i)=>({
+ id:String(i+1),pharmacyName:'清和药店 '+(i+1)+' 店',cityCode:'330100',address:'示例路 '+(i+1)+' 号',
+ phone:i===10?'0571-00000011':null,longitude:120.12+i%4*.025,latitude:30.30-Math.floor(i/4)*.035
+}));
+data.push({id:'12',pharmacyName:'宁波示例药房',cityCode:'330200',address:'滨河路 1 号',phone:null,longitude:121.55,latitude:29.87});
+let admin=true,page=1,next=13,onMap=false,selection=false,offline=false,version=0;
+const pop=byId('pop'),form=byId('form');
+function notice(message='',bad=false){
+ byId('notice').textContent=message;
+ byId('notice').setAttribute('role',bad?'alert':'status');
+}
+function matches(){
+ const cityCode=code(byId('city').value),keyword=byId('q').value.trim().toLowerCase();
+ return data.filter(r=>(!cityCode||r.cityCode===cityCode)&&
+   [r.pharmacyName,r.address].some(v=>v.toLowerCase().includes(keyword))).reverse();
+}
+function read(action){
+ if(!admin&&action!=='C01')return {status:403};
+ const rows=matches();
+ if(action==='B10')return rows.map(({id,pharmacyName,longitude,latitude})=>({id,pharmacyName,longitude,latitude}));
+ page=Math.max(1,Math.min(page,Math.ceil(rows.length/10)));
+ const records=rows.slice((page-1)*10,page*10).map(r=>{
+  const {pharmacyName,address,phone}=r,cityName=cities[r.cityCode];
+  return admin?{...r,cityName}:{pharmacyName,address,cityName,phone};
+ });
+ return {total:rows.length,records};
+}
+function btn(parent,text,fn,action=''){
+ const b=document.createElement('button');b.textContent=text;b.type='button';if(action)b.dataset.action=action;b.onclick=fn;parent.append(b);return b;
+}
+
+function draw(result=null){
+ byId('heading').textContent=admin?'销售地点管理':'销售地点查询';
+ byId('mode').textContent=(admin?(onMap?'06B · 地图展示':'06A · 管理员'):'07 · 医师查询')+'　/　模拟数据';
+ byId('modes').hidden=byId('demo').hidden=!admin;
+ byId('grid').hidden=onMap;
+ byId('map').hidden=!onMap;
+ byId('list').setAttribute('aria-current',String(!onMap));
+ byId('pins').setAttribute('aria-current',String(onMap));
+ byId('add').textContent=selection?'取消选点':'＋ 添加销售地点';
+ for(const k of ['grid','plane','nav'])byId(k).replaceChildren();
+ if(onMap){drawMap(result??read('B10'));return}
+ const {total,records}=result??read('C01');
+ byId('count').textContent='共 '+total+' 条　每页 10 条';
+ if(!total){
+  byId('grid').innerHTML='<div id="empty">没有符合条件的药店，请更换城市或关键词。</div>';
+  return;
+ }
+ const table=document.createElement('table');
+ byId('grid').append(table);
+ const labels=['药店名称','详细地址','城市','联系电话'];
+ const header=table.createTHead().insertRow();
+ for(const name of admin?[...labels,'操作']:labels){
+  const th=document.createElement('th');th.textContent=name;header.append(th);
+ }
+ const body=table.createTBody();
+ for(const r of records){
+  const tr=body.insertRow();
+  [r.pharmacyName,r.address,r.cityName,r.phone].forEach((v,i)=>{
+   const td=tr.insertCell();td.textContent=v??'';
+   if(i)td.dataset.title=labels[i];
+  });
+  if(!admin)continue;
+  const ops=tr.insertCell();
+  btn(ops,'详情',()=>openRecord(r,'view'));
+  btn(ops,'编辑',()=>openRecord(r));
+  btn(ops,'删除',()=>openRecord(r,'delete'),'delete');
+ }
+ const pages=Math.ceil(total/10);
+ const jump=n=>{version++;page=n;draw()};
+ btn(byId('nav'),'上一页',()=>jump(page-1),'').disabled=page===1;
+ for(let n=1;n<=pages;n++)btn(byId('nav'),n,()=>jump(n)).setAttribute('aria-current',String(n===page));
+ btn(byId('nav'),'下一页',()=>jump(page+1),'').disabled=page===pages;
+}
+function drawMap(rows){
+ byId('count').textContent='共 '+rows.length+' 个点位';
+ byId('hint').textContent='离线示意图 · '+(selection?'点击空白位置回填经纬度':rows.length?'点击编号编辑药店，点“添加销售地点”后可选点':'暂无匹配点位');
+ const city=byId('city').value;
+ const [x,y]=center(city);
+ // 全部城市的离线总览按坐标顺序排布，避免跨城距离把同城点挤到一起。
+ function axis(key){
+  const values=[...new Set(rows.map(r=>r[key]))].sort((a,b)=>a-b);
+  return v=>values.length<2?50:10+80*values.indexOf(v)/(values.length-1);
+ }
+ const horizontal=axis('longitude'),vertical=axis('latitude');
+ for(const r of rows){
+  const pin=btn(byId('plane'),r.id,e=>{e.stopPropagation();selection=false;openRecord({id:r.id});draw()});
+  pin.title=r.pharmacyName;pin.setAttribute('aria-label',pin.title);
+  pin.style.left=(city?Math.min(95,Math.max(5,50+(r.longitude-x)*900)):horizontal(r.longitude))+'%';
+  pin.style.top=(city?Math.min(94,Math.max(6,50-(r.latitude-y)*950)):100-vertical(r.latitude))+'%';
+ }
+}
+function center(city){if(!byId('city').value)return city==='宁波'?[121.55,29.87]:[120.16,30.26];return city==='宁波'?[121.55,29.87]:[120.155,30.265]}
+byId('plane').onclick=e=>{
+ if(!selection)return;
+ const box=byId('plane').getBoundingClientRect(),city=byId('city').value||'杭州',[x,y]=center(city);
+ selection=false;openRecord({city,lng:(x+(100*(e.clientX-box.left)/box.width-50)/900).toFixed(6),lat:(y-(100*(e.clientY-box.top)/box.height-50)/950).toFixed(6)});draw();
+};
+
+
+function filter(){version++;page=1;selection=false;notice();draw()}
+byId('search').onsubmit=e=>{e.preventDefault();filter()};
+byId('city').onchange=byId('q').oninput=filter;
+byId('clear').onclick=()=>{byId('q').value=byId('city').value='';filter()};
+function mode(map){
+ if(!admin)return;
+ if(map&&offline)return notice('地图暂不可用，请在列表手填坐标。',true);
+ version++;onMap=map;selection=false;notice();draw();
+}
+byId('list').onclick=()=>mode(false);
+byId('pins').onclick=()=>mode(true);
+byId('add').onclick=()=>{
+ if(onMap){if(!city.value)return notice('请先选择城市，再点击添加销售地点。',true);selection=!selection;draw()}
+ else openRecord({city:byId('city').value||'杭州'});
+};
+byId('outage').onclick=()=>{
+ offline=!offline;mode(!offline);
+ byId('outage').textContent=offline?'恢复地图':'模拟地图故障';
+ if(offline)notice('地图加载失败，已回到列表。可手填经纬度。',true);
+};
+byId('race').onclick=()=>{
+ byId('city').value='杭州';filter();
+ const old=version,stale=read(onMap?'B10':'C01');
+ byId('city').value='宁波';filter();
+ setTimeout(()=>{if(old===version)draw(stale);else if(version===old+1)notice('杭州的旧响应已丢弃，保留宁波结果。')},350);
+};
+function role(value){
+ admin=value;onMap=false;pop.close();form.reset();byId('demo').open=false;byId('scenario').value='';
+ byId('admin').setAttribute('aria-pressed',admin);byId('doctor').setAttribute('aria-pressed',!admin);
+ filter();
+}
+byId('admin').onclick=()=>role(true);
+byId('doctor').onclick=()=>role(false);
+byId('cancel').onclick=()=>pop.close();
+function showError(message){byId('err').textContent=message}
+function coordinate(value,limit,label){
+ if(!/^-?\d+(\.\d+)?$/.test(value)||Math.abs(Number(value))>limit)throw Error(label+'应在 −'+limit+' 到 '+limit+' 之间');
+ return Number(Number(value).toFixed(6));
+}
+function openRecord(ref,action='edit'){
+ if(!admin)return;
+ const original=data.find(r=>r.id===ref.id);
+ const remove=action==='delete',view=action==='view';
+ byId('err').textContent='';
+ byId('title').textContent=remove?'删除销售地点':view?'销售地点详情':original?'编辑销售地点':'添加销售地点';
+ byId('info').textContent=remove?'确定删除“'+original.pharmacyName+'”？':'';
+ byId('fields').hidden=remove;
+ byId('ok').hidden=view;
+ byId('ok').textContent=remove?'确认删除':'保存';
+ byId('ok').dataset.action=action;
+ byId('cancel').textContent=view?'关闭':'取消';
+ const draft=original||{cityCode:code(ref.city),longitude:ref.lng,latitude:ref.lat};
+ for(const input of form.querySelectorAll('input,select')){
+  const v=draft[input.name];
+  input.disabled=remove||view;
+  input.value=v==null?'':/^(longitude|latitude)$/.test(input.name)?Number(v).toFixed(6):v;
+ }
+ form.onsubmit=e=>{
+  e.preventDefault();
+  if(view||!admin)return;
+   const fields=Object.fromEntries(new FormData(form));
+   for(const k in fields)fields[k]=fields[k].trim();
+   if(!remove){
+    if(!fields.pharmacyName||!fields.address)return showError('药店名称和详细地址不能只填空格');
+    if(!cities[fields.cityCode])return showError('请选择城市');
+    fields.phone=fields.phone||null;
+    try{
+     fields.longitude=coordinate(fields.longitude,180,'经度');
+     fields.latitude=coordinate(fields.latitude,90,'纬度');
+    }catch(error){return showError(error.message)}
+   }
+   const scenario=byId('scenario').value;byId('scenario').value='';
+   if(scenario==='fail')return showError('500 · 写入失败，请检查后重试');
+   if(remove&&original.id==='1')return showError('409 · 该网点已被销售记录引用，无法删除。');
+   const gone=original&&original.id!=='1'&&scenario==='gone';
+   if(remove||gone)data.splice(data.indexOf(original),1);
+   else if(original)Object.assign(original,fields);
+   else {data.push({...fields,id:String(next++)});page=1}
+   pop.close();version++;draw();
+   notice(gone?'404 · 网点已被其他管理员删除，列表已刷新。':remove?'已删除销售地点':matches().some(r=>r.id===(original?.id??String(next-1)))?'已保存 '+fields.pharmacyName:'已保存，网点不在当前筛选范围内。',!!gone);
+ };
+ pop.showModal();
+}
+role(location.hash!=='#doctor');
+</script></body></html>
