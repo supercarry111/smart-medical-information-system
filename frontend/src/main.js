@@ -10,7 +10,21 @@ import PointMap,{sdk} from './point-map'
 import template from './page.html?raw'
 
 Vue.use(Pagination)
-const http=window.medicalHttp || axios.create({timeout:18000})
+const http=axios.create({timeout:18000})
+const sessionKey='medical.accessToken'
+function logout(){
+  sessionStorage.removeItem(sessionKey)
+  location.reload()
+}
+http.interceptors.request.use(config=>{
+  const token=sessionStorage.getItem(sessionKey)
+  if(token && config.url!='/api/auth/login') config.headers.Authorization='Bearer '+token
+  return config
+})
+http.interceptors.response.use(r=>r,e=>{
+  if(e.response?.status===401 && sessionStorage.getItem(sessionKey)) logout()
+  return Promise.reject(e)
+})
 const api=catalogApi(http)
 const locationPath='/api/sale-locations'
 const routes=['drugs','materials','locations']
@@ -26,9 +40,47 @@ async function options(path){
     if(!data.records.length || all.length>=data.total)return all
   }
 }
+async function start(){
+  const login=document.querySelector('#login')
+  const hint=login.querySelector('[role=alert]')
+  const submit=login.querySelector('button')
+  async function enter(){
+    const {data}=await http.get('/api/auth/menus')
+    if(!['ADMIN','DOCTOR'].includes(data.role)||!Array.isArray(data.menus)) throw Error()
+    const allowed=Object.fromEntries(Object.entries(names).filter(([key])=>data.menus.includes(key)))
+    if(!allowed.drugs) throw Error()
+    login.remove()
+    mount(data.role,allowed)
+  }
+  if(sessionStorage.getItem(sessionKey)){
+    try{return await enter()}catch(e){sessionStorage.removeItem(sessionKey)}
+  }
+  login.hidden=false
+  login.onsubmit=async event=>{
+    event.preventDefault()
+    if(submit.disabled)return
+    submit.disabled=true
+    hint.textContent=''
+    try{
+      const {data}=await http.post('/api/auth/login',{
+        username:login.elements.username.value.trim(), password:login.elements.password.value
+      })
+      if(!data.accessToken)throw Error()
+      sessionStorage.setItem(sessionKey,data.accessToken)
+      await enter()
+    }catch(e){
+      sessionStorage.removeItem(sessionKey)
+      login.elements.password.value=''
+      hint.textContent=e.response?.status===401?'账号或密码错误，请重试':'登录失败，请检查服务或账号权限'
+      submit.disabled=false
+    }
+  }
+}
+start()
+function mount(role,names){
 new Vue({
   el:'#app',template,components:{PointMap},
-  data:()=>({names,tab:route(),admin:meta('catalog-role')==='ADMIN',draft:'',keyword:'',cityCode:'',
+  data:()=>({names,tab:route(),admin:role==='ADMIN',draft:'',keyword:'',cityCode:'',
     page:1,total:0,rows:[],busy:false,problem:'',notice:'',version:0,expanded:null,
     companies:[],policies:[],cities:[],map:false,focusId:null,picking:false,points:[],
     form:{},mode:'',file:null,checking:false,invalid:false,preview:'',zoomed:false,saving:false,issue:'',uncertain:false}),
@@ -48,10 +100,11 @@ new Vue({
     }
   },
   methods:{
+    logout,
     async navigate(){
       if(this.saving || this.$refs.modal.open){history.replaceState(null,'','#'+this.tab);return}
       this.rows=[];this.total=0;this.points=[]
-      this.tab=route()
+      this.tab=names[route()]?route():'drugs'
       this.map=this.place&&this.admin
       this.notice=this.keyword=this.draft=this.cityCode=''
       this.expanded=null
@@ -183,3 +236,5 @@ new Vue({
     }
   }
 })
+
+}

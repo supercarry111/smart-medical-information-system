@@ -69,3 +69,9 @@ dialog img{border-radius:10px;object-fit:contain}
 
 dialog img[alt="药品图片"]{cursor:zoom-in}
 dialog img.zoomed{max-height:65vh;width:100%;cursor:zoom-out}
+
+#login{width:min(400px,90vw);margin:13vh auto;background:white;border:1px solid #dbe6ed;border-radius:16px;padding:32px;box-shadow:0 14px 42px #19376112}
+#login label,#login input{display:block;width:100%;margin-top:10px}
+#login h1{margin:12px 0 24px}
+#login p{color:#ae3030;min-height:20px}
+#login button{width:100%}
