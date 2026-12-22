@@ -26,9 +26,14 @@ class CatalogTest {
         var store=new DrugImages(dir);
         assertThrows(IllegalArgumentException.class,()->store.write(new MockMultipartFile("file",new byte[5242881])));
         assertThrows(IllegalArgumentException.class,()->store.write(new MockMultipartFile("file","x.jpg","image/jpeg",new byte[100])));
+        assertThrows(IllegalArgumentException.class,()->store.write(new MockMultipartFile("file",new byte[0])));
         for(String format:List.of("jpg","png")){
             var out=new java.io.ByteArrayOutputStream();
             javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(4,4,1),format,out);
+            byte[] bytes=out.toByteArray();
+            String wrong=format.equals("png")?"image/jpeg":"image/png";
+            assertThrows(IllegalArgumentException.class,()->store.write(new MockMultipartFile("file","test",wrong,bytes)));
+            assertThrows(IllegalArgumentException.class,()->store.write(new MockMultipartFile("file",Arrays.copyOf(bytes,12))));
             String path=store.write(new MockMultipartFile("file",Arrays.copyOf(out.toByteArray(),5242880)));
             assertTrue(Files.exists(dir.resolve(path)));
             store.remove(path);

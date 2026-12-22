@@ -53,7 +53,10 @@ createServer(async(req,res)=>{
       const key=/^[a-z0-9]+$/i.test(config.AMAP_KEY||'') && config.AMAP_JSCODE?config.AMAP_KEY:''
       const role=process.env.MED_LOCAL_ROLE==='DOCTOR'?'DOCTOR':'ADMIN'
       const preload=role==='ADMIN' && key
-        ? '<link rel="preload" as="script" href="/map-sdk.js"><link rel="preconnect" href="https://jsapi.amap.com" crossorigin><link rel="preconnect" href="https://o4.amap.com" crossorigin>'
+        ? '<link rel="preload" as="script" href="/map-sdk.js">'
+          + '<link rel="preconnect" href="https://jsapi.amap.com">'
+          + '<link rel="preconnect" href="https://jsapi.amap.com" crossorigin>'
+          + [1,2,3,4].map(n=>'<link rel="preconnect" href="https://webrd0'+n+'.is.autonavi.com" crossorigin>').join('')
         : ''
       return end(200,readFileSync(new URL(build+'/index.html',import.meta.url),'utf8')
         .replace('<head>','<head>'+preload+'<meta name="map-sdk" content="/map-sdk.js"><meta name="amap-key" content="'+key+'"><meta name="catalog-role" content="'+role+'">'),'text/html; charset=utf-8')

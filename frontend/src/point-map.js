@@ -38,7 +38,13 @@ export default {
     try{
       const A=await sdk()
       if(this._isDestroyed)return
-      this.engine=new A.Map(this.$refs.canvas,{zoom:11,center:[120.15507,30.274085],viewMode:'2D'})
+      // Start near the returned stores instead of requesting Hangzhou for every city.
+      const first=this.points.find(p=>p.longitude!=null && p.latitude!=null &&
+        Math.abs(+p.longitude)<=180 && Math.abs(+p.latitude)<=90)
+      const center=first?[+first.longitude,+first.latitude]:[120.15507,30.274085]
+      this.engine=new A.Map(this.$refs.canvas,{
+        zoom:11,center,viewMode:'2D',layers:[new A.TileLayer()]
+      })
       this.timer=setTimeout(()=>this.$emit('failed','地图加载超时'),15000)
       this.engine.on('complete',()=>{clearTimeout(this.timer);this.ready=true})
       this.engine.on('click',({lnglat})=>{

@@ -89,7 +89,7 @@ new Vue({
     },
     resetImage(){
       if(this.preview)URL.revokeObjectURL(this.preview)
-      this.preview='';this.zoomed=false;this.file=null
+      this.preview='';this.zoomed=false;this.file=null;this.imageAttempt=null
     },
     async open(row={},mode='编辑'){
       if(this.$refs.modal.open || this.saving)return
@@ -119,6 +119,8 @@ new Vue({
     async choose(e){
       const input=e.target,file=input.files[0]
       if(!file)return
+      const current=()=>this.imageAttempt===file && this.mode
+      this.imageAttempt=file
       this.invalid=true
       if(file.size>5242880 || !['image/jpeg','image/png'].includes(file.type)){
         input.value='';this.issue='请选择不超过 5 MiB 的 JPG 或 PNG 图片';return
@@ -127,10 +129,17 @@ new Vue({
       img.src=url
       try{
         this.checking=true
+        const sig=new Uint8Array(await file.slice(0,8).arrayBuffer())
+        const header=file.type==='image/png'?[137,80,78,71,13,10,26,10]:[255,216,255]
+        if(!header.every((byte,i)=>sig[i]===byte))throw Error()
         await img.decode()
-        if(input.files[0]!==file || !this.mode){URL.revokeObjectURL(url);return}
-        this.resetImage();this.file=file;this.preview=url;this.issue='';this.invalid=false
-      }catch{URL.revokeObjectURL(url);input.value='';this.issue='图片无法解码，请重新选择'}finally{this.checking=false}
+        if(img.naturalWidth*img.naturalHeight>24000000)throw Error()
+        if(input.files[0]!==file || !current()){URL.revokeObjectURL(url);return}
+        this.resetImage();this.imageAttempt=file;this.file=file;this.preview=url;this.issue='';this.invalid=false
+      }catch{
+        URL.revokeObjectURL(url)
+        if(current()){input.value='';this.issue='图片类型不符、损坏或超过 2400 万像素，请重新选择'}
+      }finally{if(current())this.checking=false}
     },
     async save(){
       if(this.saving||this.view||this.uncertain||this.checking||this.invalid)return

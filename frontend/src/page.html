@@ -47,7 +47,7 @@
 <label>价格（元）<input name="price" inputmode="decimal" v-model.trim="form.price" required></label></div>
 <div class="pair"><label>所属公司<input v-if="view" :value="form.companyName"><select v-else name="companyId" v-model="form.companyId" required><option v-for="c in companies" :value="c.id">{{c.companyName}}</option></select></label>
 <label>医保政策<input v-if="view" :value="form.insurancePolicyName"><select v-else name="insurancePolicyId" v-model="form.insurancePolicyId" required><option v-for="p in policies" :value="p.id">{{p.title}}</option></select></label></div>
-<label v-if="!view">药品图片 · JPG / PNG，最大 5 MiB，留空保留原图<input type="file" :disabled="checking" accept="image/jpeg,image/png" @change="choose"></label>
+<label v-if="!view">药品图片 · JPG / PNG，最大 5 MiB、2400 万像素，留空保留原图<input type="file" :disabled="checking" accept="image/jpeg,image/png" @change="choose"></label>
 <img v-if="preview" :src="preview" alt="药品图片" :class="{zoomed}" @click="zoomed=!zoomed" title="点击切换图片大小"><span v-else-if="view">暂无图片</span>
 </template>
 <template v-else-if="material">
