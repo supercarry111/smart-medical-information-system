@@ -126,6 +126,12 @@ def run():
                 loc=dict(pharmacyName="示例药房",address="测试路1号",cityCode="002",phone="13000000000",longitude=120.1,latitude=30.2)
                 lid=api("POST","sale-locations",201,loc)["id"]
                 lp="sale-locations/"+lid
+                for method,path in (("POST","sale-locations"),("PUT",lp)):
+                    for field,value in (("pharmacyName"," "),("address",None),("cityCode","999999"),
+                                        ("phone","1"*33),("longitude",180.0000001),("latitude",-91),
+                                        ("longitude","bad"),("cityCode","abc")):
+                        err=api(method,path,400,{**loc,field:value})
+                        assert err["field"]==field and err["message"],err
                 api("PUT",lp,200,loc)
                 api("GET",lp)
                 fields=call("GET","sale-locations",200,token=doc)["records"][0]
@@ -144,7 +150,10 @@ def run():
                 api("PUT",dp,200,part)
                 sql(f"INSERT INTO sale_record(doctor_id,drug_id,location_id) VALUES ({int(uid)},{int(did)},{int(lid)})")
                 for path in (dp,lp,"doctors/"+uid,"insurance-policies/"+objid):
-                    api("DELETE",path,409)
+                    err=api("DELETE",path,409)
+                    if path==lp:
+                        assert err["referenceType"]=="sale_record" and err["message"],err
+                        api("GET",lp)
                 sql("DELETE FROM sale_record")
                 for path in (dp,lp,"company-policies/1","insurance-policies/"+objid,"companies/"+cid,"cities/002"):
                     api("DELETE",path,204)

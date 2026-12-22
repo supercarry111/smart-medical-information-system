@@ -13,6 +13,34 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice
 public class ApiErrors {
+    public static final class InvalidField extends RuntimeException {
+        private final String field;
+        public InvalidField(String field,String message){super(message);this.field=field;}
+    }
+    public static final class SaleReference extends RuntimeException {
+        public SaleReference(String message){super(message);}
+    }
+    @ExceptionHandler(SaleReference.class)
+    public ResponseEntity<?> referenced(SaleReference ex){
+        return ResponseEntity.status(409).body(Map.of("message",ex.getMessage(),"referenceType","sale_record"));
+    }
+    @ExceptionHandler(InvalidField.class)
+    public ResponseEntity<?> invalid(InvalidField ex){
+        return ResponseEntity.badRequest().body(Map.of("message",ex.getMessage(),"field",ex.field));
+    }
+    // Jackson wraps exceptions from record constructors during request binding.
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<?> unreadable(HttpMessageNotReadableException ex){
+        for(Throwable cause=ex.getCause();cause!=null;cause=cause.getCause()){
+            if(cause instanceof InvalidField bad)return invalid(bad);
+            if(cause instanceof com.fasterxml.jackson.databind.JsonMappingException mapping
+                    && !mapping.getPath().isEmpty()){
+                String field=mapping.getPath().get(0).getFieldName();
+                if(field!=null)return invalid(new InvalidField(field,"字段格式不正确"));
+            }
+        }
+        return error(400,"请求正文格式不正确");
+    }
     private ResponseEntity<?> error(int code,String message){
         return ResponseEntity.status(code).body(Map.of("message",message));
     }
@@ -23,7 +51,7 @@ public class ApiErrors {
         return error(e.getStatus().value(),e.getReason()==null?"操作失败":e.getReason());
     }
     @ExceptionHandler({IllegalArgumentException.class,MethodArgumentTypeMismatchException.class,
-        HttpMessageNotReadableException.class,ServletRequestBindingException.class,MultipartException.class})
+        ServletRequestBindingException.class,MultipartException.class})
     public ResponseEntity<?> input(Exception ex){return error(400,"参数或文件格式不正确");}
     @ExceptionHandler(DuplicateKeyException.class)
     public ResponseEntity<?> duplicate(){return error(409,"编号或名称已存在");}
