@@ -50,6 +50,7 @@ new Vue({
   methods:{
     async navigate(){
       if(this.saving || this.$refs.modal.open){history.replaceState(null,'','#'+this.tab);return}
+      this.rows=[];this.total=0;this.points=[]
       this.tab=route()
       this.map=this.place&&this.admin
       this.notice=this.keyword=this.draft=this.cityCode=''
@@ -162,9 +163,11 @@ new Vue({
     },
     async remove(row){
       try{
+        const version=this.version,tab=this.tab
         const name=row.drugName||row.title
         await MessageBox.confirm('确认删除「'+name+'」？删除后无法恢复。','删除'+this.noun,
           {confirmButtonText:'确认删除',cancelButtonText:'取消',type:'warning'})
+        if(version!==this.version || route()!==tab)return
         await (this.drug?api.deleteDrug(row.id):api.deleteMaterial(row.id))
         Message.success('已删除');this.load()
       }catch(e){if(typeof e!=='string')Message.error(e.response?err(e):'结果未知，请刷新核对')}
