@@ -427,7 +427,14 @@
      "script": {
       "type": "text/javascript",
       "exec": [
-       "pm.test('C02 详情',function(){pm.response.to.have.status(200);});"
+       "pm.test('C02 详情', function () {",
+       "  pm.response.to.have.status(200);",
+       "  pm.expect(pm.response.json()).to.eql({",
+       "    id:'11', pharmacyName:'清和药店 11 店', address:'示例路 11 号',",
+       "    cityCode:'330100', cityName:'杭州', phone:'0571-00000011',",
+       "    longitude:120.17, latitude:30.23",
+       "  });",
+       "});"
       ]
      }
     }
@@ -764,7 +771,19 @@
      "script": {
       "type": "text/javascript",
       "exec": [
-       "pm.test('C02 新增回读',function(){pm.response.to.have.status(200);});"
+       "pm.test('C02 新增回读', function () {",
+       "  pm.response.to.have.status(200);",
+       "  const id = pm.environment.get('createdId');",
+       "  const run = pm.environment.get('runNo');",
+       "  pm.expect(String(run || '').trim()).not.to.eql('');",
+       "  pm.expect(id).to.be.a('string');",
+       "  pm.expect(Number(id)).to.be.above(100);",
+       "  pm.expect(pm.response.json()).to.eql({",
+       "    id:id, pharmacyName:'联调新增'+run, address:'联调路 21 号',",
+       "    cityCode:'330100', cityName:'杭州', phone:'0571-00000021',",
+       "    longitude:120.178901, latitude:30.238765",
+       "  });",
+       "});"
       ]
      }
     }
@@ -1017,7 +1036,15 @@
      "script": {
       "type": "text/javascript",
       "exec": [
-       "pm.test('B10 宁波',function(){pm.response.to.have.status(200);});"
+       "pm.test('B10 宁波', function () {",
+       "  pm.response.to.have.status(200);",
+       "  const id = pm.environment.get('createdId');",
+       "  pm.expect(id).to.be.a('string');",
+       "  pm.expect(Number(id)).to.be.above(100);",
+       "  const points = pm.response.json();",
+       "  pm.expect(points).to.be.an('array').with.lengthOf(2);",
+       "  pm.expect(points.map(p => p.id)).to.have.members(['12', id]);",
+       "});"
       ]
      }
     }
