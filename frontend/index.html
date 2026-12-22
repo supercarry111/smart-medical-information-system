@@ -1,4 +1,22 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="preconnect" href="https://webapi.amap.com"><title>慧医 · 药品与报销</title></head><body><form id="login" hidden>
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><script>
+if(location.hash==='#locations' && sessionStorage.getItem('medical.accessToken')){
+  const key=document.querySelector('meta[name="amap-key"]')?.content
+  if(key){
+    const sdk=document.createElement('link')
+    sdk.rel='preload'
+    sdk.as='script'
+    sdk.href='https://webapi.amap.com/maps?v=2.0&key='+encodeURIComponent(key)
+    document.head.appendChild(sdk)
+    for(const host of ['jsapi.amap.com', ...[1,2,3,4].map(n=>'webrd0'+n+'.is.autonavi.com')]){
+      const link=document.createElement('link')
+      link.rel='preconnect'
+      link.href='https://'+host
+      link.crossOrigin='anonymous'
+      document.head.appendChild(link)
+    }
+  }
+}
+</script><title>慧医 · 药品与报销</title></head><body><form id="login" hidden>
   <small>慧医 · 智慧数字医疗信息管理系统</small>
   <h1>账号登录</h1>
   <label>用户名<input name="username" required autocomplete="username" maxlength="64"></label>

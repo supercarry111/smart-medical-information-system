@@ -69,6 +69,7 @@ async function stores(page){
 async function main(){
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
   base='http://127.0.0.1:'+server.address().port
+
   const browser=await chromium.launch({channel:'msedge'})
   try{
     const p=await browser.newPage()
@@ -114,7 +115,9 @@ async function test(rows,browser){
   console.log('DB C01 B10 OK')
   const report={browser:browser.version(),start:new Date().toISOString()}
   async function batch(cold){
-    const ctx=await browser.newContext({viewport:{width:1440,height:960},serviceWorkers:'block'})
+    const instance=cold?await chromium.launch({channel:'msedge'}):browser
+    try{
+    const ctx=await instance.newContext({viewport:{width:1440,height:960},serviceWorkers:'block'})
     await ctx.addInitScript(({t,origin})=>{if(location.origin===origin && window===window.top)sessionStorage.setItem('medical.accessToken',t)},{t:token,origin:base})
     const page=await ctx.newPage()
     const cdp=await ctx.newCDPSession(page)
@@ -137,22 +140,35 @@ async function test(rows,browser){
         const pins=await page.evaluate(()=>!!window.AMap?.Map && [...document.querySelectorAll('.map[data-ready=true][data-count="100"] [data-size]')]
           .filter(e=>e.getClientRects().length).reduce((s,e)=>s+Number(e.dataset.size),0)===100)
         const file=key+'-'+run.frames.length+'.png'
-        await page.screenshot({path:path.join(dir,file)})
+        for(let attempt=1;;attempt++){
+          try{await page.screenshot({path:path.join(dir,file)});break}
+          catch(e){
+            if(attempt>=3 || !e.message.includes('Unable to capture screenshot'))throw e
+            await page.waitForTimeout(100)
+          }
+        }
         const ms=await page.evaluate(()=>Math.ceil(performance.now()))
         run.frames.push({ms,pins,file})
         if(pins&&!first)first=ms
         if(ms>18000 || (first && ms>first+1500))break
-        await page.waitForTimeout(130)
+        await page.waitForTimeout(70)
       }
       page.off('response',listen)
       assert(list && points)
       assert.deepEqual((await list.json()).records,expected.slice(0,10))
       assert.deepEqual(await points.json(),markers)
+      run.resources=await page.evaluate(()=>performance.getEntriesByType('resource').map(r=>{
+        const u=new URL(r.name)
+        if(u.hostname==='jsapi.amap.com')return ['jsapi.amap.com',Math.round(r.startTime),Math.round(r.responseEnd)]
+        return [u.host===location.host?u.pathname.split('/').at(-1):u.hostname,Math.round(r.startTime),Math.round(r.responseEnd)]
+      }))
       console.log(key,first||'no pins')
       fs.writeFileSync(path.join(dir,'frames.json'),JSON.stringify(report,null,2))
     }
     await ctx.close()
+    }finally{if(cold)await instance.close()}
   }
+  if(env.PROFILE_MAP)return batch('cold1')
   for(let i=1;i<=5;i++)await batch('cold'+i)
-  await batch()
+  if(env.COLD_ONLY!=='1')await batch()
 }
