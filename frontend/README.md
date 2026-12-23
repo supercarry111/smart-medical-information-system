@@ -1,15 +1,15 @@
 # 慧医 · 药品、必备材料及销售地点
 
-## 本机运行
+## 统一后端联调
 
-1. 启动本机实训 MySQL 8.0.18（127.0.0.1，端口 3318）。启动脚本使用 MED_HOME 下的 JDK 17、Maven、MySQL 客户端及 private/client.ini。默认目录为 E:/MedLab02。需 Python 3、Node.js 22.13 以上和 npm。首次构建需要网络。
-2. 高德配置沿用仓库根目录已忽略的 .env.amap.local。AMAP_KEY 为 Web 端 Key，AMAP_JSCODE 仅由本地代理使用。无配置仍可使用列表。不要把实际值写入源码、日志或截图。
-3. 双击根目录 start-catalog.cmd。浏览器访问 http://127.0.0.1:18709/ 。Java 测试服务在 18708 监听回环地址，启动时生成临时会话。默认管理员。要复查只读角色，可在启动前设置环境变量 MED_LOCAL_ROLE 为 DOCTOR，重新运行。
-4. 每次启动新建 ltl_check_ 加 12 位随机字符的独立 MySQL 库。仅供联调，记录在同一会话刷新后保留。按 Ctrl+C 正常停止时清理本次库；不要在里面录入正式数据。强行关闭窗口可能留下临时库。演示库 med13_litianle_design 不参与启动和清理。
+1. 按 ../backend/统一后端.md 配置并启动 medical-app。JDK 17、MySQL 8、Node 22。管理员和医师使用各自的正式测试账号。
+2. 在 frontend 目录执行 npm ci 和 npx vite --host 127.0.0.1。默认同源代理到本机 8080，其他端口需在启动 Vite 前设置 MED_PORT。部署时由 HTTPS 反向代理转发 /api 和 /uploads。
+3. 打开 Vite 输出的地址，通过 /api/auth/login 登录，再由 /api/auth/menus 确定角色与可见入口。令牌保存在当前标签页的 sessionStorage 中，退出或收到 401 时清除。服务端负责权限复核。不要将令牌写入配置、截图或日志。
+4. 自动复测前在 backend 执行 mvn package。确保命令行可用 java、mysqld、mysql、mysqladmin、Python 3、Node，且 Node 可加载 Playwright，已安装 Edge。在 frontend 执行 python -B tests/unified.py。脚本启动独立临时实例，使用四份建表脚本，自动创建测试账号并运行浏览器回归，结束后回收实例。仅在本机隔离环境运行。
 
-## 正式页面与集成边界
+## 正式页面
 
-Vue 2.6.11、Element UI 2.4.5 按课程技术栈。进入 frontend 后 npm ci、npm run build 生成 dist。页面使用 #drugs、#materials、#locations。切换角色由宿主完成，不在页面提供提权入口。公共应用接入时在加载模块前注入 window.medicalHttp（已处理鉴权的 Axios 实例，返回完整响应）和 catalog-role 元数据（ADMIN 或 DOCTOR）。服务器统一鉴权，前端角色只控制可见性。部署时提供 amap-key 元数据及同源 /_AMapService 代理，切勿下发安全密钥。
+npm run build 生成 dist。药品和必备材料分别使用 #drugs 和 #materials。地图另需部署 amap-key 元数据及同源 /_AMapService 代理，禁止下发安全密钥。旧 start-catalog.cmd 使用独立测试身份，不支持当前统一登录流程。
 
 B01–10 使用主源码中的控制器与 MyBatis。图片请求通过带身份的 HTTP 客户端读取 /uploads/drugs 下的文件，展示使用临时对象地址。正式服务需配置上传目录、大小限制和静态资源访问规则。前端直接对接 /api/companies、/api/insurance-policies、/api/cities、/api/sale-locations。测试环境由 src/test 下的 LocalReferences 提供所需字段和网点读写，未覆盖其他成员全部接口。列表按 10 条分页，点位不分页。网点使用 GCJ-02，先经后纬。
 
@@ -34,3 +34,11 @@ node frontend/tests/catalog.cjs admin
 cold 在独立浏览器上下文清 HTTP 缓存并直开地图五次。admin 会在测试库编辑样本、添加和删除边界记录，请勿用于正式数据。各项输出毫秒数，按最大值判定。首次启动需允许访问高德服务。关闭测试服务时按 Ctrl+C，再次运行将建立全新库。
 
 验证医师时，在启动窗口保留 MED_SCALE=1，另设 $env:MED_LOCAL_ROLE='DOCTOR' 后重新启动，在另一终端执行 node frontend/tests/catalog.cjs doctor。普通演示建议另开干净终端启动，不设置上述变量。
+
+## 沈阳药房地图专项复测
+
+沿用统一联调环境。每位组员在仓库根目录被忽略的 .env.amap.local 配置 AMAP_KEY 和 AMAP_JSCODE。前者为 JS API 网页 Key，后者仅供本机回环代理使用。团队部署时由管理员在服务端配置安全密钥，不在群里分发。测试代理仅用于本机。
+
+在 frontend 运行 npm run build，再运行 python -B tests/unified.py --shenyang。通过高德 PlaceSearch 以沈阳 210100 及药房 090601 检索并去重，未采集电话。需取得 100 个有效地点，禁止用生成坐标补足。主工程以管理员身份写入临时库，按网点编号对照数据库、十页 C01 和全量 B10。另配 100 名禁用测试医师、500 条测试药品满足规模要求。门店营业和医保定点资格须另行核实。
+
+输出目录含 frames.json 和逐帧截图。冷启动使用五个独立 Edge 进程，每次清 HTTP 缓存。仅测冷启动时设置 COLD_ONLY=1。PROFILE_MAP=1 仅用于单次诊断，验收前须移除。预热组先完整打开一次再刷新五次。未清系统 DNS。以导航起点至首张 pins 为真且底图完整的截图计时，检查路网、标注、聚合点和空白瓦片。计时含截图开销。若该帧不完整，顺延到完整帧或记失败。按各组最大值分别判定。
