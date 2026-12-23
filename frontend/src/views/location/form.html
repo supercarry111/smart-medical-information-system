@@ -1,0 +1,6 @@
+<label>药店名称<input name="pharmacyName" v-model.trim="form.pharmacyName" maxlength="100" required></label>
+<div class="pair"><label>所属城市<select name="cityCode" required v-model="form.cityCode"><option disabled value="">请选择城市</option><option v-for="c in cities" :value="c.cityCode">{{c.cityName}}</option></select></label>
+<label>电话（选填）<input name="phone" v-model.trim="form.phone" maxlength="32"></label></div>
+<label>详细地址<input name="address" v-model.trim="form.address" required maxlength="255"></label>
+<div class="pair"><label>经度 · GCJ-02<input name="longitude" required v-model.trim="form.longitude"></label><label>纬度 · GCJ-02<input name="latitude" required v-model.trim="form.latitude"></label></div>
+<p class="location-hint" v-if="form.id && originalCity!==form.cityCode">已更换城市，请同时核对详细地址和经纬度。保存后网点将移到新城市。</p>

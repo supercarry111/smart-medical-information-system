@@ -9,18 +9,19 @@ node "阿里云 ECS / openEuler 22.03" as ecs <<device>> {
   artifact "frontend/ Vue 2.6.11" as front
  }
  node "JDK 17 / Spring Boot 2.5.3" as app <<executionEnvironment>> {
-  artifact "后端 JAR" as jar
+  artifact "medical-app JAR" as jar
   artifact "uploads/ 药品图片" as images
  }
  node "MySQL 8.0.18" as db <<executionEnvironment>>
 }
-browser -- web : HTTP(S)
+browser -- web : HTTPS
 browser -- amap : HTTPS 管理员
-web -- app : HTTP /api
+web -- app : HTTP /api/、/uploads/
 app -- db : JDBC 127.0.0.1
 @enduml
 
 @startuml packages
+title UC-03 分层设计（medical.location 位于 medical-app）
 package frontend {
  package views {}
  package store {}

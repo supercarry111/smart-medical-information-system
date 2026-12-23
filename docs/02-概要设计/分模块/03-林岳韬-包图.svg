@@ -48,5 +48,5 @@
 <path d="M858 475V617H485V670" stroke="#365676" stroke-width="2" fill="none" marker-end="url(#a)" stroke-dasharray="8 5"/>
 <path d="M626 516V580H842V651" stroke="#365676" stroke-width="2" fill="none" marker-end="url(#a)" stroke-dasharray="8 5"/>
 <path d="M949 475V635H221V670" stroke="#365676" stroke-width="2" fill="none" marker-end="url(#a)" stroke-dasharray="8 5"/>
-<text x="955" y="195" font-size="16" font-weight="400">目标结构</text>
+<text x="955" y="195" font-size="16" font-weight="400">分层设计</text>
 <text x="35" y="790" font-size="18" font-weight="400">虚线箭头指向被依赖的包。跨端 HTTP 通信见部署图，impl 为 service 的子包。</text></g></svg>
