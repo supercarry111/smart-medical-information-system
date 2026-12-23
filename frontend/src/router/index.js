@@ -11,6 +11,9 @@ export function createRouter(session, views, mode = 'hash') {
     key === 'locations' && !admin ? views.doctorLocations : views[key])
   const routes = menus.map(({ key, title, path }) => ({
     name: key, path, meta: { title, menu: key },
+    props: key === 'doctors'
+      ? route => ({ initialTitle: typeof route.query.title === 'string' ? route.query.title : '' })
+      : false,
     component: key === 'locations' && !admin ? views.doctorLocations : views[key]
   }))
   const hasList = menus.some(item => item.key === 'locations')
