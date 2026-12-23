@@ -11,6 +11,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'backend'))
@@ -50,6 +51,19 @@ def check_cities(token):
     api('DELETE', 'cities/000123', 204)
     api('DELETE', 'cities/000123', 404)
     print('PASS: E01-E03, leading zeros, pagination, duplicate and three references')
+
+
+def check_components(folder, app):
+    env = dict(os.environ, MED_PORT=app)
+    target = ROOT / 'backend/medical-app/target'
+    # 使用当前应用打包的 Jackson，避免另装测试依赖。
+    with zipfile.ZipFile(target / 'medical-app-1.0.jar') as jar:
+        for entry in jar.namelist():
+            if entry.startswith('BOOT-INF/lib/jackson-') and entry.endswith('.jar'):
+                jar.extract(entry, folder)
+    cp = os.pathsep.join(map(str, [target / 'test-classes', folder / 'BOOT-INF/lib/*']))
+    subprocess.run(['java', '-cp', cp, 'medical.location.LocationTest'], check=True, env=env, timeout=60)
+    subprocess.run(['node', 'tests/location.cjs'], cwd=ROOT / 'frontend', check=True, env=env, timeout=120)
 
 
 def test(folder, port, name, sql):
@@ -118,6 +132,8 @@ def test(folder, port, name, sql):
             sys.stdout.flush()
             subprocess.run(['node','tests/location-ui.cjs'],cwd=ROOT/'frontend',timeout=110,check=True,
                            env=dict(os.environ,MED_PORT=app,TEST_PASSWORD=password,TEST_DOCTOR=doctor,TEST_PW=pw))
+            if '--components' in sys.argv:
+                check_components(folder, app)
             verify.baseline()
             print('PASS: API + DB + browser, baseline restored')
         finally:
@@ -126,7 +142,7 @@ def test(folder, port, name, sql):
 
 
 if __name__=='__main__':
-    if not __debug__ or sys.argv[1:]!=['--write']:
-        sys.exit('Run python -B tests/locations/local.py --write')
+    if not __debug__ or sys.argv[1:] not in (['--write'], ['--write', '--components']):
+        sys.exit('Run python -B tests/locations/local.py --write [--components]')
     with tempfile.TemporaryDirectory() as temp, database(Path(temp)) as args:
         test(Path(temp),*args)
