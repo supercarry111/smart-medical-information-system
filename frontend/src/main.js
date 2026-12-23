@@ -1,3 +1,8 @@
+import WorkLayout from './layout/index.vue'
+import {createRouter} from './router'
+import locationStore from './store/modules/location'
+import SaleLocationList from './views/location/SaleLocationList.vue'
+import DoctorLocationList from './views/location/DoctorLocationList.vue'
 import DoctorList from './views/identity/DoctorList.vue'
 import App from './App.vue'
 import Vue from 'vue'
@@ -18,7 +23,7 @@ import DrugDetail from './views/catalog/DrugDetail.vue'
 import DrugForm from './views/catalog/DrugForm.vue'
 import MaterialList from './views/catalog/MaterialList.vue'
 import MaterialForm from './views/catalog/MaterialForm.vue'
-import SaleLocationMap from './views/location/SaleLocationMap.vue'
+const SaleLocationMap = () => import('./views/location/SaleLocationMap.vue')
 import locationForm from './views/location/form.html?raw'
 import shell from './page.html?raw'
 const template=shell.replace('<!-- location-form -->',locationForm)
@@ -26,8 +31,6 @@ const template=shell.replace('<!-- location-form -->',locationForm)
 Vue.use(Vuex)
 const api=catalogApi(http)
 const locations=saleLocationApi(http)
-const routes=['doctors','drugs','materials','locations']
-const route=()=>routes.includes(location.hash.slice(1).split('?')[0])?location.hash.slice(1).split('?')[0]:'drugs'
 const names={doctors:'医师管理',drugs:'药品管理',materials:'必备材料',locations:'销售地点'}
 const err=e=>e.response?.data?.message || ({401:'登录已失效',403:'没有操作权限',404:'记录不存在',409:'记录仍被引用'}[e.response?.status]||'服务暂不可用，请稍后重试')
 async function options(path){
@@ -43,9 +46,9 @@ new Vue({
 }).$mount('#session')
 
 function mount(role,names){
-new Vue({
-  el:'#app',template,store:new Vuex.Store({modules:{drug:drugStore,material:materialStore,marker:markerStore}}),components:{CatalogPagination,ConfirmDialog,DrugList,DrugDetail,DrugForm,MaterialList,MaterialForm,SaleLocationMap,DoctorList},
-  data:()=>({names,initialTitle:'',tab:names[route()]?route():'drugs',admin:role==='ADMIN',draft:'',keyword:'',cityCode:'',
+  const catalog={
+  template,components:{CatalogPagination,ConfirmDialog,DrugList,DrugDetail,DrugForm,MaterialList,MaterialForm,SaleLocationMap,DoctorList},
+  data:()=>({names,initialTitle:'',tab:'drugs',admin:role==='ADMIN',draft:'',keyword:'',cityCode:'',
     page:1,locationTotal:0,locationRows:[],busy:false,problem:'',notice:'',version:0,
     companies:[],policies:[],cities:[],map:false,focusId:null,picking:false,
     refusal:'',originalCity:'',form:{},mode:'',file:null,checking:false,invalid:false,preview:'',saving:false,issue:'',uncertain:false,
@@ -60,23 +63,19 @@ new Vue({
     view(){return this.mode==='查看'}
   },
   mounted(){
-    window.addEventListener('hashchange',this.navigate)
+
     this.navigate()
   },
+  watch:{ '$route.name':'navigate' },
+  beforeRouteLeave(to,from,next){
+    next(this.saving || this.$refs.modal.open ? false : undefined)
+  },
+  beforeDestroy(){this.version++;this.resetImage()},
   methods:{
     logout,
     async navigate(){
-      if(this.saving || this.$refs.modal.open){history.replaceState(null,'','#'+this.tab);return}
       this.$refs.confirm.finish(false)
-      this.tab=names[route()]?route():'drugs'
-      this.$store.commit('marker/replace',[])
-      if(this.tab==='doctors'){
-        this.version++
-        this.busy=false
-        this.map=false
-        this.initialTitle=new URLSearchParams(location.hash.split('?')[1]||'').get('title')||''
-        return
-      }
+      this.tab=this.$route.name
       this.replaceList({records:[],total:0})
       this.map=this.place&&this.admin
       this.notice=this.keyword=this.draft=this.cityCode=''
@@ -221,8 +220,8 @@ new Vue({
         this.confirmTitle='删除'+this.noun
         this.confirmMessage='确认删除「'+name+'」？删除后无法恢复。'
         await this.$nextTick()
-        if(version!==this.version || route()!==tab || !await this.$refs.confirm.confirm())return
-        if(version!==this.version || route()!==tab)return
+        if(version!==this.version || this.$route.name!==tab || !await this.$refs.confirm.confirm())return
+        if(version!==this.version || this.$route.name!==tab)return
         if(!this.admin)return
         if(tab==='locations')await locations.remove(row.id)
         else if(tab==='drugs')await api.deleteDrug(row.id)
@@ -237,6 +236,10 @@ new Vue({
       }finally{this.deleting=false}
     }
   }
-})
-
+  }
+  const views={doctors:DoctorList,drugs:catalog,materials:catalog,
+    locations:SaleLocationList,doctorLocations:DoctorLocationList,locationMap:SaleLocationList}
+  const {router,menus}=createRouter({role,menus:Object.keys(names)},views)
+  const store=new Vuex.Store({modules:{drug:drugStore,material:materialStore,marker:markerStore,location:locationStore}})
+  new Vue({router,store,render:h=>h(WorkLayout,{props:{role,menus}})}).$mount('#app')
 }

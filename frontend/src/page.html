@@ -1,7 +1,5 @@
 <div class="shell" :aria-busy="busy">
-<header><div class="bar"><strong style="display:flex;align-items:center;gap:9px;white-space:nowrap"><img src="/huiyi-icon.svg" alt="" width="52" height="52">慧医</strong><nav><a v-for="(label,key) in names" :key="key" :href="'#'+key" :class="{active:key===tab}">{{label}}</a></nav><span>{{admin?'管理员':'医师'}}</span><button @click="logout">退出登录</button></div></header>
-<main v-if="admin && tab==='doctors'"><doctor-list :initial-title="initialTitle"></doctor-list></main>
-<main v-else>
+<main>
 <div class="line"><div><small>智慧数字医疗信息管理系统</small><h1>{{names[tab]}} <span class="badge">{{total}} {{drug?'种':material?'项':'家'}}</span></h1></div>
 <button class="primary" v-if="admin" @click="open()">＋ 新增{{noun}}</button></div>
 <section>
