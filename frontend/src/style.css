@@ -1,13 +1,13 @@
-*{box-sizing:border-box}
-body{margin:0;background:#f1f5fa;color:#18314f;font:15px/1.6 "Microsoft YaHei",sans-serif}
+@import './style/reset.css';
+@import './assets/icon/icon.css';
 .shell>header{background:#194f3d;color:white}
 .bar,main{width:min(1190px,94%);margin:auto}
 .bar,.line,.tools,.end,nav{display:flex;align-items:center;gap:12px}
 .bar,.line{justify-content:space-between}
-strong{font-size:23px;letter-spacing:2px}
-i{font-style:normal;background:#1eb4a3;border-radius:10px;padding:4px 7px}
-nav{margin-right:auto;margin-left:36px}
-a{text-decoration:none;color:#dbe5ef;padding:23px 17px 20px;border-bottom:3px solid transparent}
+:where(.shell) strong:not(:where(dialog *, .el-dialog *, .el-message-box *, .policy-view *)){font-size:23px;letter-spacing:2px}
+:where(.shell) i:not(:where(dialog *, .el-dialog *, .el-message-box *, .policy-view *)){font-style:normal;background:#1eb4a3;border-radius:10px;padding:4px 7px}
+:where(.shell) nav:not(:where(dialog *, .el-dialog *, .el-message-box *, .policy-view *)){margin-right:auto;margin-left:36px}
+:where(.shell) a:not(:where(dialog *, .el-dialog *, .el-message-box *, .policy-view *)){text-decoration:none;color:#dbe5ef;padding:23px 17px 20px;border-bottom:3px solid transparent}
 a.active,a:hover{color:white;border-color:#58dfcc;background:#ffffff0c}
 .bar span{border:1px solid #607e99;border-radius:20px;padding:3px 16px}
 main{padding-top:36px}
@@ -17,19 +17,19 @@ section,dialog{background:white;border:1px solid #dfe8f2;border-radius:16px;box-
 section{margin-top:21px;overflow:hidden}
 .tools,footer,.strip{padding:21px 24px}
 .tools{flex-wrap:wrap}
-button,input,select,textarea{border:1px solid #cad7e6;border-radius:7px;background:white;padding:9px 14px;color:inherit;font:inherit;line-height:1.4;min-width:0}
-input:focus,select:focus,textarea:focus{outline:2px solid #3a8bb7}
-button{cursor:pointer;white-space:nowrap}
-button:hover{background:#edf6ff}
-button:disabled{opacity:.65;cursor:default}
-.primary{color:white;background:#1462ad;border-color:#1462ad}
-.primary:hover{background:#104b88}
+:where(.shell) :is(button,input,select,textarea):not(:where(dialog *, .el-dialog *, .el-message-box *, .policy-view *)){border:1px solid #cad7e6;border-radius:7px;background:white;padding:9px 14px;color:inherit;font:inherit;line-height:1.4;min-width:0}
+:where(.shell) :is(input:focus,select:focus,textarea:focus):not(:where(dialog *, .el-dialog *, .el-message-box *, .policy-view *)){outline:2px solid #3a8bb7}
+:where(.shell) button:not(:where(dialog *, .el-dialog *, .el-message-box *, .policy-view *)){cursor:pointer;white-space:nowrap}
+:where(.shell) button:hover:not(:where(dialog *, .el-dialog *, .el-message-box *, .policy-view *)){background:#e6f6ee}
+:where(.shell) button:disabled:not(:where(dialog *, .el-dialog *, .el-message-box *, .policy-view *)){opacity:.65;cursor:default}
+:where(.shell) .primary:not(:where(dialog *, .el-dialog *, .el-message-box *, .policy-view *)){color:white;background:#176349;border-color:#176349}
+:where(.shell) .primary:hover:not(:where(dialog *, .el-dialog *, .el-message-box *, .policy-view *)){background:#124b38}
 .tools input{width:min(340px,100%)}
 .right{margin-left:auto}
 .scroll{overflow:auto}
 table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
 th,td{padding:14px 19px;border-bottom:1px solid #e6edf4;font-size:14px}
-th{background:#f4f8fc;color:#567088;font-weight:500}
+th{background:#edf8f2;color:#567088;font-weight:500}
 tr:hover{background:#f7fbff}
 .actions button{color:#1264aa;border:none;padding:4px 8px;background:transparent}
 .actions button:hover{text-decoration:underline}
@@ -50,7 +50,7 @@ img[alt="药品图片"]{max-width:100%;max-height:180px}
 .map-content:empty::before{content:"正在加载高德地图…";display:block;text-align:center;padding:100px 0;color:#54708c}
 .map{position:relative;overflow:hidden;isolation:isolate;height:clamp(360px,56vh,660px)}
 .picking,.picking *{cursor:crosshair!important}
-.strip{background:#f4f8fc;padding-block:10px}
+.strip{background:#edf8f2;padding-block:10px}
 @media(max-width:730px){.bar{flex-wrap:wrap;padding-top:14px}nav{order:3;width:100%;margin:0;justify-content:space-between}a{padding:9px 4px}main{padding-top:20px}h1{font-size:24px}.tools,footer{padding:14px}.tools input{flex:auto}.pair{grid-template-columns:1fr}.line{flex-wrap:wrap}.body{max-width:220px}}
 
 .badge{display:inline-block;vertical-align:middle;background:#d9efed;color:#11645e;border-radius:24px;font:600 14px/26px sans-serif;padding:0 12px}
@@ -71,7 +71,7 @@ dialog img[alt="药品图片"]{cursor:zoom-in}
 dialog img.zoomed{max-height:65vh;width:100%;cursor:zoom-out}
 
 
-.location-hint{margin:14px 0 0;padding:10px 12px;background:#edf6ff;color:#235783;border-radius:6px;font-size:14px}
+.location-hint{margin:14px 0 0;padding:10px 12px;background:#e6f6ee;color:#235783;border-radius:6px;font-size:14px}
 
 .bar button{background:#fff;color:#185b83}
 
