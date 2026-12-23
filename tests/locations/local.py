@@ -8,12 +8,48 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'backend'))
 from smoke import database, free_port
 import verify
+
+
+def check_cities(token):
+    def api(method, path, status, body=None):
+        req = urllib.request.Request(verify.base + '/api/' + path, method=method,
+            headers={'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json'},
+            data=json.dumps(body).encode() if body else None)
+        try:
+            response = verify.client.open(req, timeout=8)
+        except urllib.error.HTTPError as error:
+            response = error
+        with response:
+            assert response.status == status, (method, path, response.status)
+            return json.load(response) if status != 204 else None
+
+    city = dict(cityCode='000123', cityName='联调市', remark=None)
+    assert api('POST', 'cities', 201, city) == {'cityCode': '000123'}
+    api('POST', 'cities', 409, city)
+    api('POST', 'cities', 400, dict(city, cityCode='01x'))
+    api('GET', 'cities?pageSize=101', 400)
+    for keyword in ('000123', '联调市'):
+        query = urllib.parse.urlencode(dict(keyword=keyword, pageSize=1))
+        assert api('GET', 'cities?' + query, 200) == {'total': 1, 'records': [city]}
+        assert api('GET', 'cities?' + query + '&page=2', 200) == {'total': 1, 'records': []}
+
+    policy = dict(title='城市引用', message='仅限测试', category='甲类', cityCode='000123',
+                  publishDate='2026-01-01', effectiveDate='2026-01-02', reimbursementRate=80)
+    key = api('POST', 'insurance-policies', 201, policy)['id']
+    for code, source in [('330100', 'doctor'), ('330200', 'sale_location'), ('000123', 'medical_policy')]:
+        assert api('DELETE', 'cities/' + code, 409)['message'] == '城市仍被引用：' + source
+    api('DELETE', 'insurance-policies/' + key, 204)
+    api('DELETE', 'cities/000123', 204)
+    api('DELETE', 'cities/000123', 404)
+    print('PASS: E01-E03, leading zeros, pagination, duplicate and three references')
 
 
 def test(folder, port, name, sql):
@@ -77,6 +113,7 @@ def test(folder, port, name, sql):
             doctor=post('doctors',dict(doctorNo='XC01',name='验收医师',gender='女',phone='13900000001',
                         title='医师',department='内科',cityCode='330100',initialPassword=pw),admin)['username']
             os.environ.update(BC_ADMIN=admin,BC_DOCTOR=post('auth/login',dict(username=doctor,password=pw))['accessToken'])
+            check_cities(admin)
             verify.run()
             sys.stdout.flush()
             subprocess.run(['node','tests/location-ui.cjs'],cwd=ROOT/'frontend',timeout=110,check=True,
