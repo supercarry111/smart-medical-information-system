@@ -28,7 +28,7 @@ package frontend {
  views ..> store
  store ..> api
 }
-package medical.salelocation {
+package medical.location {
  package controller {}
  package service {
   package impl {}
