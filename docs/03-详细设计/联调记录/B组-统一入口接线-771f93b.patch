@@ -1,0 +1,247 @@
+diff --git a/frontend/src/main.js b/frontend/src/main.js
+index e72cd5d..0e7f288 100644
+--- a/frontend/src/main.js
++++ b/frontend/src/main.js
+@@ -1,21 +1,29 @@
+ import DoctorList from './views/identity/DoctorList.vue'
+ import App from './App.vue'
+ import Vue from 'vue'
++import Vuex from 'vuex'
++import drugStore from './store/modules/drug'
++import materialStore from './store/modules/material'
++import markerStore from './store/modules/marker'
+ import {http, logout} from './api/request'
+ import {saleLocationApi} from './api/saleLocation'
+-import Pagination from 'element-ui/lib/pagination'
+ import Message from 'element-ui/lib/message'
+-import MessageBox from 'element-ui/lib/message-box'
+ import 'element-ui/lib/theme-chalk/index.css'
+ import './style.css'
+ import {catalogApi} from './api/catalog'
+-import PointMap from './point-map'
++import CatalogPagination from './components/Pagination.vue'
++import ConfirmDialog from './components/ConfirmDialog.vue'
++import DrugList from './views/catalog/DrugList.vue'
++import DrugDetail from './views/catalog/DrugDetail.vue'
++import DrugForm from './views/catalog/DrugForm.vue'
++import MaterialList from './views/catalog/MaterialList.vue'
++import MaterialForm from './views/catalog/MaterialForm.vue'
++import SaleLocationMap from './views/location/SaleLocationMap.vue'
+ import locationForm from './views/location/form.html?raw'
+ import shell from './page.html?raw'
+ const template=shell.replace('<!-- location-form -->',locationForm)
+ 
+-Vue.use(Pagination)
+-
++Vue.use(Vuex)
+ const api=catalogApi(http)
+ const locations=saleLocationApi(http)
+ const routes=['doctors','drugs','materials','locations']
+@@ -36,12 +44,17 @@ new Vue({
+ 
+ function mount(role,names){
+ new Vue({
+-  el:'#app',template,components:{PointMap,DoctorList},
++  el:'#app',template,store:new Vuex.Store({modules:{drug:drugStore,material:materialStore,marker:markerStore}}),components:{CatalogPagination,ConfirmDialog,DrugList,DrugDetail,DrugForm,MaterialList,MaterialForm,SaleLocationMap,DoctorList},
+   data:()=>({names,initialTitle:'',tab:names[route()]?route():'drugs',admin:role==='ADMIN',draft:'',keyword:'',cityCode:'',
+-    page:1,total:0,rows:[],busy:false,problem:'',notice:'',version:0,expanded:null,
+-    companies:[],policies:[],cities:[],map:false,focusId:null,picking:false,points:[],
+-    refusal:'',deleting:false,originalCity:'',form:{},mode:'',file:null,checking:false,invalid:false,preview:'',zoomed:false,saving:false,issue:'',uncertain:false}),
++    page:1,locationTotal:0,locationRows:[],busy:false,problem:'',notice:'',version:0,
++    companies:[],policies:[],cities:[],map:false,focusId:null,picking:false,
++    refusal:'',originalCity:'',form:{},mode:'',file:null,checking:false,invalid:false,preview:'',saving:false,issue:'',uncertain:false,
++    confirmTitle:'',confirmMessage:'',deleting:false}),
+   computed:{
++    rows(){return this.place?this.locationRows:this.$store.state[this.drug?'drug':'material'].records},
++    total(){return this.place?this.locationTotal:this.$store.state[this.drug?'drug':'material'].total},
++    points(){return this.$store.state.marker.points},
++    expanded(){return this.$store.state.material.expanded},
+     drug(){return this.tab==='drugs'}, material(){return this.tab==='materials'},
+     place(){return this.tab==='locations'}, noun(){return this.drug?'药品':this.material?'材料':'网点'},
+     view(){return this.mode==='查看'}
+@@ -54,8 +67,9 @@ new Vue({
+     logout,
+     async navigate(){
+       if(this.saving || this.$refs.modal.open){history.replaceState(null,'','#'+this.tab);return}
+-      this.rows=[];this.total=0;this.points=[]
++      this.$refs.confirm.finish(false)
+       this.tab=names[route()]?route():'drugs'
++      this.$store.commit('marker/replace',[])
+       if(this.tab==='doctors'){
+         this.version++
+         this.busy=false
+@@ -63,17 +77,23 @@ new Vue({
+         this.initialTitle=new URLSearchParams(location.hash.split('?')[1]||'').get('title')||''
+         return
+       }
++      this.replaceList({records:[],total:0})
+       this.map=this.place&&this.admin
+       this.notice=this.keyword=this.draft=this.cityCode=''
+-      this.expanded=null
+       this.load(1)
+       if(this.place)try{this.cities=await options('cities')}catch(e){Message.error(err(e))}
+     },
++    replaceList({records,total}){
++      if(this.place){this.locationRows=records;this.locationTotal=total}
++      else this.$store.commit((this.drug?'drug':'material')+'/replace',{records,total})
++    },
++    expand(id){this.$store.commit('material/expand',id)},
++    setField(field,value){this.$set(this.form,field,value)},
+     search(){if(this.place)this.notice='';this.keyword=this.draft.trim();this.load(1)},
+     clear(){this.cityCode=this.draft='';this.search()},
+     async load(page=this.page){
+       const v=++this.version
+-      this.refusal='';this.focusId=null;this.page=page;this.busy=true;this.problem='';this.expanded=null;this.picking=false
++      this.refusal='';this.focusId=null;this.page=page;this.busy=true;this.problem='';this.expand(null);this.picking=false
+       const params={page,pageSize:10,keyword:this.keyword}
+       if(this.place)params.cityCode=this.cityCode
+       try{
+@@ -82,27 +102,27 @@ new Vue({
+         const {data}=this.place?await locations.page(params):await api[this.tab](params)
+         if(v!==this.version)return
+         if(!data.records.length && page>1)return this.load(Math.max(1,Math.ceil(data.total/10)))
+-        this.rows=data.records;this.total=data.total
++        this.replaceList(data)
+         if(this.map && markers){
+           const result=await markers
+           if(v!==this.version)return
+           if(result.error)this.fallback(err(result.error))
+-          else this.points=result.points
++          else this.$store.commit('marker/replace',result.points)
+         }
+       }catch(e){
+-        if(v===this.version){this.rows=[];this.total=0;this.points=[];this.problem=err(e)}
++        if(v===this.version){this.replaceList({records:[],total:0});this.$store.commit('marker/replace',[]);this.problem=err(e)}
+       }finally{if(v===this.version)this.busy=false}
+     },
+     fallback(msg){this.map=this.picking=false;this.notice=msg+'，已返回列表，可手填坐标。'},
+     toggle(id=null){
+       this.notice='';this.map=!this.map
+-      this.points=[]
++      this.$store.commit('marker/replace',[])
+       this.load()
+       this.focusId=typeof id==='string'?id:null
+     },
+     resetImage(){
+       if(this.preview)URL.revokeObjectURL(this.preview)
+-      this.preview='';this.zoomed=false;this.file=null;this.imageAttempt=null
++      this.preview='';this.file=null;this.imageAttempt=null
+     },
+     clearLocationIssue(){
+       if(this.place && !this.uncertain)this.issue=''
+@@ -128,7 +148,7 @@ new Vue({
+         }
+         if(v!==this.version || this.$refs.modal.open)return
+         this.originalCity=row.cityCode||'';this.refusal=''
+-        this.form={cityCode:this.cityCode,...row};this.mode=row.id?mode:'新增'
++        this.form={cityCode:this.cityCode,companyId:'',insurancePolicyId:'',...row};this.mode=row.id?mode:'新增'
+         await this.$nextTick();this.$refs.modal.showModal()
+       }catch(e){Message.error(err(e))}
+     },
+@@ -168,7 +188,7 @@ new Vue({
+       const fields=this.drug?['drugName','specification','companyId','insurancePolicyId']:
+         this.material?['title','content']:['pharmacyName','address','cityCode']
+       if(fields.some(k=>!String(f[k]??'').trim())){this.issue='请填写所有必填项';return}
+-      if(this.drug&&!/^\d{1,8}(\.\d{1,2})?$/.test(f.price)){this.issue='请填写非负价格，最多两位小数';return}
++      if(this.drug&&!/^\d{1,8}(\.\d{1,2})?$/.test(String(f.price).trim())){this.issue='请填写非负价格，最多两位小数';return}
+       if(this.place&&['longitude','latitude'].some((k,i)=>! /^-?\d+(\.\d+)?$/.test(f[k])||Math.abs(Number(f[k]))>(i?90:180))){
+         this.issue='经度范围为 ±180，纬度范围为 ±90';return
+       }
+@@ -197,9 +217,11 @@ new Vue({
+       this.deleting=true;this.refusal=''
+       try{
+         const version=this.version,tab=this.tab
+-        const name=row.pharmacyName||row.drugName||row.title
+-        await MessageBox.confirm('确认删除「'+name+'」？删除后无法恢复。','删除'+this.noun,
+-          {confirmButtonText:'确认删除',cancelButtonText:'取消',type:'warning'})
++        const name=row.drugName||row.title||row.pharmacyName
++        this.confirmTitle='删除'+this.noun
++        this.confirmMessage='确认删除「'+name+'」？删除后无法恢复。'
++        await this.$nextTick()
++        if(version!==this.version || route()!==tab || !await this.$refs.confirm.confirm())return
+         if(version!==this.version || route()!==tab)return
+         if(!this.admin)return
+         if(tab==='locations')await locations.remove(row.id)
+@@ -209,7 +231,6 @@ new Vue({
+         if(version!==this.version)return
+         Message.success('已删除');this.load()
+       }catch(e){
+-        if(typeof e==='string')return
+         if(this.place && row.pharmacyName && e.response?.status===409 && e.response.data?.referenceType==='sale_record'){
+           this.refusal='「'+row.pharmacyName+'」已有销售记录，不能删除。网点和关联记录均已保留。'
+         }else Message.error(e.response?err(e):'删除结果未知，请刷新核对')
+diff --git a/frontend/src/page.html b/frontend/src/page.html
+index 27279ab..1ccfba4 100644
+--- a/frontend/src/page.html
++++ b/frontend/src/page.html
+@@ -13,53 +13,35 @@
+ <p class="warn" role="alert" v-if="place && refusal">{{refusal}}</p>
+ <p class="warn" v-if="notice">{{notice}}</p>
+ <div v-if="problem" class="empty">{{problem}} <button @click="load()">重试</button></div>
+-<template v-else-if="map">
+-<div class="line strip"><span>{{picking?'请点击地图空白位置取点':'高德地图 · 数字展开附近药店，单点编辑'}}　{{points.length}} 个点位</span><button @click="picking=!picking">{{picking?'取消选点':'选点新增'}}</button></div>
+-<point-map :focus-id="focusId" :points="points" :picking="picking" @failed="fallback" @edit="open" @pick="open"></point-map>
+-</template>
++<sale-location-map v-else-if="map && admin" :focus-id="focusId" :points="points" :picking="picking"
++  @toggle-picking="picking=!picking" @failed="fallback" @edit="open" @pick="open"></sale-location-map>
++<drug-list v-else-if="drug" :rows="rows" :admin="admin" @detail="open($event,'查看')" @edit="open" @remove="remove"></drug-list>
++<material-list v-else-if="material" :rows="rows" :admin="admin" :expanded="expanded"
++  @expand="expand" @edit="open" @remove="remove"></material-list>
+ <div v-else class="scroll">
+-<table><thead><tr>
+-<th v-if="!place||admin">编号</th>
+-<template v-if="drug"><th>药品名称</th><th>规格</th><th>价格（元）</th><th>所属公司</th><th>医保政策</th></template>
+-<template v-else-if="material"><th>报销事项</th><th>必备材料正文</th></template>
+-<template v-else><th>药店名称</th><th>城市</th><th>详细地址</th><th>电话</th></template>
+-<th v-if="!place||admin">操作</th></tr></thead>
+-<tbody><template v-for="(r,index) in rows">
+-<tr :key="r.id||index"><td v-if="!place||admin">{{r.id}}</td>
+-<template v-if="drug"><td><b>{{r.drugName}}</b></td><td>{{r.specification}}</td><td>{{Number(r.price).toFixed(2)}}</td><td>{{r.companyName}}</td><td>{{r.insurancePolicyName}}</td></template>
+-<template v-else-if="material"><td><b>{{r.title}}</b></td><td><div class="body" :class="{fold:expanded!==r.id}">{{r.content}}</div></td></template>
+-<template v-else><td>{{r.pharmacyName}}</td><td>{{r.cityName}}</td><td>{{r.address}}</td><td>{{r.phone || (admin?'—':'')}}</td></template>
+-<td v-if="!place||admin" class="actions"><button v-if="drug" @click="open(r,'查看')">详情</button>
+-<button v-if="material" @click="expanded=expanded===r.id?null:r.id">{{expanded===r.id?'收起':'展开正文'}}</button>
+-<button v-if="admin&&place" @click="toggle(r.id)">地图定位</button><button v-if="admin" :disabled="deleting" @click="open(r)">编辑</button><button v-if="admin" :disabled="deleting" class="danger" @click="remove(r)">删除</button></td></tr>
+-</template></tbody></table>
+-</div>
++<table><thead><tr><th v-if="admin">编号</th><th>药店名称</th><th>城市</th><th>详细地址</th><th>电话</th><th v-if="admin">操作</th></tr></thead>
++<tbody><tr v-for="(r,index) in rows" :key="r.id||index">
++<td v-if="admin">{{r.id}}</td><td>{{r.pharmacyName}}</td><td>{{r.cityName}}</td><td>{{r.address}}</td><td>{{r.phone || (admin?'—':'')}}</td>
++<td v-if="admin" class="actions"><button @click="toggle(r.id)">地图定位</button><button :disabled="deleting" @click="open(r)">编辑</button><button :disabled="deleting" class="danger" @click="remove(r)">删除</button></td>
++</tr></tbody></table></div>
+ <div v-if="busy" role="status" class="empty">正在加载…</div>
+ <div v-else-if="!total&&!problem" class="empty">没有找到匹配记录，试试更短的关键词或清空筛选</div>
+ <footer v-if="!map&&!problem" class="line"><span>共 {{total}} 条</span>
+-<el-pagination background layout="prev,pager,next" :current-page="page" :page-size="10" :total="total" @current-change="load"></el-pagination></footer>
++<catalog-pagination :page="page" :total="total" @change="load"></catalog-pagination></footer>
+ </section></main>
+ <dialog ref="modal" @cancel.prevent="close">
+ <form v-if="mode" @input="clearLocationIssue" @submit.prevent="save">
+ <div class="line"><h2>{{mode}}{{noun}}</h2><button type="button" @click="close" aria-label="关闭">×</button></div>
+ <fieldset :disabled="saving||view">
+-<template v-if="drug">
+-<label>药品名称<input name="drugName" v-model.trim="form.drugName" required maxlength="100"></label>
+-<div class="pair"><label>规格<input name="specification" v-model.trim="form.specification" required maxlength="100"></label>
+-<label>价格（元）<input name="price" inputmode="decimal" v-model.trim="form.price" required></label></div>
+-<div class="pair"><label>所属公司<input v-if="view" :value="form.companyName"><select v-else name="companyId" v-model="form.companyId" required><option v-for="c in companies" :value="c.id">{{c.companyName}}</option></select></label>
+-<label>医保政策<input v-if="view" :value="form.insurancePolicyName"><select v-else name="insurancePolicyId" v-model="form.insurancePolicyId" required><option v-for="p in policies" :value="p.id">{{p.title}}</option></select></label></div>
+-<label v-if="!view">药品图片 · JPG / PNG，最大 5 MiB、2400 万像素，留空保留原图<input type="file" :disabled="checking" accept="image/jpeg,image/png" @change="choose"></label>
+-<img v-if="preview" :src="preview" alt="药品图片" :class="{zoomed}" @click="zoomed=!zoomed" title="点击切换图片大小"><span v-else-if="view">暂无图片</span>
+-</template>
+-<template v-else-if="material">
+-<label>报销事项<input name="title" v-model.trim="form.title" required maxlength="100"></label>
+-<label>材料正文<textarea name="content" rows="9" required maxlength="4000" v-model="form.content"></textarea>{{(form.content||'').length}} / 4000</label>
+-</template>
++<drug-detail v-if="drug && view" :drug="form" :preview="preview"></drug-detail>
++<drug-form v-else-if="drug" :form="form" :companies="companies" :policies="policies"
++  :preview="preview" :checking="checking" @field="setField" @choose="choose"></drug-form>
++<material-form v-else-if="material" :form="form" @field="setField"></material-form>
+ <template v-else>
+ <!-- location-form -->
+ </template>
+ </fieldset>
+ <p class="warn" v-if="issue" role="alert">{{issue}}</p>
+ <div class="end"><button type="button" @click="close" :disabled="saving">{{view?'关闭':'取消'}}</button><button v-if="!view" class="primary" :disabled="saving||uncertain||checking||invalid">{{saving?'保存中…':'保存'}}</button></div>
+-</form></dialog></div>
++</form></dialog>
++<confirm-dialog ref="confirm" :title="confirmTitle" :message="confirmMessage"></confirm-dialog></div>
