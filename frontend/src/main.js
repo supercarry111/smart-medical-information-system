@@ -1,6 +1,6 @@
-import {identityApi} from './api/identity'
+import App from './App.vue'
 import Vue from 'vue'
-import {http, sessionKey, logout} from './api/request'
+import {http, logout} from './api/request'
 import {saleLocationApi} from './api/saleLocation'
 import Pagination from 'element-ui/lib/pagination'
 import Message from 'element-ui/lib/message'
@@ -14,7 +14,7 @@ import shell from './page.html?raw'
 const template=shell.replace('<!-- location-form -->',locationForm)
 
 Vue.use(Pagination)
-const identity=identityApi(http)
+
 const api=catalogApi(http)
 const locations=saleLocationApi(http)
 const routes=['drugs','materials','locations']
@@ -29,46 +29,10 @@ async function options(path){
     if(!data.records.length || all.length>=data.total)return all
   }
 }
-async function start(){
-  const login=document.querySelector('#login')
-  const hint=login.querySelector('[role=alert]')
-  const submit=login.querySelector('button')
-  async function enter(){
-    const {data}=await identity.menus()
-    if(!['ADMIN','DOCTOR'].includes(data.role)||!Array.isArray(data.menus)) throw Error()
-    const allowed=Object.fromEntries(Object.entries(names).filter(([key])=>data.menus.includes(key)))
-    if(!allowed.drugs) throw Error()
-    login.remove()
-    mount(data.role,allowed)
-  }
-  if(sessionStorage.getItem(sessionKey)){
-    try{return await enter()}catch(e){sessionStorage.removeItem(sessionKey)}
-  }
-  function loginFailed(status){
-    sessionStorage.removeItem(sessionKey)
-    login.elements.password.value=''
-    hint.textContent=status===401?'账号或密码错误，请重试':'登录失败，请检查服务或账号权限'
-    submit.disabled=false
-  }
-  login.hidden=false
-  login.onsubmit=async event=>{
-    event.preventDefault()
-    if(submit.disabled)return
-    submit.disabled=true
-    hint.textContent=''
-    try{
-      const {data}=await identity.login({
-        username:login.elements.username.value.trim(), password:login.elements.password.value
-      })
-      if(!data?.accessToken)return loginFailed()
-      sessionStorage.setItem(sessionKey,data.accessToken)
-      await enter()
-    }catch(e){
-      loginFailed(e.response?.status)
-    }
-  }
-}
-start()
+new Vue({
+  render: h => h(App, { props: { available: names }, on: { ready: mount } })
+}).$mount('#session')
+
 function mount(role,names){
 new Vue({
   el:'#app',template,components:{PointMap},
