@@ -60,3 +60,9 @@ python -B tests/unified.py
 ~~~
 
 SFC 试件使用独立临时入口，在 Edge 对生产包验证哈希路由、Vuex 状态更新、ECharts SVG 渲染和 scoped CSS。所需 Playwright 和 Edge 与统一后端回归一致。试件的图表包体提示单独出现，业务页面仍走现有入口。药品、材料、销售地点及登录权限用统一后端和隔离 MySQL 回归，需先按上文打包后端。
+
+## B 组首轮页面组件
+
+药品列表、详情、表单和图片、必备材料列表及表单位于 src/views/catalog。06B 地图包装组件位于 src/views/location/SaleLocationMap.vue，继续使用 point-map.js 和现有 B10。分页与确认框位于 src/components，药品、材料、点位状态由 src/store/modules 对应模块提供。
+
+分支提交只含 B 组文件。公共入口由刘畅在合入组件后注册并接线，组内交接附 main.js、page.html 的独立补丁。入口接线后仍使用既有哈希、统一请求和鉴权。隔离环境已覆盖真实高德选点、跨城编辑、点位与分页列表对应、脚本异常回退、丢弃过期 C01/B10 响应以及切换页面撤销确认。沈阳百点计时等待正式验收环境。
