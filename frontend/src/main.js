@@ -1,5 +1,7 @@
+import {identityApi} from './api/identity'
 import Vue from 'vue'
-import axios from 'axios'
+import {http, sessionKey, logout} from './api/request'
+import {saleLocationApi} from './api/saleLocation'
 import Pagination from 'element-ui/lib/pagination'
 import Message from 'element-ui/lib/message'
 import MessageBox from 'element-ui/lib/message-box'
@@ -7,27 +9,12 @@ import 'element-ui/lib/theme-chalk/index.css'
 import './style.css'
 import {catalogApi} from './api/catalog'
 import PointMap from './point-map'
-import {saleLocationApi} from './api/saleLocation'
 import locationForm from './views/location/form.html?raw'
 import shell from './page.html?raw'
 const template=shell.replace('<!-- location-form -->',locationForm)
 
 Vue.use(Pagination)
-const http=axios.create({timeout:18000})
-const sessionKey='medical.accessToken'
-function logout(){
-  sessionStorage.removeItem(sessionKey)
-  location.reload()
-}
-http.interceptors.request.use(config=>{
-  const token=sessionStorage.getItem(sessionKey)
-  if(token && config.url!=='/api/auth/login') config.headers.Authorization='Bearer '+token
-  return config
-})
-http.interceptors.response.use(r=>r,e=>{
-  if(e.response?.status===401 && sessionStorage.getItem(sessionKey)) logout()
-  return Promise.reject(e)
-})
+const identity=identityApi(http)
 const api=catalogApi(http)
 const locations=saleLocationApi(http)
 const routes=['drugs','materials','locations']
@@ -47,7 +34,7 @@ async function start(){
   const hint=login.querySelector('[role=alert]')
   const submit=login.querySelector('button')
   async function enter(){
-    const {data}=await http.get('/api/auth/menus')
+    const {data}=await identity.menus()
     if(!['ADMIN','DOCTOR'].includes(data.role)||!Array.isArray(data.menus)) throw Error()
     const allowed=Object.fromEntries(Object.entries(names).filter(([key])=>data.menus.includes(key)))
     if(!allowed.drugs) throw Error()
@@ -70,7 +57,7 @@ async function start(){
     submit.disabled=true
     hint.textContent=''
     try{
-      const {data}=await http.post('/api/auth/login',{
+      const {data}=await identity.login({
         username:login.elements.username.value.trim(), password:login.elements.password.value
       })
       if(!data?.accessToken)return loginFailed()
@@ -242,7 +229,11 @@ new Vue({
         await MessageBox.confirm('确认删除「'+name+'」？删除后无法恢复。','删除'+this.noun,
           {confirmButtonText:'确认删除',cancelButtonText:'取消',type:'warning'})
         if(version!==this.version || route()!==tab)return
-        await (this.place?locations.remove(row.id):this.drug?api.deleteDrug(row.id):api.deleteMaterial(row.id))
+        if(!this.admin)return
+        if(tab==='locations')await locations.remove(row.id)
+        else if(tab==='drugs')await api.deleteDrug(row.id)
+        else if(tab==='materials')await api.deleteMaterial(row.id)
+        else return
         if(version!==this.version)return
         Message.success('已删除');this.load()
       }catch(e){
