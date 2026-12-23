@@ -1,7 +1,18 @@
-<!doctype html><html lang="zh"><meta charset="utf-8"><title>智慧医疗 · 资料管理</title>
+<!doctype html><html lang="zh"><meta name="viewport" content="width=device-width, initial-scale=1"><meta charset="utf-8"><title>智慧医疗 · 资料管理</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font:14px "Microsoft YaHei";color:#1F3864;background:#f3f7fa}header,nav,.line,footer{display:flex;align-items:center;gap:16px}header{background:white;border-bottom:1px solid #dfe6ed;padding:18px 5%}strong{font-size:18px;color:#006b70}b{font-weight:600}.push{margin-left:auto}main{max-width:1200px;margin:28px auto;padding:0 34px}button,input,select,textarea{font:inherit;color:inherit;background:white;border:1px solid #ccd9e1;padding:9px 13px;border-radius:6px}button{cursor:pointer}button:hover{background:#e1f3f1;color:#005e60}nav button,.link{background:none;border:none;color:#006970}nav{border-bottom:1px solid #cedee7;gap:8px}nav button{color:#476071;padding:13px 20px;border-radius:0}.active{color:#006b70;border-bottom:3px solid #00827e;font-weight:bold}.primary{background:#1F3864;color:white;border-color:#1F3864}section,dialog{border:1px solid #dbe5ea;background:white;border-radius:12px;padding:24px}section{margin:18px 0}h1{font-size:18px;margin:28px 0 7px}small,p,footer{color:#506778;font-size:14px;line-height:1.7}table{width:100%;border-collapse:collapse;margin:24px 0;text-align:left}td,th{padding:14px 12px;border-bottom:1px solid #e4ebef}th{background:#f1f6f9;color:#415d70}.red{color:#ac3737}dialog{width:480px}dialog::backdrop{background:#132d4160}label{display:block;margin:10px 0}label>*{width:100%;margin-top:5px}#msg{color:#006b70}td button{padding:4px 7px}input[type=search]{width:300px}button:disabled{cursor:default;opacity:.5}h2{font-size:18px}button:focus-visible{outline:3px solid #188880}#msg{font-weight:600}.detail td{background:#edf7f7;border-left:3px solid #007570;padding:14px 20px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}.detail b{color:#006967;margin-right:18px}button[aria-expanded=true]{background:#e1f3f1}</style>
-<header><strong>＋ 智慧医疗</strong><span>基础资料管理</span><small class="push">交互原型 · 模拟数据</small><select id="role" aria-label="角色"><option>医院管理员</option><option>医院医师</option></select></header>
+*{box-sizing:border-box}body{margin:0;font:14px "Microsoft YaHei";color:#1F3864;background:#f3f7fa}header,nav,.line,footer{display:flex;align-items:center;gap:16px}header{background:white;border-bottom:1px solid #dfe6ed;padding:18px 5%}strong{font-size:18px;color:#006b70}b{font-weight:600}.push{margin-left:auto}main{max-width:1200px;margin:28px auto;padding:0 34px}button,input,select,textarea{font:inherit;color:inherit;background:white;border:1px solid #ccd9e1;padding:9px 13px;border-radius:6px}button{cursor:pointer}button:hover{background:#e1f3f1;color:#005e60}nav button,.link{background:none;border:none;color:#006970}nav{border-bottom:1px solid #cedee7;gap:8px}nav button{color:#476071;padding:13px 20px;border-radius:0}.active{color:#006b70;border-bottom:3px solid #00827e;font-weight:bold}.primary{background:#1F3864;color:white;border-color:#1F3864}section,dialog{border:1px solid #dbe5ea;background:white;border-radius:12px;padding:24px}section{margin:18px 0}h1{font-size:18px;margin:28px 0 7px}small,p,footer{color:#506778;font-size:14px;line-height:1.7}table{width:100%;border-collapse:collapse;margin:24px 0;text-align:left}td,th{padding:14px 12px;border-bottom:1px solid #e4ebef}th{background:#f1f6f9;color:#415d70}.red{color:#ac3737}dialog{width:480px}dialog::backdrop{background:#132d4160}label{display:block;margin:10px 0}label>*{width:100%;margin-top:5px}#msg{color:#006b70}td button{padding:4px 7px}input[type=search]{width:300px}button:disabled{cursor:default;opacity:.5}h2{font-size:18px}button:focus-visible{outline:3px solid #188880}#msg{font-weight:600}.detail td{background:#edf7f7;border-left:3px solid #007570;padding:14px 20px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}.detail b{color:#006967;margin-right:18px}button[aria-expanded=true]{background:#e1f3f1}body{background:#f3f7fa;color:#1f3864;font:14px/1.5 "Microsoft YaHei",sans-serif}
+table th{background:#eef4f8;color:#1f3864}
+button.primary{background:#1f3864;border-color:#1f3864;color:white}
+button.primary:hover{background:#006b70;color:white}
+:focus-visible{outline:2px solid #007575;outline-offset:2px}
+button:disabled{opacity:.6;cursor:not-allowed}
+[hidden]{display:none!important}
+.line,header,footer,nav{flex-wrap:wrap;gap:10px}
+section{overflow-x:auto}main h1{font-size:20px}
+#q{min-width:235px}#msg{font-weight:600}
+@media(max-width:800px){main{padding:0 10px}td,th{min-width:92px}dialog{max-width:95vw}.push{margin-left:0}}
+</style>
+<header><strong>✚　慧医　数字医疗信息管理系统</strong><small class="push">第 13 组 · 离线交互原型 · 模拟数据</small><select id="role" aria-label="角色"><option>医院管理员</option><option>医院医师</option></select></header>
 <main><nav id="tabs"></nav><h1 id="name1"></h1><small id="desc"></small><section><div class="line"><input type="search" id="q"><select id="filter" aria-label="筛选条件"></select><select id="cpCategory" aria-label="政策分类" hidden></select><button class="primary" id="go">查询</button><button id="clear">重置</button><button id="fail">模拟查询失败</button><button class="primary push" id="add">＋ 新增</button></div><table><thead id="head"></thead><tbody id="body1"></tbody></table><footer><span id="count"></span><span class="push"></span><button id="prev">上一页</button><span id="num"></span><button id="next">下一页</button></footer></section><p id="msg" role="status"></p></main><dialog id="dlg"></dialog>
 <script>
 const categories=['价格政策','合作政策','返利政策','其他'];
@@ -37,6 +48,8 @@ function edit(i=-1,view=false){if(!view&&(!admin()||(!m&&i>=0)))return;let d=$('
  if(!categories.includes(v[3]))return $('err').textContent='请选择有效政策分类';
  v[1]=companyId;
 }
+if(m&&new TextEncoder().encode(v.at(-1)).length>65535)return $('err').textContent='政策正文超过 65535 字节';
+if(m===2&&!/^\d+(?:\.\d{1,2})?$/.test(v[2]))return $('err').textContent='报销比例最多两位小数';
 if(!m&&rows[0].some(a=>a[0]===v[0]))return $('err').textContent='城市代码已存在';if(m===2&&v[5]&&!rows[0].some(a=>a[0]===v[5]))return $('err').textContent='城市已失效，请重选';if(i<0)rows[m].unshift(v);else rows[m][i].splice(0,r.length,...v);d.close();render();$('msg').textContent='已保存模拟记录'};d.showModal()}
 // 离线引用样例。实际删除须由服务层复查，并由外键保护并发写入。
 const cityRefs=new Map([['370200',['doctor','sale_location']]]);
@@ -55,4 +68,5 @@ function del(i){
  rows[m].splice(i,1);render();$('msg').textContent='已删除模拟记录';
 }
 $('role').onchange=$('clear').onclick=()=>init(m);$('add').onclick=()=>edit();$('fail').onclick=()=>{$('msg').textContent='查询失败，已保留原列表。请重新查询。'};$('go').onclick=()=>{page=1;$('msg').textContent='';render()};$('prev').onclick=()=>{page--;render()};$('next').onclick=()=>{page++;render()};init(m)
+window.addEventListener('hashchange',()=>{const i=['10','11','12'].indexOf(location.hash.slice(1));if(i>=0)init(i)});
 </script>
