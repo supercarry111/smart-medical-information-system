@@ -1,3 +1,4 @@
+import {identityApi} from './api/identity'
 import Vue from 'vue'
 import {http, sessionKey, logout} from './api/request'
 import {saleLocationApi} from './api/saleLocation'
@@ -11,6 +12,7 @@ import PointMap from './point-map'
 import template from './page.html?raw'
 
 Vue.use(Pagination)
+const identity=identityApi(http)
 const api=catalogApi(http)
 const locations=saleLocationApi(http)
 const routes=['drugs','materials','locations']
@@ -30,7 +32,7 @@ async function start(){
   const hint=login.querySelector('[role=alert]')
   const submit=login.querySelector('button')
   async function enter(){
-    const {data}=await http.get('/api/auth/menus')
+    const {data}=await identity.menus()
     if(!['ADMIN','DOCTOR'].includes(data.role)||!Array.isArray(data.menus)) throw Error()
     const allowed=Object.fromEntries(Object.entries(names).filter(([key])=>data.menus.includes(key)))
     if(!allowed.drugs) throw Error()
@@ -47,7 +49,7 @@ async function start(){
     submit.disabled=true
     hint.textContent=''
     try{
-      const {data}=await http.post('/api/auth/login',{
+      const {data}=await identity.login({
         username:login.elements.username.value.trim(), password:login.elements.password.value
       })
       if(!data.accessToken)throw Error()
