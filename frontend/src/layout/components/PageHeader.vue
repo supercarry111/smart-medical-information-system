@@ -1,9 +1,6 @@
 <template>
   <header class="work-header">
-    <div class="brand">
-      <img src="/huiyi-icon.svg" alt="" width="56" height="56">
-      <span>慧医</span>
-    </div>
+    <div class="brand"><img src="/huiyi-icon.svg" width="52" height="52" alt=""><span>慧医</span></div>
     <span class="role">{{ role === 'ADMIN' ? '管理员' : '医师' }}</span>
     <button type="button" @click="logout">退出登录</button>
   </header>
@@ -23,6 +20,7 @@ export default {
 .work-header, .brand { display: flex; align-items: center; }
 .work-header { padding: 12px 28px; color: #193828; background: white; border-bottom: 1px solid #dfeadc; gap: 20px; }
 .brand { font-size: 32px; font-weight: 700; gap: 9px; margin-right: auto; }
+.brand img { width: 56px; height: 56px; }
 .role { color: #496750; }
 button { cursor: pointer; background: white; padding: 8px 14px; border: 1px solid #bfd6be;
   color: #226442; border-radius: 8px; font: inherit; }

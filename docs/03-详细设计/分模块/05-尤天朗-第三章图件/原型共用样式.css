@@ -1,0 +1,9 @@
+body{background:#f3f7fa;color:#1f3864;font:14px/1.5 "Microsoft YaHei",sans-serif}
+table th{background:#eef4f8;color:#1f3864}
+button.primary{background:#1f3864;border-color:#1f3864;color:white}
+button.primary:hover{background:#006b70;color:white}
+:focus-visible{outline:2px solid #007575;outline-offset:2px}
+button:disabled{opacity:.6;cursor:not-allowed}
+[hidden]{display:none!important}
+body>header{background:#fff!important;color:#1f3864!important;border-bottom:1px solid #dae5ee}
+body>header :is(strong,b,span,label,small){color:#1f3864!important}
