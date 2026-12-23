@@ -31,7 +31,7 @@
 <text x="539" y="446" font-size="19" font-weight="700">JDK 17   /   Spring Boot 2.5.3</text>
 <rect x="540" y="461" width="209" height="55" fill="#e3f4ee" stroke="#456784" stroke-width="1.6"/>
 <text x="552" y="482" font-size="14" font-weight="400">«artifact»</text>
-<text x="552" y="504" font-size="16" font-weight="700">后端 JAR</text>
+<text x="552" y="504" font-size="16" font-weight="700">medical-app JAR</text>
 <rect x="761" y="461" width="250" height="55" fill="#e3f4ee" stroke="#456784" stroke-width="1.6"/>
 <text x="773" y="482" font-size="14" font-weight="400">«artifact»</text>
 <text x="773" y="504" font-size="16" font-weight="700">uploads/   药品图片</text>
@@ -40,11 +40,11 @@
 <text x="539" y="615" font-size="15" font-weight="400">«executionEnvironment»</text>
 <text x="539" y="641" font-size="19" font-weight="700">MySQL 8.0.18   /   本机业务库</text>
 <path d="M296 235H525" stroke="#365676" stroke-width="2" fill="none"  />
-<text x="345" y="220" font-size="16" font-weight="400">HTTP(S)</text>
+<text x="345" y="220" font-size="16" font-weight="400">HTTPS</text>
 <path d="M175 299V485" stroke="#365676" stroke-width="2" fill="none"  />
 <text x="188" y="407" font-size="16" font-weight="400">HTTPS</text>
 <path d="M751 329V385" stroke="#365676" stroke-width="2" fill="none"  />
-<text x="765" y="363" font-size="16" font-weight="400">HTTP   /api 原路径转发</text>
+<text x="765" y="363" font-size="16" font-weight="400">HTTP  /api/、/uploads/</text>
 <path d="M751 529V580" stroke="#365676" stroke-width="2" fill="none"  />
 <text x="765" y="562" font-size="16" font-weight="400">JDBC   127.0.0.1</text>
 <text x="36" y="721" font-size="18" font-weight="400">课程目标拓扑。实机为 Ubuntu 22.04.5、Nginx 1.18.0、MySQL 8.0.46，尚未发布业务程序。</text></g></svg>
