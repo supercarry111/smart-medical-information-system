@@ -42,3 +42,21 @@ cold 在独立浏览器上下文清 HTTP 缓存并直开地图五次。admin 会
 在 frontend 运行 npm run build，再运行 python -B tests/unified.py --shenyang。通过高德 PlaceSearch 以沈阳 210100 及药房 090601 检索并去重，未采集电话。需取得 100 个有效地点，禁止用生成坐标补足。主工程以管理员身份写入临时库，按网点编号对照数据库、十页 C01 和全量 B10。另配 100 名禁用测试医师、500 条测试药品满足规模要求。门店营业和医保定点资格须另行核实。
 
 输出目录含 frames.json 和逐帧截图。冷启动使用五个独立 Edge 进程，每次清 HTTP 缓存。仅测冷启动时设置 COLD_ONLY=1。PROFILE_MAP=1 仅用于单次诊断，验收前须移除。预热组先完整打开一次再刷新五次。未清系统 DNS。以导航起点至首张 pins 为真且底图完整的截图计时，检查路网、标注、聚合点和空白瓦片。计时含截图开销。若该帧不完整，顺延到完整帧或记失败。按各组最大值分别判定。
+
+## Vue 单文件组件构建
+
+前端保留 Vue 2.6.11、Element UI 2.4.5 和 Vite 6。锁文件配套使用 vue-template-compiler 2.6.11、Vue Router 3.6.5、Vuex 3.6.2 和 ECharts 5.6.0。原入口的内联模板继续使用 Vue 的完整构建。
+
+Vue 2.6 单文件组件由 vite-plugin-vue2 2.0.3 编译。该插件原声明的 Vite 范围截至 4.x，package.json 仅对该插件的 Vite 依赖使用显式 override，保留本项目的 Vite 6。这里的兼容结论限于锁文件和以下实测范围。升级 Vite、插件或模板编译器后应重新执行回归。
+
+在 frontend 下以 Node 22 和 npm 执行：
+
+~~~powershell
+npm ci
+npm run build
+node tests/sfc-compat.cjs
+node --test tests/identity.cjs tests/location-api.test.mjs
+python -B tests/unified.py
+~~~
+
+SFC 试件使用独立临时入口，在 Edge 对生产包验证哈希路由、Vuex 状态更新、ECharts SVG 渲染和 scoped CSS。所需 Playwright 和 Edge 与统一后端回归一致。试件的图表包体提示单独出现，业务页面仍走现有入口。药品、材料、销售地点及登录权限用统一后端和隔离 MySQL 回归，需先按上文打包后端。
