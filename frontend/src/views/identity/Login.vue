@@ -1,129 +1,27 @@
 <template>
   <main class="login-page">
-    <section class="brand-stage">
-      <header class="brand">
-        <img class="brand__icon" src="/huiyi-icon.svg" alt="" width="56" height="56" />
-        <span class="brand__name">慧医</span>
-      </header>
-
-      <figure class="landscape" aria-hidden="true">
-        <svg viewBox="0 0 720 520" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice">
-          <defs>
-            <radialGradient id="hy-sun-glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#F5C77E" stop-opacity="0.55" />
-              <stop offset="100%" stop-color="#F5C77E" stop-opacity="0" />
-            </radialGradient>
-            <linearGradient id="hy-hill-back" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#CDE6B5" />
-              <stop offset="100%" stop-color="#B9DBA0" />
-            </linearGradient>
-            <linearGradient id="hy-hill-mid" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#9DCB80" />
-              <stop offset="100%" stop-color="#7FB566" />
-            </linearGradient>
-            <linearGradient id="hy-hill-front" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#2F5B41" />
-              <stop offset="100%" stop-color="#193828" />
-            </linearGradient>
-            <filter id="hy-paper-shadow" x="-10%" y="-10%" width="120%" height="130%">
-              <feDropShadow dx="0" dy="-6" stdDeviation="8" flood-color="#193828" flood-opacity="0.14" />
-            </filter>
-          </defs>
-
-          <!-- 日光 -->
-          <circle cx="520" cy="168" r="130" fill="url(#hy-sun-glow)" />
-          <circle cx="520" cy="168" r="86" fill="#F2BE72" opacity="0.25" />
-          <circle cx="520" cy="168" r="62" fill="#EDB05E" />
-          <circle cx="520" cy="168" r="62" fill="none" stroke="#F7D39D" stroke-width="6" opacity="0.55" />
-
-          <!-- 陶橙纸鸟 -->
-          <g fill="none" stroke="#C9724A" stroke-width="3" stroke-linecap="round">
-            <path d="M120 150 q10 -10 20 0 q10 -10 20 0" />
-            <path d="M170 190 q8 -8 16 0 q8 -8 16 0" />
-            <path d="M360 108 q7 -7 14 0 q7 -7 14 0" />
-          </g>
-
-          <!-- 远山纸层 -->
-          <path
-            d="M0 332 C 110 282 190 306 292 272 C 386 240 452 294 548 274 C 630 256 684 292 720 282 L 720 520 L 0 520 Z"
-            fill="url(#hy-hill-back)"
-          />
-          <path
-            d="M0 352 C 140 318 260 356 380 334 C 500 312 620 350 720 326 L 720 372 C 600 392 480 364 360 386 C 240 408 120 378 0 396 Z"
-            fill="#F7FBF1"
-            opacity="0.55"
-          />
-
-          <!-- 中景山林 -->
-          <path
-            d="M0 402 C 92 352 186 384 282 348 C 380 312 446 380 540 356 C 620 336 680 366 720 352 L 720 520 L 0 520 Z"
-            fill="url(#hy-hill-mid)"
-            filter="url(#hy-paper-shadow)"
-          />
-          <g fill="none" stroke="#F4FAEC" stroke-width="3" stroke-linecap="round" opacity="0.5">
-            <path d="M60 410 C 120 388 160 402 210 388" />
-            <path d="M300 392 C 350 372 392 386 446 372" />
-            <path d="M560 396 C 610 380 656 392 700 382" />
-          </g>
-
-          <!-- 松林剪影 -->
-          <g fill="#1D4531">
-            <g transform="translate(78 404) scale(0.82)">
-              <path d="M0 -76 L32 -20 L15 -20 L42 26 L20 26 L50 78 L-50 78 L-20 26 L-42 26 L-15 -20 L-32 -20 Z" />
-              <rect x="-7" y="78" width="14" height="30" rx="3" fill="#163526" />
-            </g>
-            <g transform="translate(164 392) scale(1)">
-              <path d="M0 -76 L32 -20 L15 -20 L42 26 L20 26 L50 78 L-50 78 L-20 26 L-42 26 L-15 -20 L-32 -20 Z" />
-              <rect x="-7" y="78" width="14" height="30" rx="3" fill="#163526" />
-            </g>
-            <g transform="translate(252 414) scale(0.78)">
-              <path d="M0 -76 L32 -20 L15 -20 L42 26 L20 26 L50 78 L-50 78 L-20 26 L-42 26 L-15 -20 L-32 -20 Z" />
-              <rect x="-7" y="78" width="14" height="30" rx="3" fill="#163526" />
-            </g>
-            <g transform="translate(338 400) scale(0.92)">
-              <path d="M0 -76 L32 -20 L15 -20 L42 26 L20 26 L50 78 L-50 78 L-20 26 L-42 26 L-15 -20 L-32 -20 Z" />
-              <rect x="-7" y="78" width="14" height="30" rx="3" fill="#163526" />
-            </g>
-            <g transform="translate(430 420) scale(0.72)">
-              <path d="M0 -76 L32 -20 L15 -20 L42 26 L20 26 L50 78 L-50 78 L-20 26 L-42 26 L-15 -20 L-32 -20 Z" />
-              <rect x="-7" y="78" width="14" height="30" rx="3" fill="#163526" />
-            </g>
-            <g transform="translate(540 416) scale(0.7)">
-              <path d="M0 -76 L32 -20 L15 -20 L42 26 L20 26 L50 78 L-50 78 L-20 26 L-42 26 L-15 -20 L-32 -20 Z" />
-              <rect x="-7" y="78" width="14" height="30" rx="3" fill="#163526" />
-            </g>
-            <g transform="translate(614 394) scale(1.02)">
-              <path d="M0 -76 L32 -20 L15 -20 L42 26 L20 26 L50 78 L-50 78 L-20 26 L-42 26 L-15 -20 L-32 -20 Z" />
-              <rect x="-7" y="78" width="14" height="30" rx="3" fill="#163526" />
-            </g>
-            <g transform="translate(690 418) scale(0.8)">
-              <path d="M0 -76 L32 -20 L15 -20 L42 26 L20 26 L50 78 L-50 78 L-20 26 L-42 26 L-15 -20 L-32 -20 Z" />
-              <rect x="-7" y="78" width="14" height="30" rx="3" fill="#163526" />
-            </g>
-          </g>
-
-          <!-- 近景纸山 -->
-          <path
-            d="M0 468 C 110 430 206 454 300 428 C 398 400 470 456 566 434 C 646 416 700 444 720 436 L 720 520 L 0 520 Z"
-            fill="url(#hy-hill-front)"
-            filter="url(#hy-paper-shadow)"
-          />
-          <path
-            d="M0 506 C 160 486 320 500 470 492 C 590 486 670 502 720 492 L 720 520 L 0 520 Z"
-            fill="#193828"
-          />
-        </svg>
-      </figure>
-
-
-    </section>
-
+    <svg class="silk" aria-hidden="true" viewBox="0 0 1440 840" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="wave" x2="0" y2="1">
+          <stop stop-color="#fff" stop-opacity=".65"/>
+          <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#wave)" d="M0 346 C350 390 328 860 880 690 S1280 265 1440 210 V840 H0Z"/>
+      <g fill="none" stroke="#fff" stroke-width="1.15">
+        <path v-for="n in 48" :key="n" :opacity=".7-n*.012"
+          :d="'M-10 '+(345+n*8)+' C350 '+(390+n*6)+' 328 '+(860-n*9)+' 880 '+(690-n*2)+' S1280 '+(265+n*5)+' 1450 '+(208+n*9)"/>
+      </g>
+      <g fill="white" class="lights">
+        <circle cx="180" cy="445" r="5"/><circle cx="1170" cy="392" r="6"/>
+        <circle cx="1290" cy="295" r="3"/><circle cx="315" cy="624" r="3"/>
+      </g>
+    </svg>
     <section class="panel">
       <form id="login" class="form" @submit.prevent="handleSubmit" @keydown.enter="onEnterKey">
-        <div class="form__head">
-          <h1 class="form__title">登录</h1>
-          <p class="form__hint">请使用您的账号和密码登录</p>
-        </div>
+        <img class="seal" src="/huiyi-icon.svg" alt="慧医" />
+        <h1>欢迎登录</h1>
+        <p class="subtitle">慧医 · 智慧数字医疗信息管理系统</p>
 
         <div class="field">
           <label class="field__label" for="login-username">账号</label>
@@ -286,360 +184,50 @@ export default {
 </script>
 
 <style scoped>
-.login-page { width:100%;padding:0;margin:0;max-width:none }
-.login-page > section { margin:0;border:none;border-radius:0;box-shadow:none }
-.brand__icon { animation:badge-in 650ms ease-out both }
-.login-page header { background:transparent;color:#193828 }
-.login-page label {margin:0}
-.login-page {
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(360px, 0.85fr);
-  background: #ffffff;
-  color: #193828;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-    "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
-  -webkit-font-smoothing: antialiased;
+.login-page{
+  position:relative;isolation:isolate;display:grid;place-items:center;
+  width:100%;max-width:none;min-height:100vh;min-height:100dvh;margin:0;
+  padding:94px 20px 44px;color:#153f33;overflow:hidden;
+  background:radial-gradient(ellipse at 15% 8%,#f4ffde,transparent 52%),
+    radial-gradient(ellipse at 95% 95%,#e8fac5,transparent 48%),
+    radial-gradient(ellipse at 40% 100%,#b6e8c2,transparent 55%),
+    linear-gradient(128deg,#76cf9f,#cef5db 47%,#66c9a3);
 }
-
-.login-page *,
-.login-page *::before,
-.login-page *::after {
-  box-sizing: border-box;
+.silk{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.lights{filter:drop-shadow(0 0 8px white);animation:pulse 3s ease-in-out infinite alternate}
+.login-page .panel{
+  position:relative;width:min(452px,100%);margin:0;padding:75px 46px 42px;
+  background:rgba(255,255,255,.96);border:1px solid white;border-radius:26px;overflow:visible;
+  box-shadow:0 28px 75px #265f4621,0 5px 16px #347c5220;animation:arrive .52s ease-out;
 }
-
-.brand-stage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  min-height: 100dvh;
-  padding: clamp(24px, 4vw, 54px);
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 24% 14%, rgba(240, 182, 90, 0.36), rgba(240, 182, 90, 0) 44%),
-    linear-gradient(158deg, #f7fbf1 0%, #e7f4da 56%, #dceec8 100%);
+.seal{position:absolute;left:50%;top:-61px;margin-left:-61px;width:122px;height:122px;
+  background:white;padding:9px;border-radius:50%;box-shadow:0 -8px 24px #38875c12;animation:open .72s ease-out}
+h1,.subtitle{text-align:center;margin:0}
+h1{font-size:29px;letter-spacing:3px;line-height:1.4}
+.subtitle{margin:6px 0 26px;color:#557567;font-size:14px}
+.field+.field{margin-top:18px}
+.field__label{display:block;color:#284c3b;margin:0 0 7px;font-size:14px;font-weight:600}
+.control{display:flex;align-items:center;background:#f9fcf9;border:1px solid #cfdfd5;border-radius:12px;padding:0 14px;gap:10px;color:#608373;transition:.2s}
+.control:focus-within{border-color:#26815a;background:white;box-shadow:0 0 0 4px #38aa721a}
+.control__icon,.toggle svg{width:21px;height:21px;flex:none}
+.control__input{flex:1;min-width:0;width:100%;border:0;border-radius:0;outline:none;background:none;padding:0;height:50px;font-size:16px;color:#17372a}
+.control__input::placeholder{color:#83988d;font-size:14px}
+.toggle{display:grid;place-items:center;width:38px;height:40px;padding:0;margin-right:-8px;color:inherit;background:none;border:none}
+.toggle:hover{color:#176b48}
+.alert{min-height:30px;margin:0;padding:5px 0;font-size:13px;color:#a73120}
+.submit{width:100%;background:linear-gradient(106deg,#248958,#147557);color:white;border:0;border-radius:12px;font-size:17px;font-weight:bold;height:52px;letter-spacing:5px;box-shadow:0 8px 18px #167b4524}
+.submit:hover{background:#126d48}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid white;border-right-color:transparent;border-radius:50%;margin-right:12px;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes arrive{from{opacity:0;transform:translateY(14px)}}
+@keyframes open{from{opacity:0;transform:scale(.7) rotate(-12deg)}}
+@keyframes pulse{from{opacity:.35}}
+@media(max-width:520px),(max-height:660px){
+ .login-page{padding:76px 16px 28px}
+ .login-page .panel{padding:60px 24px 28px;border-radius:20px}
+ .seal{width:96px;height:96px;top:-48px;margin-left:-48px}
+ .subtitle{font-size:13px;margin-bottom:18px}
+ h1{font-size:25px}
 }
-
-.brand {
-  position: relative;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.brand__icon {
-  display: block;
-  width: 56px;
-  height: 56px;
-  object-fit: contain;
-}
-
-.brand__name {
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  line-height: 1;
-  color: #193828;
-}
-
-.landscape {
-  flex: 1;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  min-height: 240px;
-  margin: 16px -10% -10%;
-  pointer-events: none;
-}
-
-.landscape svg {
-  display: block;
-  width: 100%;
-  max-width: 760px;
-  height: auto;
-}
-
-
-
-
-@keyframes badge-in {
-  from {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.panel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: clamp(32px, 6vw, 88px) clamp(24px, 6vw, 80px);
-  background: linear-gradient(180deg, #ffffff 0%, #fbfdf8 100%);
-}
-
-.form {
-  width: 100%;
-  max-width: 400px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.form__head {
-  margin-bottom: 6px;
-}
-
-.form__title {
-  margin: 0 0 10px;
-  font-size: clamp(28px, 3vw, 36px);
-  line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #193828;
-}
-
-.form__hint {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.6;
-  color: rgba(25, 56, 40, 0.62);
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.field__label {
-  font-size: 14px;
-  font-weight: 600;
-  color: #193828;
-}
-
-.control {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.control__icon {
-  position: absolute;
-  left: 14px;
-  width: 20px;
-  height: 20px;
-  color: rgba(25, 56, 40, 0.55);
-  pointer-events: none;
-}
-
-.control__input {
-  width: 100%;
-  height: 50px;
-  padding: 0 44px 0 44px;
-  border: 1px solid rgba(25, 56, 40, 0.2);
-  border-radius: 12px;
-  background: #ffffff;
-  color: #193828;
-  font: inherit;
-  font-size: 15px;
-  line-height: 1.4;
-  appearance: none;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
-}
-
-.control__input::placeholder {
-  color: rgba(25, 56, 40, 0.38);
-}
-
-.control__input:hover:not(:disabled) {
-  border-color: rgba(25, 56, 40, 0.4);
-}
-
-.control__input:focus {
-  outline: none;
-  border-color: #193828;
-  box-shadow: 0 0 0 3px rgba(240, 182, 90, 0.35);
-}
-
-.control__input:disabled {
-  background: #f4f8ee;
-  color: rgba(25, 56, 40, 0.55);
-  cursor: not-allowed;
-}
-
-.control__input:-webkit-autofill,
-.control__input:-webkit-autofill:hover,
-.control__input:-webkit-autofill:focus {
-  -webkit-text-fill-color: #193828;
-  box-shadow: 0 0 0 1000px #ffffff inset;
-  transition: background-color 9999s ease-out 0s;
-  caret-color: #193828;
-}
-
-.control__input:-webkit-autofill:focus {
-  box-shadow: 0 0 0 1000px #ffffff inset, 0 0 0 3px rgba(240, 182, 90, 0.35);
-}
-
-.control__input--password {
-  padding-right: 52px;
-}
-
-.toggle {
-  position: absolute;
-  right: 5px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: rgba(25, 56, 40, 0.62);
-  cursor: pointer;
-  transition: background-color 0.18s ease, color 0.18s ease;
-}
-
-.toggle:hover:not(:disabled) {
-  background: #e7f4da;
-  color: #193828;
-}
-
-.toggle:focus-visible {
-  outline: 2px solid #193828;
-  outline-offset: 2px;
-}
-
-.toggle:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.toggle svg {
-  display: block;
-  width: 20px;
-  height: 20px;
-}
-
-.alert {
-  margin: -2px 0 0;
-  min-height: 20px;
-  font-size: 13px;
-  line-height: 1.5;
-  color: #a14a24;
-  opacity: 0;
-  transition: opacity 0.18s ease;
-}
-
-.alert--visible {
-  opacity: 1;
-}
-
-.submit {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  height: 50px;
-  margin-top: 4px;
-  border: 0;
-  border-radius: 12px;
-  background: #193828;
-  color: #ffffff;
-  font: inherit;
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  cursor: pointer;
-  transition: background-color 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
-}
-
-.submit:hover:not(:disabled) {
-  background: #224b36;
-}
-
-.submit:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.submit:focus-visible {
-  outline: 2px solid #193828;
-  outline-offset: 3px;
-  box-shadow: 0 0 0 5px rgba(240, 182, 90, 0.4);
-}
-
-.submit:disabled {
-  background: #3a5a47;
-  opacity: 0.85;
-  cursor: not-allowed;
-}
-
-.spinner {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  border-top-color: #ffffff;
-  animation: spin 0.7s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-}
-
-@media (max-width: 900px) {
-  .login-page {
-    grid-template-columns: 1fr;
-  }
-
-  .brand-stage {
-    min-height: 0;
-    padding: 24px 20px 0;
-    background: linear-gradient(160deg, #f7fbf1 0%, #e7f4da 72%);
-  }
-
-  .brand__icon {
-    width: 44px;
-    height: 44px;
-  }
-
-  .brand__name {
-    font-size: 22px;
-  }
-
-  .landscape {
-    flex: none;
-    min-height: 0;
-    margin: 18px -20px 0;
-  }
-
-  .landscape svg {
-    max-height: 230px;
-  }
-
-
-  .panel {
-    align-items: flex-start;
-    padding: 28px 20px 40px;
-  }
-
-  .form {
-    max-width: 440px;
-    margin: 0 auto;
-  }
-}
+@media(prefers-reduced-motion:reduce){.login-page *{animation:none!important;transition:none!important}}
 </style>
