@@ -65,7 +65,7 @@ with tempfile.TemporaryDirectory() as temp, database(Path(temp)) as (port, db, s
             else:
                 raise RuntimeError("startup timeout")
             subprocess.run(
-                ["node", "tests/shenyang.cjs" if maps else "tests/unified.cjs"],
+                ["node", "tests/shenyang.cjs" if maps else "tests/session-regression.cjs" if "--session" in sys.argv else "tests/unified.cjs"],
                 cwd=root / "frontend",
                 check=True,
                 timeout=480 if maps else 110,

@@ -7,12 +7,17 @@
 </template>
 
 <script>
-import { logout } from '../../api/request'
+import { logout as clearSessionAndReload } from '../../api/request'
 
 export default {
   name: 'PageHeader',
   props: { role: { type: String, required: true } },
-  methods: { logout }
+  methods: {
+    logout() {
+      if (this.$store) this.$store.dispatch('signOut')
+      clearSessionAndReload()
+    }
+  }
 }
 </script>
 

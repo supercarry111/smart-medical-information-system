@@ -5,7 +5,7 @@
         <h1 class="list-title">医师管理</h1>
         <p class="list-sub">维护医师档案与登录密码</p>
       </div>
-      <button type="button" class="btn btn-primary" @click="openCreate">新增医师</button>
+      <button ref="createBtn" type="button" class="btn btn-primary" @click="openCreate">新增医师</button>
     </div>
 
     <div
@@ -149,8 +149,8 @@
     </section>
 
     <!-- 医师详情 -->
-    <div v-if="detailVisible" class="mask">
-      <div class="modal modal--detail" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div v-if="detailVisible" class="mask" @keydown="onDetailKeydown">
+      <div ref="detailModal" class="modal modal--detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" tabindex="-1">
         <header class="modal-head">
           <h2 id="detail-title">医师详情</h2>
           <button type="button" class="icon-btn" aria-label="关闭详情" @click="closeDetail">×</button>
@@ -177,8 +177,8 @@
     </div>
 
     <!-- 确认删除 -->
-    <div v-if="deleteTarget" class="mask">
-      <div class="modal modal--small" role="alertdialog" aria-modal="true" aria-labelledby="delete-title" aria-describedby="delete-desc">
+    <div v-if="deleteTarget" class="mask" @keydown="onDeleteKeydown">
+      <div ref="deleteModal" class="modal modal--small" role="alertdialog" aria-modal="true" aria-labelledby="delete-title" aria-describedby="delete-desc" tabindex="-1">
         <header class="modal-head">
           <h2 id="delete-title">确认删除</h2>
           <button type="button" class="icon-btn" aria-label="关闭删除确认" :disabled="deleting" @click="closeDelete">×</button>
@@ -532,10 +532,12 @@ export default {
         return;
       }
       const token = ++this.detailToken;
+      this._detailReturn = document.activeElement;
       this.detailVisible = true;
       this.detailLoading = true;
       this.detailError = '';
       this.detailData = null;
+      this.focusDialog('detailModal');
       try {
         const res = await api.detail(id);
         if (token !== this.detailToken) return;
@@ -554,6 +556,7 @@ export default {
       this.detailLoading = false;
       this.detailError = '';
       this.detailData = null;
+      this.restoreFocus(this._detailReturn);
     },
     async openEdit(row) {
       const id = this.idOf(row);
@@ -652,13 +655,69 @@ export default {
     },
     askDelete(row) {
       if (this.deleting) return;
+      this._deleteReturn = document.activeElement;
       this.deleteTarget = Object.assign({}, row);
       this.deleteError = '';
+      this.focusDialog('deleteModal');
     },
     closeDelete() {
       if (this.deleting) return;
       this.deleteTarget = null;
       this.deleteError = '';
+      this.restoreFocus(this._deleteReturn);
+    },
+    focusDialog(refName) {
+      this.$nextTick(() => {
+        const root = this.$refs[refName];
+        if (!root) return;
+        const selector = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
+        const target = root.querySelector(selector) || root;
+        if (target && typeof target.focus === 'function') target.focus();
+      });
+    },
+    restoreFocus(target) {
+      const fallback = this.$refs.createBtn;
+      this.$nextTick(() => {
+        const next = target && document.contains(target) && !target.disabled ? target : fallback;
+        if (next && typeof next.focus === 'function') next.focus();
+      });
+    },
+    trapModalFocus(event, refName) {
+      const root = this.$refs[refName];
+      if (!root) return;
+      const selector = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
+      const items = Array.prototype.slice.call(root.querySelectorAll(selector)).filter(el => el.getClientRects().length > 0);
+      if (!items.length) {
+        event.preventDefault();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || active === root || !root.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || active === root || !root.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
+    },
+    onDetailKeydown(event) {
+      if (event.key === 'Escape' || event.key === 'Esc') {
+        event.preventDefault();
+        this.closeDetail();
+        return;
+      }
+      if (event.key === 'Tab') this.trapModalFocus(event, 'detailModal');
+    },
+    onDeleteKeydown(event) {
+      if (event.key === 'Escape' || event.key === 'Esc') {
+        if (this.deleting) return;
+        event.preventDefault();
+        this.closeDelete();
+        return;
+      }
+      if (event.key === 'Tab') this.trapModalFocus(event, 'deleteModal');
     },
     async confirmDelete() {
       if (this.deleting || !this.deleteTarget) return;
@@ -675,6 +734,7 @@ export default {
         this.setNotice('success', '医师已删除');
         if (this.records.length === 1 && this.page > 1) this.page -= 1;
         await this.loadPage();
+        this.restoreFocus(this._deleteReturn);
       } catch (err) {
         if (isUnauthorized(err)) return;
         this.deleteError = describeError(err, '删除医师失败');
@@ -757,7 +817,7 @@ export default {
 .list-sub {
   margin: 0;
   font-size: 13px;
-  color: rgba(25, 56, 40, 0.62);
+  color: rgba(25, 56, 40, 0.72);
 }
 
 .btn {
@@ -863,6 +923,7 @@ export default {
   border: 1px solid;
   font-size: 13px;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .notice--success {
@@ -933,7 +994,7 @@ export default {
 }
 
 .filter input::placeholder {
-  color: rgba(25, 56, 40, 0.38);
+  color: rgba(25, 56, 40, 0.7);
 }
 
 .filter input:focus,
@@ -941,6 +1002,12 @@ export default {
   outline: none;
   border-color: #226442;
   box-shadow: 0 0 0 3px rgba(34, 100, 66, 0.16);
+}
+
+.filter input:focus-visible,
+.filter select:focus-visible {
+  outline: 2px solid #226442;
+  outline-offset: 2px;
 }
 
 .filter select:disabled {
@@ -958,6 +1025,7 @@ export default {
   margin: -6px 0 12px;
   font-size: 13px;
   color: #8a3e20;
+  overflow-wrap: anywhere;
 }
 
 .table-wrap {
@@ -994,6 +1062,7 @@ export default {
   border-bottom: 1px solid rgba(25, 56, 40, 0.08);
   vertical-align: middle;
   color: #193828;
+  overflow-wrap: anywhere;
 }
 
 .table tbody tr:hover td {
@@ -1007,7 +1076,7 @@ export default {
 .table td.state-cell {
   padding: 28px 12px;
   text-align: center;
-  color: rgba(25, 56, 40, 0.62);
+  color: rgba(25, 56, 40, 0.72);
 }
 
 .error-text {
@@ -1036,7 +1105,7 @@ export default {
 
 .pager-info {
   font-size: 13px;
-  color: rgba(25, 56, 40, 0.65);
+  color: rgba(25, 56, 40, 0.72);
 }
 
 .pager-controls {
@@ -1051,7 +1120,7 @@ export default {
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: rgba(25, 56, 40, 0.65);
+  color: rgba(25, 56, 40, 0.72);
 }
 
 .pager-size select {
@@ -1068,6 +1137,11 @@ export default {
   outline: none;
   border-color: #226442;
   box-shadow: 0 0 0 3px rgba(34, 100, 66, 0.16);
+}
+
+.pager-size select:focus-visible {
+  outline: 2px solid #226442;
+  outline-offset: 2px;
 }
 
 .mask {
@@ -1178,7 +1252,7 @@ export default {
 .detail-grid dt {
   margin: 0 0 3px;
   font-size: 12px;
-  color: rgba(25, 56, 40, 0.6);
+  color: rgba(25, 56, 40, 0.72);
 }
 
 .detail-grid dd {
@@ -1193,6 +1267,7 @@ export default {
   font-size: 14px;
   line-height: 1.7;
   color: #193828;
+  overflow-wrap: anywhere;
 }
 
 .alert {
@@ -1204,13 +1279,14 @@ export default {
   color: #8a3e20;
   font-size: 13px;
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .state-text {
   margin: 0;
   padding: 18px 0;
   text-align: center;
-  color: rgba(25, 56, 40, 0.65);
+  color: rgba(25, 56, 40, 0.72);
   font-size: 13px;
 }
 
@@ -1230,8 +1306,10 @@ export default {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation: none;
+  .doctor-list,
+  .doctor-list * {
+    transition: none !important;
+    animation: none !important;
   }
 }
 

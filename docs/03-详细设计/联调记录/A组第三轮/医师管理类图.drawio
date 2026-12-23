@@ -1,0 +1,123 @@
+<mxfile host="app.diagrams.net" modified="2026-12-23T20:45:00.000Z" agent="DSH" version="24.7.17" type="device">
+  <diagram id="doctor-management-class" name="医师管理类图">
+    <mxGraphModel dx="1600" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="1300" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="cls_doctor_list" value="DoctorList（Vue 组件）" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;swimlaneFillColor=#ffffff;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="30" y="90" width="430" height="748" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_doctor_list" value="- initialTitle: string = ''&#xa;- filters: {doctorNo, name, title, department, cityCode: string}&#xa;- page: number; pageSize: 10|20|50; total: number&#xa;- records: DoctorRecord[]&#xa;- loading: boolean; listError: string; requestSeq: number&#xa;- cities: City[]; citiesLoading: boolean; cityError: string; citiesSeq: number&#xa;- notice: {type: 'success'|'error', text: string} | null&#xa;- detailVisible: boolean; detailLoading: boolean; detailError: string; detailData: DoctorRecord|null; detailToken: number&#xa;- editLoadingId: string; editToken: number&#xa;- formVisible: boolean; formMode: 'create'|'edit'; formDoctor: DoctorRecord|null; formId: string; formSubmitting: boolean; formError: string; formFieldErrors: Object&#xa;- deleteTarget: DoctorRecord|null; deleteError: string; deleting: boolean&#xa;- resetTarget: DoctorRecord|null; resetError: string; resetSubmitting: boolean" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;spacingBottom=4;html=1;whiteSpace=wrap;rounded=0;fontSize=11;" vertex="1" parent="cls_doctor_list">
+          <mxGeometry y="28" width="430" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="method_doctor_list" value="+ get totalPages(): number  «get»&#xa;+ get cityNameMap(): {[cityCode: string]: string}  «get»&#xa;+ idOf(row: Object): string&#xa;+ display(value: any): string&#xa;+ cityNameOf(code: string|number): string&#xa;+ setNotice(type: 'success'|'error', text: string): void&#xa;+ async loadCities(): Promise&lt;void&gt;&#xa;+ async loadPage(): Promise&lt;void&gt;&#xa;+ search(): void&#xa;+ clearFilters(): void&#xa;+ goPage(next: number): void&#xa;+ changePageSize(): void&#xa;+ async openDetail(row: Object): Promise&lt;void&gt;&#xa;+ closeDetail(): void&#xa;+ async openEdit(row: Object): Promise&lt;void&gt;&#xa;+ openCreate(): void&#xa;+ closeForm(): void&#xa;+ clearFormFieldError(field: string): void&#xa;+ clearFormSubmitError(): void&#xa;+ async handleFormSubmit(payload: DoctorPayload): Promise&lt;void&gt;&#xa;+ askDelete(row: Object): void&#xa;+ closeDelete(): void&#xa;+ async confirmDelete(): Promise&lt;void&gt;&#xa;+ openReset(row: Object): void&#xa;+ closeReset(): void&#xa;+ async submitReset(newPassword: string): Promise&lt;void&gt;" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;spacingBottom=4;html=1;whiteSpace=wrap;rounded=0;fontSize=11;" vertex="1" parent="cls_doctor_list">
+          <mxGeometry y="288" width="430" height="460" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_doctor_form" value="DoctorForm（Vue 组件）" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;swimlaneFillColor=#ffffff;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="640" y="90" width="380" height="468" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_doctor_form" value="- mode: 'create'|'edit' = 'create'  «prop»&#xa;- doctor: DoctorRecord|null = null  «prop»&#xa;- cities: City[] = []  «prop»&#xa;- submitting: boolean = false  «prop»&#xa;- submitError: string = ''  «prop»&#xa;- fieldErrors: Object = {}  «prop»&#xa;- titles: string[]（TITLES 常量）&#xa;- departments: string[]（DEPTS 常量）&#xa;- form: DoctorPayload（age 在表单内可为 ''）&#xa;- localErrors: {[field: string]: string}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;spacingBottom=4;html=1;whiteSpace=wrap;rounded=0;fontSize=11;" vertex="1" parent="cls_doctor_form">
+          <mxGeometry y="28" width="380" height="250" as="geometry" />
+        </mxCell>
+        <mxCell id="method_doctor_form" value="+ get loginName(): string  «get»&#xa;+ get serverErrors(): Object  «get»&#xa;+ get errors(): Object  «get»&#xa;+ resetFromProps(): void&#xa;+ clearPassword(): void&#xa;+ close(): void&#xa;+ onFieldChange(field: string): void&#xa;+ focusFirstError(): void&#xa;+ validate(): Object&#xa;+ onSubmit(): void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;spacingBottom=4;html=1;whiteSpace=wrap;rounded=0;fontSize=11;" vertex="1" parent="cls_doctor_form">
+          <mxGeometry y="278" width="380" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_reset" value="ResetPasswordDialog（Vue 组件）" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;swimlaneFillColor=#ffffff;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="90" width="350" height="368" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_reset" value="- doctor: DoctorRecord = {}  «prop»&#xa;- submitting: boolean = false  «prop»&#xa;- serverError: string = ''  «prop»&#xa;- newPassword: string = ''&#xa;- confirmPassword: string = ''&#xa;- localErrors: {newPassword?: string, confirmPassword?: string}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;spacingBottom=4;html=1;whiteSpace=wrap;rounded=0;fontSize=11;" vertex="1" parent="cls_reset">
+          <mxGeometry y="28" width="350" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="method_reset" value="+ get errors(): Object  «get»&#xa;+ get doctorName(): string  «get»&#xa;+ get doctorNo(): string  «get»&#xa;+ clearPasswords(): void&#xa;+ close(): void&#xa;+ onChange(field: string): void&#xa;+ focusFirstError(): void&#xa;+ validate(): Object&#xa;+ onSubmit(): void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;spacingBottom=4;html=1;whiteSpace=wrap;rounded=0;fontSize=11;" vertex="1" parent="cls_reset">
+          <mxGeometry y="188" width="350" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_identity" value="«interface» identityApi(http) 返回对象" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;swimlaneFillColor=#ffffff;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="640" y="630" width="380" height="226" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_identity" value="（无实例字段；identityApi 是工厂函数，非 class）" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=2;spacingBottom=2;html=1;whiteSpace=wrap;rounded=0;fontSize=11;" vertex="1" parent="cls_identity">
+          <mxGeometry y="28" width="380" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="method_identity" value="+ login({username: string, password: string}): Promise&lt;AxiosResponse&gt;&#xa;+ menus(): Promise&lt;AxiosResponse&gt;&#xa;+ page(query?: {doctorNo?, name?, title?, department?, cityCode?: string, page?: number=1, pageSize?: number=10}): Promise&lt;AxiosResponse&gt;&#xa;+ detail(id: string): Promise&lt;AxiosResponse&gt;&#xa;+ create(form: DoctorPayload): Promise&lt;AxiosResponse&gt;&#xa;+ update(id: string, form: DoctorPayload): Promise&lt;AxiosResponse&gt;&#xa;+ remove(id: string): Promise&lt;AxiosResponse&gt;&#xa;+ resetPassword(id: string, newPassword: string): Promise&lt;AxiosResponse&gt;" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;spacingBottom=4;html=1;whiteSpace=wrap;rounded=0;fontSize=11;" vertex="1" parent="cls_identity">
+          <mxGeometry y="56" width="380" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_http" value="http（axios 实例，request.js）" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;swimlaneFillColor=#ffffff;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="720" width="350" height="176" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_http" value="（无实例字段；AxiosInstance 类型待核）" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=8;spacingTop=2;spacingBottom=2;html=1;whiteSpace=wrap;rounded=0;fontSize=11;" vertex="1" parent="cls_http">
+          <mxGeometry y="28" width="350" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="method_http" value="+ post(url: string, data?: any, config?: Object): Promise&lt;AxiosResponse&gt;&#xa;+ get(url: string, config?: Object): Promise&lt;AxiosResponse&gt;&#xa;+ put(url: string, data?: any, config?: Object): Promise&lt;AxiosResponse&gt;&#xa;+ delete(url: string, config?: Object): Promise&lt;AxiosResponse&gt;&#xa;注：请求拦截器为 /api/auth/login 以外的请求追加 Authorization: Bearer &lt;token&gt;。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;spacingBottom=4;html=1;whiteSpace=wrap;rounded=0;fontSize=11;" vertex="1" parent="cls_http">
+          <mxGeometry y="56" width="350" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_record" value="«data» DoctorRecord（非源码类）" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;swimlaneFillColor=#fffdf5;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="30" y="900" width="430" height="290" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_record" value="- id?: string|number（idOf 优先取 id，否则取 doctorId）&#xa;- doctorId?: string|number（待核）&#xa;- doctorNo?: string&#xa;- name?: string&#xa;- gender?: string&#xa;- phone?: string&#xa;- age?: number|null&#xa;- cityCode?: string|number（loadCities 归一化为 string 后用于筛选）&#xa;- title?: string&#xa;- department?: string&#xa;- username?: string（详情/创建响应可能带）&#xa;注：前端没有医师实体类；以上是接口数据形状，字段与类型据使用处推断，待后端契约核对。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;spacingBottom=4;html=1;whiteSpace=wrap;rounded=0;fontSize=11;" vertex="1" parent="cls_record">
+          <mxGeometry y="28" width="430" height="262" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_payload" value="«data» DoctorPayload（非源码类）" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;swimlaneFillColor=#fffdf5;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="640" y="930" width="380" height="235" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_payload" value="- doctorNo: string&#xa;- name: string&#xa;- gender: string&#xa;- phone: string&#xa;- age: number|''（identityApi.profile() 将 '' 转为 null）&#xa;- cityCode: string&#xa;- title: string&#xa;- department: string&#xa;- initialPassword?: string（仅 create 携带；update 经 profile() 剥离）&#xa;注：DoctorForm emit 的 payload 与 identityApi 入参形状；类型据代码推断，待核。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;spacingBottom=4;html=1;whiteSpace=wrap;rounded=0;fontSize=11;" vertex="1" parent="cls_payload">
+          <mxGeometry y="28" width="380" height="207" as="geometry" />
+        </mxCell>
+        <mxCell id="cls_city" value="«data» City（非源码类）" style="swimlane;fontStyle=1;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;swimlaneFillColor=#fffdf5;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="960" width="350" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="attr_city" value="- cityCode: string（loadCities 转 String）&#xa;- cityName: string&#xa;注：城市接口返回可为数组或 {records, total}，pageSize=100 循环最多 50 页；原始字段形状待核。" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=4;spacingBottom=4;html=1;whiteSpace=wrap;rounded=0;fontSize=11;" vertex="1" parent="cls_city">
+          <mxGeometry y="28" width="350" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_compose_form" value="1          0..1（v-if=&quot;formVisible&quot;）" style="edgeStyle=none;rounded=0;html=1;endArrow=none;startArrow=diamond;startFill=1;strokeWidth=1.5;strokeColor=#374151;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.08;entryX=0;entryY=0.125;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="cls_doctor_list" target="cls_doctor_form">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_compose_reset" value="1          0..1（v-if=&quot;resetTarget&quot;）" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=none;startArrow=diamond;startFill=1;strokeWidth=1.5;strokeColor=#374151;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.68;entryX=0.5;entryY=1;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="cls_doctor_list" target="cls_reset">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1295" y="599" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_emit_form" value="«emit» close / submit(payload) / clear-field(field) / clear-error" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;strokeWidth=1.3;strokeColor=#374151;fontSize=10;labelBackgroundColor=#ffffff;exitX=0;exitY=0.62;entryX=1;entryY=0.43;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="cls_doctor_form" target="cls_doctor_list">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_emit_reset" value="«emit» close / submit(newPassword: string) / clear-error" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;strokeWidth=1.3;strokeColor=#374151;fontSize=10;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=0.55;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="cls_reset" target="cls_doctor_list">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1295" y="50" />
+              <mxPoint x="266" y="50" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_use_identity" value="«use» api = identityApi(http)" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;strokeWidth=1.3;strokeColor=#374151;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.82;entryX=0;entryY=0.3;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="cls_doctor_list" target="cls_identity">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_identity_http" value="«use» http.post / get / put / delete" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;strokeWidth=1.3;strokeColor=#374151;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="cls_identity" target="cls_http">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_list_http" value="«use» http.get('/api/cities', {page, pageSize: 100})" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;strokeWidth=1.3;strokeColor=#374151;fontSize=11;labelBackgroundColor=#ffffff;exitX=1;exitY=0.86;entryX=0.5;entryY=1;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="cls_doctor_list" target="cls_http">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="540" y="733" />
+              <mxPoint x="540" y="920" />
+              <mxPoint x="1295" y="920" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="rel_list_record" value="«read» records / detailData : DoctorRecord" style="edgeStyle=none;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;strokeWidth=1.3;strokeColor=#374151;fontSize=11;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="cls_doctor_list" target="cls_record">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_form_payload" value="«payload»" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;endFill=0;dashed=1;strokeWidth=1.3;strokeColor=#374151;fontSize=11;labelBackgroundColor=#ffffff;exitX=0;exitY=0.9;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="cls_doctor_form" target="cls_payload">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="590" y="511" />
+              <mxPoint x="590" y="1047" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note_scope" value="A 组详细设计草稿依据（现有代码）：DoctorList.vue、DoctorForm.vue、ResetPasswordDialog.vue、api/identity.js、api/request.js。&#xa;说明：① 现有代码没有医师实体类/DTO 类，DoctorRecord、DoctorPayload、City 为接口数据形状（«data»，非源码类），字段/类型为据代码推断，待后端契约核对；② identityApi 是工厂函数返回的对象，用 «interface» 盒子表达，不是 class；③ DoctorList 当前状态在组件本地 data 中，候选 doctor store 未被现有代码引用，故未画为现有依赖；④ method 中 Object/any 为原代码未声明的宽泛类型，待核。" style="shape=note;whiteSpace=wrap;html=1;size=16;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="30" y="1210" width="1440" height="72" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

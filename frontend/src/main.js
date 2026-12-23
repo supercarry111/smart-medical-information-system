@@ -1,3 +1,4 @@
+import { createAppStore } from './store/index.js'
 import Dashboard from './views/dashboard/Dashboard.vue'
 import CompanyList from './views/company/CompanyList.vue'
 import PolicyLanding from './views/policy/PolicyLanding.vue'
@@ -272,6 +273,7 @@ function mount(role,names){
     medicalPolicies:policy('insurancePolicy'),doctors:DoctorList,drugs:catalog,materials:catalog,
     locations:SaleLocationList,doctorLocations:DoctorLocationList,locationMap:SaleLocationList}
   const {router,menus}=createRouter({role,menus:Object.keys(names)},views)
-  const store=new Vuex.Store({modules:{drug:drugStore,material:materialStore,marker:markerStore,location:locationStore}})
+  const store=createAppStore(Vuex,{drug:drugStore,material:materialStore,marker:markerStore,location:locationStore})
+  store.dispatch('switchAccount',{role,menus:Object.keys(names)})
   new Vue({router,store,render:h=>h(WorkLayout,{props:{role,menus}})}).$mount('#app')
 }

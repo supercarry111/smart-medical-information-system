@@ -1,6 +1,6 @@
 <template>
-  <div class="rp-mask" role="dialog" aria-modal="true" aria-labelledby="reset-password-title">
-    <div class="rp-card">
+  <div class="rp-mask" role="dialog" aria-modal="true" aria-labelledby="reset-password-title" @keydown="onDialogKeydown">
+    <div ref="dialog" class="rp-card" tabindex="-1">
       <header class="rp-head">
         <h2 id="reset-password-title">重置登录密码</h2>
         <button type="button" class="rp-close" aria-label="关闭重置密码弹窗" :disabled="submitting" @click="close">×</button>
@@ -109,8 +109,18 @@ export default {
       return no === null || no === undefined ? '' : String(no);
     }
   },
+  mounted() {
+    this._returnFocus = document.activeElement;
+    this.$nextTick(() => {
+      const target = this.$refs.newPassword || this.$refs.dialog;
+      if (target && typeof target.focus === 'function') target.focus();
+    });
+  },
   beforeDestroy() {
     this.clearPasswords();
+  },
+  destroyed() {
+    this.restoreFocus();
   },
   methods: {
     clearPasswords() {
@@ -122,6 +132,46 @@ export default {
       if (this.submitting) return;
       this.clearPasswords();
       this.$emit('close');
+    },
+    onDialogKeydown(event) {
+      if (event.key === 'Escape' || event.key === 'Esc') {
+        if (this.submitting) return;
+        event.preventDefault();
+        event.stopPropagation();
+        this.close();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      this.trapFocus(event);
+    },
+    trapFocus(event) {
+      const root = this.$refs.dialog;
+      if (!root) return;
+      const selector = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
+      const items = Array.prototype.slice.call(root.querySelectorAll(selector)).filter(el => el.getClientRects().length > 0);
+      if (!items.length) {
+        event.preventDefault();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || active === root || !root.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || active === root || !root.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
+    },
+    restoreFocus() {
+      const target = this._returnFocus;
+      this._returnFocus = null;
+      this.$nextTick(() => {
+        if (target && document.contains(target) && !target.disabled && typeof target.focus === 'function') {
+          target.focus();
+        }
+      });
     },
     onChange(field) {
       if (this.localErrors && Object.prototype.hasOwnProperty.call(this.localErrors, field)) {
@@ -279,6 +329,7 @@ export default {
   font-size: 13px;
   line-height: 1.6;
   color: rgba(25, 56, 40, 0.72);
+  overflow-wrap: anywhere;
 }
 
 .rp-field {
@@ -312,13 +363,18 @@ export default {
 }
 
 .rp-field input::placeholder {
-  color: rgba(25, 56, 40, 0.38);
+  color: rgba(25, 56, 40, 0.7);
 }
 
 .rp-field input:focus {
   outline: none;
   border-color: #226442;
   box-shadow: 0 0 0 3px rgba(34, 100, 66, 0.16);
+}
+
+.rp-field input:focus-visible {
+  outline: 2px solid #226442;
+  outline-offset: 2px;
 }
 
 .rp-field input[aria-invalid="true"] {
@@ -336,13 +392,15 @@ export default {
   font-size: 12px;
   line-height: 1.5;
   color: #a13f1c;
+  overflow-wrap: anywhere;
 }
 
 .rp-hint {
   margin: 0 0 10px;
   font-size: 12px;
   line-height: 1.6;
-  color: rgba(25, 56, 40, 0.58);
+  color: rgba(25, 56, 40, 0.72);
+  overflow-wrap: anywhere;
 }
 
 .rp-alert {
@@ -354,6 +412,7 @@ export default {
   color: #8a3e20;
   font-size: 13px;
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .rp-foot {

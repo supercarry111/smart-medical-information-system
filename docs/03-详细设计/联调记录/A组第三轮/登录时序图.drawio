@@ -1,0 +1,261 @@
+<mxfile host="app.diagrams.net" modified="2026-12-23T20:45:00.000Z" agent="DSH" version="24.7.17" type="device">
+  <diagram id="login-sequence" name="登录时序图">
+    <mxGraphModel dx="1400" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1350" pageHeight="1500" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p_user" value="用户&#xa;（管理员 / 医师）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="40" width="100" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="p_login" value="«component»&lt;br&gt;Login.vue" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="150" y="40" width="120" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="p_app" value="«component»&lt;br&gt;App.vue" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="310" y="40" width="120" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="p_success" value="«component»&lt;br&gt;LoginSuccess.vue" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="465" y="40" width="130" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="p_identity" value="«factory 返回对象»&lt;br&gt;identityApi(http)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="625" y="40" width="150" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="p_http" value="«axios 实例»&lt;br&gt;http (request.js)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="805" y="40" width="140" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="p_backend" value="后端认证 / 菜单接口&lt;br&gt;（外部系统）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="980" y="40" width="160" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="p_storage" value="sessionStorage&lt;br&gt;medical.accessToken" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1170" y="40" width="150" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="l_user" style="endArrow=none;startArrow=none;html=1;dashed=1;dashPattern=6 4;strokeColor=#9ca3af;strokeWidth=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="70" y="96" as="sourcePoint" />
+            <mxPoint x="70" y="1330" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_login" style="endArrow=none;startArrow=none;html=1;dashed=1;dashPattern=6 4;strokeColor=#9ca3af;strokeWidth=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="210" y="96" as="sourcePoint" />
+            <mxPoint x="210" y="1330" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_app" style="endArrow=none;startArrow=none;html=1;dashed=1;dashPattern=6 4;strokeColor=#9ca3af;strokeWidth=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="96" as="sourcePoint" />
+            <mxPoint x="370" y="1330" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_success" style="endArrow=none;startArrow=none;html=1;dashed=1;dashPattern=6 4;strokeColor=#9ca3af;strokeWidth=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="530" y="96" as="sourcePoint" />
+            <mxPoint x="530" y="1330" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_identity" style="endArrow=none;startArrow=none;html=1;dashed=1;dashPattern=6 4;strokeColor=#9ca3af;strokeWidth=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="700" y="96" as="sourcePoint" />
+            <mxPoint x="700" y="1330" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_http" style="endArrow=none;startArrow=none;html=1;dashed=1;dashPattern=6 4;strokeColor=#9ca3af;strokeWidth=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="875" y="96" as="sourcePoint" />
+            <mxPoint x="875" y="1330" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_backend" style="endArrow=none;startArrow=none;html=1;dashed=1;dashPattern=6 4;strokeColor=#9ca3af;strokeWidth=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1060" y="96" as="sourcePoint" />
+            <mxPoint x="1060" y="1330" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l_storage" style="endArrow=none;startArrow=none;html=1;dashed=1;dashPattern=6 4;strokeColor=#9ca3af;strokeWidth=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1245" y="96" as="sourcePoint" />
+            <mxPoint x="1245" y="1330" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="frame_success" value="alt [登录成功且菜单校验通过]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;dashed=1;strokeColor=#6b7280;verticalAlign=top;align=left;fontSize=12;spacingLeft=8;spacingTop=4;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="8" y="675" width="1330" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="frame_fail" value="else [登录失败 / 缺少 accessToken / 菜单请求失败]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;dashed=1;strokeColor=#b85450;verticalAlign=top;align=left;fontSize=12;spacingLeft=8;spacingTop=4;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="8" y="1060" width="1330" height="270" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" value="输入账号、密码，点击登录或按 Enter" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;endArrow=block;startArrow=none;endFill=1;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="70" y="125" as="sourcePoint" />
+            <mxPoint x="210" y="125" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2" value="emit('submit', {username, password})；locked=true 防重" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;endArrow=block;startArrow=none;endFill=1;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="210" y="160" as="sourcePoint" />
+            <mxPoint x="370" y="160" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3" value="api.login(credentials)" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;endArrow=block;startArrow=none;endFill=1;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="195" as="sourcePoint" />
+            <mxPoint x="700" y="195" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m4" value="http.post('/api/auth/login', {username, password})" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;endArrow=block;startArrow=none;endFill=1;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="700" y="230" as="sourcePoint" />
+            <mxPoint x="875" y="230" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m5" value="POST /api/auth/login" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;endArrow=block;startArrow=none;endFill=1;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="875" y="265" as="sourcePoint" />
+            <mxPoint x="1060" y="265" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m6" value="200 {data:{accessToken,...}} 或 401" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;dashed=1;endArrow=open;startArrow=none;endFill=0;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1060" y="305" as="sourcePoint" />
+            <mxPoint x="875" y="305" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m7" value="Promise&lt;AxiosResponse&gt;" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;dashed=1;endArrow=open;startArrow=none;endFill=0;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="875" y="340" as="sourcePoint" />
+            <mxPoint x="700" y="340" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m8" value="Promise&lt;AxiosResponse&gt;" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;dashed=1;endArrow=open;startArrow=none;endFill=0;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="700" y="375" as="sourcePoint" />
+            <mxPoint x="370" y="375" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m9" value="校验 data.accessToken 存在 → setItem('medical.accessToken', token)" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;endArrow=block;startArrow=none;endFill=1;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="415" as="sourcePoint" />
+            <mxPoint x="1245" y="415" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m10" value="api.menus()" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;endArrow=block;startArrow=none;endFill=1;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="450" as="sourcePoint" />
+            <mxPoint x="700" y="450" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m11" value="http.get('/api/auth/menus')（请求拦截器追加 Bearer）" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;endArrow=block;startArrow=none;endFill=1;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="700" y="485" as="sourcePoint" />
+            <mxPoint x="875" y="485" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m12" value="GET /api/auth/menus" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;endArrow=block;startArrow=none;endFill=1;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="875" y="520" as="sourcePoint" />
+            <mxPoint x="1060" y="520" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m13" value="200 {role, menus} 或 401" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;dashed=1;endArrow=open;startArrow=none;endFill=0;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1060" y="560" as="sourcePoint" />
+            <mxPoint x="875" y="560" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m14" value="Promise&lt;AxiosResponse&gt;" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;dashed=1;endArrow=open;startArrow=none;endFill=0;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="875" y="595" as="sourcePoint" />
+            <mxPoint x="700" y="595" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m15" value="Promise&lt;AxiosResponse&gt;" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;dashed=1;endArrow=open;startArrow=none;endFill=0;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="700" y="630" as="sourcePoint" />
+            <mxPoint x="370" y="630" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m16" value="parseMenus(data)；按 available 过滤；无 drugs 抛错" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;endArrow=block;startArrow=none;endFill=1;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="705" as="sourcePoint" />
+            <mxPoint x="370" y="740" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="460" y="705" />
+              <mxPoint x="460" y="740" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m17" value="animate=manual=true → 显示登录成功动画" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;endArrow=block;startArrow=none;endFill=1;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="780" as="sourcePoint" />
+            <mxPoint x="530" y="780" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m18" value="850ms 后 / 动画结束：emit('done')" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;dashed=1;endArrow=open;startArrow=none;endFill=0;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="530" y="815" as="sourcePoint" />
+            <mxPoint x="370" y="815" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m19" value="emit('ready', data.role, allowed) → 父级 main.js 的 mount(role, names)" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;endArrow=block;startArrow=none;endFill=1;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="855" as="sourcePoint" />
+            <mxPoint x="370" y="890" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="600" y="855" />
+              <mxPoint x="600" y="890" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m20" value="设置 busy=false（finally）；父级装配路由、页面与 WorkLayout" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;endArrow=block;startArrow=none;endFill=1;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="925" as="sourcePoint" />
+            <mxPoint x="370" y="960" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="620" y="925" />
+              <mxPoint x="620" y="960" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m21" value="removeItem('medical.accessToken')" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;endArrow=block;startArrow=none;endFill=1;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="1110" as="sourcePoint" />
+            <mxPoint x="1245" y="1110" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m22" value="prop error = 401 ? '账号或密码错误，请重试' : '登录失败，请检查服务或账号权限'" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;endArrow=block;startArrow=none;endFill=1;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="1150" as="sourcePoint" />
+            <mxPoint x="210" y="1150" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m23" value="error watcher：清空密码、解锁；补丁后聚焦密码框" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;endArrow=block;startArrow=none;endFill=1;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="210" y="1190" as="sourcePoint" />
+            <mxPoint x="210" y="1225" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="290" y="1190" />
+              <mxPoint x="290" y="1225" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m24" value="finally：busy=false" style="edgeStyle=none;rounded=0;html=1;strokeWidth=1.5;endArrow=block;startArrow=none;endFill=1;strokeColor=#374151;fontSize=12;labelBackgroundColor=#ffffff;verticalAlign=bottom;spacingBottom=2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="1260" as="sourcePoint" />
+            <mxPoint x="370" y="1295" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="480" y="1260" />
+              <mxPoint x="480" y="1295" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note_refresh" value="刷新恢复：App.mounted 检查 restoring = !!sessionStorage.getItem(sessionKey)；有令牌则 enter(false)，不显示 LoginSuccess 动画；失败清令牌并显示 Login。" style="shape=note;whiteSpace=wrap;html=1;size=16;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="1360" width="610" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="note_401" value="401 拦截：request.js 响应拦截器发现 401 且 sessionStorage 中有 token 时调用 logout()（清 token 并 location.reload()）；登录接口 /api/auth/login 的 401 不触发该登出。" style="shape=note;whiteSpace=wrap;html=1;size=16;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="660" y="1360" width="640" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="note_source" value="依据：App.vue、Login.vue、LoginSuccess.vue、api/identity.js、api/request.js、utils/routeParse.js（现有代码，未虚构后端实现）。" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=11;fontColor=#6b7280;" vertex="1" parent="1">
+          <mxGeometry x="20" y="1460" width="1280" height="24" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

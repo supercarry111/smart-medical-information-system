@@ -1,6 +1,6 @@
 <template>
-  <div class="df-mask" role="dialog" aria-modal="true" aria-labelledby="doctor-form-title">
-    <div class="df-card">
+  <div class="df-mask" role="dialog" aria-modal="true" aria-labelledby="doctor-form-title" @keydown="onDialogKeydown">
+    <div ref="dialog" class="df-card" tabindex="-1">
       <header class="df-head">
         <h2 id="doctor-form-title">{{ mode === 'edit' ? '编辑医师' : '新增医师' }}</h2>
         <button type="button" class="df-close" aria-label="关闭表单" :disabled="submitting" @click="close">×</button>
@@ -294,8 +294,18 @@ export default {
   created() {
     this.resetFromProps();
   },
+  mounted() {
+    this._returnFocus = document.activeElement;
+    this.$nextTick(() => {
+      const target = this.$refs.doctorNo || this.$refs.dialog;
+      if (target && typeof target.focus === 'function') target.focus();
+    });
+  },
   beforeDestroy() {
     this.clearPassword();
+  },
+  destroyed() {
+    this.restoreFocus();
   },
   methods: {
     resetFromProps() {
@@ -320,6 +330,46 @@ export default {
       if (this.submitting) return;
       this.clearPassword();
       this.$emit('close');
+    },
+    onDialogKeydown(event) {
+      if (event.key === 'Escape' || event.key === 'Esc') {
+        if (this.submitting) return;
+        event.preventDefault();
+        event.stopPropagation();
+        this.close();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      this.trapFocus(event);
+    },
+    trapFocus(event) {
+      const root = this.$refs.dialog;
+      if (!root) return;
+      const selector = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
+      const items = Array.prototype.slice.call(root.querySelectorAll(selector)).filter(el => el.getClientRects().length > 0);
+      if (!items.length) {
+        event.preventDefault();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || active === root || !root.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || active === root || !root.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
+    },
+    restoreFocus() {
+      const target = this._returnFocus;
+      this._returnFocus = null;
+      this.$nextTick(() => {
+        if (target && document.contains(target) && !target.disabled && typeof target.focus === 'function') {
+          target.focus();
+        }
+      });
     },
     onFieldChange(field) {
       if (this.localErrors && Object.prototype.hasOwnProperty.call(this.localErrors, field)) {
@@ -560,7 +610,7 @@ export default {
 }
 
 .df-field input::placeholder {
-  color: rgba(25, 56, 40, 0.38);
+  color: rgba(25, 56, 40, 0.7);
 }
 
 .df-field input:focus,
@@ -568,6 +618,12 @@ export default {
   outline: none;
   border-color: #226442;
   box-shadow: 0 0 0 3px rgba(34, 100, 66, 0.16);
+}
+
+.df-field input:focus-visible,
+.df-field select:focus-visible {
+  outline: 2px solid #226442;
+  outline-offset: 2px;
 }
 
 .df-field input[aria-invalid="true"],
@@ -590,7 +646,8 @@ export default {
   margin: 0;
   font-size: 12px;
   line-height: 1.5;
-  color: rgba(25, 56, 40, 0.58);
+  color: rgba(25, 56, 40, 0.72);
+  overflow-wrap: anywhere;
 }
 
 .df-error {
@@ -598,6 +655,7 @@ export default {
   font-size: 12px;
   line-height: 1.5;
   color: #a13f1c;
+  overflow-wrap: anywhere;
 }
 
 .df-alert {
@@ -609,12 +667,14 @@ export default {
   color: #8a3e20;
   font-size: 13px;
   line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .df-info-panel {
   margin: 0 0 12px;
   font-size: 13px;
   color: #226442;
+  overflow-wrap: anywhere;
 }
 
 .df-foot {
