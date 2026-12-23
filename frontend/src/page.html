@@ -13,53 +13,35 @@
 <p class="warn" role="alert" v-if="place && refusal">{{refusal}}</p>
 <p class="warn" v-if="notice">{{notice}}</p>
 <div v-if="problem" class="empty">{{problem}} <button @click="load()">重试</button></div>
-<template v-else-if="map">
-<div class="line strip"><span>{{picking?'请点击地图空白位置取点':'高德地图 · 数字展开附近药店，单点编辑'}}　{{points.length}} 个点位</span><button @click="picking=!picking">{{picking?'取消选点':'选点新增'}}</button></div>
-<point-map :focus-id="focusId" :points="points" :picking="picking" @failed="fallback" @edit="open" @pick="open"></point-map>
-</template>
+<sale-location-map v-else-if="map && admin" :focus-id="focusId" :points="points" :picking="picking"
+  @toggle-picking="picking=!picking" @failed="fallback" @edit="open" @pick="open"></sale-location-map>
+<drug-list v-else-if="drug" :rows="rows" :admin="admin" @detail="open($event,'查看')" @edit="open" @remove="remove"></drug-list>
+<material-list v-else-if="material" :rows="rows" :admin="admin" :expanded="expanded"
+  @expand="expand" @edit="open" @remove="remove"></material-list>
 <div v-else class="scroll">
-<table><thead><tr>
-<th v-if="!place||admin">编号</th>
-<template v-if="drug"><th>药品名称</th><th>规格</th><th>价格（元）</th><th>所属公司</th><th>医保政策</th></template>
-<template v-else-if="material"><th>报销事项</th><th>必备材料正文</th></template>
-<template v-else><th>药店名称</th><th>城市</th><th>详细地址</th><th>电话</th></template>
-<th v-if="!place||admin">操作</th></tr></thead>
-<tbody><template v-for="(r,index) in rows">
-<tr :key="r.id||index"><td v-if="!place||admin">{{r.id}}</td>
-<template v-if="drug"><td><b>{{r.drugName}}</b></td><td>{{r.specification}}</td><td>{{Number(r.price).toFixed(2)}}</td><td>{{r.companyName}}</td><td>{{r.insurancePolicyName}}</td></template>
-<template v-else-if="material"><td><b>{{r.title}}</b></td><td><div class="body" :class="{fold:expanded!==r.id}">{{r.content}}</div></td></template>
-<template v-else><td>{{r.pharmacyName}}</td><td>{{r.cityName}}</td><td>{{r.address}}</td><td>{{r.phone || (admin?'—':'')}}</td></template>
-<td v-if="!place||admin" class="actions"><button v-if="drug" @click="open(r,'查看')">详情</button>
-<button v-if="material" @click="expanded=expanded===r.id?null:r.id">{{expanded===r.id?'收起':'展开正文'}}</button>
-<button v-if="admin&&place" @click="toggle(r.id)">地图定位</button><button v-if="admin" :disabled="deleting" @click="open(r)">编辑</button><button v-if="admin" :disabled="deleting" class="danger" @click="remove(r)">删除</button></td></tr>
-</template></tbody></table>
-</div>
+<table><thead><tr><th v-if="admin">编号</th><th>药店名称</th><th>城市</th><th>详细地址</th><th>电话</th><th v-if="admin">操作</th></tr></thead>
+<tbody><tr v-for="(r,index) in rows" :key="r.id||index">
+<td v-if="admin">{{r.id}}</td><td>{{r.pharmacyName}}</td><td>{{r.cityName}}</td><td>{{r.address}}</td><td>{{r.phone || (admin?'—':'')}}</td>
+<td v-if="admin" class="actions"><button @click="toggle(r.id)">地图定位</button><button :disabled="deleting" @click="open(r)">编辑</button><button :disabled="deleting" class="danger" @click="remove(r)">删除</button></td>
+</tr></tbody></table></div>
 <div v-if="busy" role="status" class="empty">正在加载…</div>
 <div v-else-if="!total&&!problem" class="empty">没有找到匹配记录，试试更短的关键词或清空筛选</div>
 <footer v-if="!map&&!problem" class="line"><span>共 {{total}} 条</span>
-<el-pagination background layout="prev,pager,next" :current-page="page" :page-size="10" :total="total" @current-change="load"></el-pagination></footer>
+<catalog-pagination :page="page" :total="total" @change="load"></catalog-pagination></footer>
 </section></main>
 <dialog ref="modal" @cancel.prevent="close">
 <form v-if="mode" @input="clearLocationIssue" @submit.prevent="save">
 <div class="line"><h2>{{mode}}{{noun}}</h2><button type="button" @click="close" aria-label="关闭">×</button></div>
 <fieldset :disabled="saving||view">
-<template v-if="drug">
-<label>药品名称<input name="drugName" v-model.trim="form.drugName" required maxlength="100"></label>
-<div class="pair"><label>规格<input name="specification" v-model.trim="form.specification" required maxlength="100"></label>
-<label>价格（元）<input name="price" inputmode="decimal" v-model.trim="form.price" required></label></div>
-<div class="pair"><label>所属公司<input v-if="view" :value="form.companyName"><select v-else name="companyId" v-model="form.companyId" required><option v-for="c in companies" :value="c.id">{{c.companyName}}</option></select></label>
-<label>医保政策<input v-if="view" :value="form.insurancePolicyName"><select v-else name="insurancePolicyId" v-model="form.insurancePolicyId" required><option v-for="p in policies" :value="p.id">{{p.title}}</option></select></label></div>
-<label v-if="!view">药品图片 · JPG / PNG，最大 5 MiB、2400 万像素，留空保留原图<input type="file" :disabled="checking" accept="image/jpeg,image/png" @change="choose"></label>
-<img v-if="preview" :src="preview" alt="药品图片" :class="{zoomed}" @click="zoomed=!zoomed" title="点击切换图片大小"><span v-else-if="view">暂无图片</span>
-</template>
-<template v-else-if="material">
-<label>报销事项<input name="title" v-model.trim="form.title" required maxlength="100"></label>
-<label>材料正文<textarea name="content" rows="9" required maxlength="4000" v-model="form.content"></textarea>{{(form.content||'').length}} / 4000</label>
-</template>
+<drug-detail v-if="drug && view" :drug="form" :preview="preview"></drug-detail>
+<drug-form v-else-if="drug" :form="form" :companies="companies" :policies="policies"
+  :preview="preview" :checking="checking" @field="setField" @choose="choose"></drug-form>
+<material-form v-else-if="material" :form="form" @field="setField"></material-form>
 <template v-else>
 <!-- location-form -->
 </template>
 </fieldset>
 <p class="warn" v-if="issue" role="alert">{{issue}}</p>
 <div class="end"><button type="button" @click="close" :disabled="saving">{{view?'关闭':'取消'}}</button><button v-if="!view" class="primary" :disabled="saving||uncertain||checking||invalid">{{saving?'保存中…':'保存'}}</button></div>
-</form></dialog></div>
+</form></dialog>
+<confirm-dialog ref="confirm" :title="confirmTitle" :message="confirmMessage"></confirm-dialog></div>
