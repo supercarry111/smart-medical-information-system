@@ -1,6 +1,7 @@
 <template>
   <article class="policy-view" :aria-busy="busy">
     <h1>{{ config.label }}</h1>
+    <p v-if="companyId">当前公司编号 {{ companyId }} <router-link to="/companyPolicies">查看全部公司政策</router-link></p>
     <form @submit.prevent="load(1)">
       <input v-model.trim="keyword" type="search" aria-label="关键词"
         :placeholder="company ? '标题或正文' : '城市代码、城市名称、标题或正文'">
@@ -41,7 +42,7 @@
 <script>
 import {sources,queryPolicy} from '../../api/policy'
 export default {
-  props:{source:{type:String,required:true},target:Object},
+  props:{source:{type:String,required:true},target:Object,companyId:String},
   data:()=>({keyword:'',category:'',applied:{},page:1,size:10,total:0,rows:[],expanded:null,busy:false,notice:''}),
   computed:{
     config(){return sources[this.source]},
@@ -73,7 +74,7 @@ export default {
         let first, result, found=false, limit=1
         // 固定首次查询的页数上界，避免并发新增导致无限翻页。
         for(;;page++){
-          result=await queryPolicy(this.source,{...filters,page,pageSize:this.size},task.signal)
+          result=await queryPolicy(this.source,{...filters,...(this.companyId ? {companyId:this.companyId} : {}),page,pageSize:this.size},task.signal)
           if(task.signal.aborted)return
           if(!first){first=result;limit=Math.ceil(first.total/this.size)}
           found=id!==null && result.records.some(r=>r.id===id)

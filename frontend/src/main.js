@@ -1,3 +1,8 @@
+import Dashboard from './views/dashboard/Dashboard.vue'
+import CompanyList from './views/company/CompanyList.vue'
+import PolicyLanding from './views/policy/PolicyLanding.vue'
+import PolicyList from './views/policy/PolicyList.vue'
+import {sources} from './api/policy'
 import WorkLayout from './layout/index.vue'
 import {createRouter} from './router'
 import locationStore from './store/modules/location'
@@ -31,7 +36,7 @@ const template=shell.replace('<!-- location-form -->',locationForm)
 Vue.use(Vuex)
 const api=catalogApi(http)
 const locations=saleLocationApi(http)
-const names={doctors:'医师管理',drugs:'药品管理',materials:'必备材料',locations:'销售地点'}
+const names={dashboard:'管理首页',companies:'药品公司',companyPolicies:'公司政策',medicalPolicies:'医保政策',doctors:'医师管理',drugs:'药品管理',materials:'必备材料',locations:'销售地点'}
 const err=e=>e.response?.data?.message || ({401:'登录已失效',403:'没有操作权限',404:'记录不存在',409:'记录仍被引用'}[e.response?.status]||'服务暂不可用，请稍后重试')
 async function options(path){
   const all=[]
@@ -237,7 +242,34 @@ function mount(role,names){
     }
   }
   }
-  const views={doctors:DoctorList,drugs:catalog,materials:catalog,
+  const dashboard = {
+    render(h) {
+      return h(Dashboard, {on:{
+        'select-title': title => this.$router.push({name:'doctors', query:{title}}),
+        'select-policy': ({sourceType,id,title}) => {
+          const name = sources[sourceType]?.menu
+          if (name && names[name]) this.$router.push({name, query:{id,title}})
+        }
+      }})
+    }
+  }
+  const companies = {
+    render(h) {
+      return h(CompanyList, {props:{role}, on:{
+        'open-company-policy': companyId => this.$router.push({name:'companyPolicies',query:{companyId}})
+      }})
+    }
+  }
+  const policy = source => ({
+    render(h) {
+      const {id,title,companyId} = this.$route.query
+      const key = this.$route.fullPath
+      if (id && title) return h(PolicyLanding,{key,props:{target:{sourceType:source,id,title}}})
+      return h(PolicyList,{key,props:{source,companyId:source==='companyPolicy' && typeof companyId==='string' ? companyId : ''}})
+    }
+  })
+  const views={dashboard,companies,companyPolicies:policy('companyPolicy'),
+    medicalPolicies:policy('insurancePolicy'),doctors:DoctorList,drugs:catalog,materials:catalog,
     locations:SaleLocationList,doctorLocations:DoctorLocationList,locationMap:SaleLocationList}
   const {router,menus}=createRouter({role,menus:Object.keys(names)},views)
   const store=new Vuex.Store({modules:{drug:drugStore,material:materialStore,marker:markerStore,location:locationStore}})
