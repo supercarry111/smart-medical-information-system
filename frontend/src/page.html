@@ -29,7 +29,7 @@
 <template v-else><td>{{r.pharmacyName}}</td><td>{{r.cityName}}</td><td>{{r.address}}</td><td>{{r.phone||'—'}}</td></template>
 <td v-if="!place||admin" class="actions"><button v-if="drug" @click="open(r,'查看')">详情</button>
 <button v-if="material" @click="expanded=expanded===r.id?null:r.id">{{expanded===r.id?'收起':'展开正文'}}</button>
-<button v-if="admin&&place" @click="toggle(r.id)">地图定位</button><button v-if="admin" @click="open(r)">编辑</button><button v-if="admin&&!place" class="danger" @click="remove(r)">删除</button></td></tr>
+<button v-if="admin&&place" @click="toggle(r.id)">地图定位</button><button v-if="admin" @click="open(r)">编辑</button><button v-if="admin" class="danger" @click="remove(r)">删除</button></td></tr>
 </template></tbody></table>
 </div>
 <div v-if="busy" role="status" class="empty">正在加载…</div>

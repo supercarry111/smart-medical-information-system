@@ -97,6 +97,27 @@ async function run(){
     console.log('doctor read + authenticated image + 6 denied writes OK')
     await btn('退出登录')
     await login('catalogtest',env.TEST_PASSWORD)
+    const created=await page.request.post(base+'api/sale-locations',{
+      headers:{Authorization:'Bearer '+await token()},
+      data:{pharmacyName:'联调网点',address:'测试路1号',cityCode:'210100',longitude:123.4,latitude:41.8}
+    })
+    assert.equal(created.status(),201)
+    const locationId=(await created.json()).id
+    await page.click('a[href="#locations"]')
+    await seen('联调网点')
+    await btn('删除')
+    await btn('取消')
+    assert.equal(query('SELECT COUNT(*) FROM sale_location'),'1')
+    await btn('删除')
+    const deleted=page.waitForResponse(r=>r.request().method()==='DELETE')
+    await btn('确认删除')
+    const result=await deleted
+    assert.equal(new URL(result.url()).pathname,'/api/sale-locations/'+locationId)
+    assert.equal(result.status(),204)
+    await page.locator('button.danger').waitFor({state:'hidden'})
+    assert.equal(query('SELECT COUNT(*) FROM sale_location'),'0')
+    assert.equal(query('SELECT COUNT(*) FROM required_material'),'1')
+    console.log('C05 cancel + delete + material preserved OK')
     for(const path of ['materials','drugs']){
       await page.click('a[href="#'+path+'"]')
       await btn('删除')

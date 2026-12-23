@@ -1,5 +1,6 @@
 import Vue from 'vue'
-import axios from 'axios'
+import {http, sessionKey, logout} from './api/request'
+import {saleLocationApi} from './api/saleLocation'
 import Pagination from 'element-ui/lib/pagination'
 import Message from 'element-ui/lib/message'
 import MessageBox from 'element-ui/lib/message-box'
@@ -10,23 +11,8 @@ import PointMap from './point-map'
 import template from './page.html?raw'
 
 Vue.use(Pagination)
-const http=axios.create({timeout:18000})
-const sessionKey='medical.accessToken'
-function logout(){
-  sessionStorage.removeItem(sessionKey)
-  location.reload()
-}
-http.interceptors.request.use(config=>{
-  const token=sessionStorage.getItem(sessionKey)
-  if(token && config.url!='/api/auth/login') config.headers.Authorization='Bearer '+token
-  return config
-})
-http.interceptors.response.use(r=>r,e=>{
-  if(e.response?.status===401 && sessionStorage.getItem(sessionKey)) logout()
-  return Promise.reject(e)
-})
 const api=catalogApi(http)
-const locationPath='/api/sale-locations'
+const locations=saleLocationApi(http)
 const routes=['drugs','materials','locations']
 const route=()=>routes.includes(location.hash.slice(1))?location.hash.slice(1):'drugs'
 const names={drugs:'药品管理',materials:'必备材料',locations:'销售地点'}
@@ -114,7 +100,7 @@ new Vue({
       try{
         const markers=this.place && this.map
           ? api.markers(params).then(r=>({points:r.data}),error=>({error})) : null
-        const {data}=this.place?await http.get(locationPath,{params}):await api[this.tab](params)
+        const {data}=this.place?await locations.page(params):await api[this.tab](params)
         if(v!==this.version)return
         if(!data.records.length && page>1)return this.load(Math.max(1,Math.ceil(data.total/10)))
         this.rows=data.records;this.total=data.total
@@ -144,7 +130,7 @@ new Vue({
       const v=this.version
       this.picking=false;this.issue='';this.uncertain=this.checking=this.invalid=false;this.resetImage()
       try{
-        if(row.id&&!this.material)row=(await (this.drug?api.drug(row.id):http.get(locationPath+'/'+row.id))).data
+        if(row.id&&!this.material)row=(await (this.drug?api.drug(row.id):locations.detail(row.id))).data
         if(v!==this.version)return
         if(this.drug && mode!=='查看'){
           const [companies,policies]=await Promise.all([options('companies'),options('insurance-policies')])
@@ -206,7 +192,7 @@ new Vue({
           const {pharmacyName,address,cityCode,phone,longitude,latitude}=f
           const body={pharmacyName:pharmacyName.trim(),address:address.trim(),cityCode,phone:phone?.trim()||null,
             longitude:+Number(longitude).toFixed(6),latitude:+Number(latitude).toFixed(6)}
-          await (f.id?http.put(locationPath+'/'+f.id,body):http.post(locationPath,body))
+          await (f.id?locations.update(f.id,body):locations.create(body))
         }else if(this.drug){
           const body={...f,price:Number(f.price)}
           await (f.id?api.editDrug(f.id,body,this.file):api.createDrug(body,this.file))
@@ -221,11 +207,15 @@ new Vue({
     async remove(row){
       try{
         const version=this.version,tab=this.tab
-        const name=row.drugName||row.title
+        const name=row.drugName||row.title||row.pharmacyName
         await MessageBox.confirm('确认删除「'+name+'」？删除后无法恢复。','删除'+this.noun,
           {confirmButtonText:'确认删除',cancelButtonText:'取消',type:'warning'})
         if(version!==this.version || route()!==tab)return
-        await (this.drug?api.deleteDrug(row.id):api.deleteMaterial(row.id))
+        if(!this.admin)return
+        if(tab==='locations')await locations.remove(row.id)
+        else if(tab==='drugs')await api.deleteDrug(row.id)
+        else if(tab==='materials')await api.deleteMaterial(row.id)
+        else return
         Message.success('已删除');this.load()
       }catch(e){if(typeof e!=='string')Message.error(e.response?err(e):'结果未知，请刷新核对')}
     }

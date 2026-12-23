@@ -1,0 +1,120 @@
+﻿仓库相对路径,负责人,状态,文件作用
+backend/pom.xml,刘畅,主线,聚合两个模块，统一构建顺序与依赖版本
+backend/medical-app/pom.xml,刘畅,主线,引入 medical-b，打包唯一可启动应用
+backend/medical-b/pom.xml,李添乐,主线,编译业务库，禁止反向依赖 medical-app
+backend/medical-app/src/main/resources/application.properties,刘畅,主线,数据库、端口、上传目录等环境变量映射
+backend/smoke.py,刘畅,主线,隔离库启动统一服务，回归全组接口
+frontend/package.json,李添乐,主线,锁定 Vue 2 兼容的路由、状态、组件编译及构建依赖
+frontend/package-lock.json,李添乐,主线,同步安装生成，组长统一解决版本冲突
+frontend/vite.config.js,李添乐,主线,配置 Vue 单文件组件、开发代理及构建路径
+frontend/index.html,刘畅,主线,挂载根组件，加载 main.js 和公开地图配置
+backend/统一后端.md,刘畅,主线,统一启动、建库、联验和故障定位说明
+backend/medical-b/README.md,李添乐,主线,说明业务库边界及隔离测试入口
+frontend/README.md,李添乐,主线,记录构建环境、路由约定、配置及验收入口
+backend/medical-app/src/main/java/medical/MedicalApplication.java,刘畅,主线,单一启动入口、数据源和 MyBatis 会话工厂，扫描 medical 下的 Mapper
+backend/medical-app/src/main/java/medical/ApiErrors.java,刘畅,主线,统一异常响应，保留 field 和 referenceType 等错误字段
+backend/medical-app/src/main/java/medical/identity/IdentityController.java,刘畅,主线,A01–08 登录、按角色返回菜单、医师增删改查与重置
+backend/medical-app/src/main/java/medical/identity/AccessPolicy.java,刘畅,主线,Spring Security 过滤链，验证签名令牌、账号版本与角色权限
+backend/medical-app/src/main/java/medical/identity/AdminBootstrap.java,刘畅,主线,空库初始化管理员，避免重复建号
+backend/medical-app/src/main/java/medical/identity/AuthService.java,刘畅,主线,校验账号并签发、解析有效期 1800 秒的现有签名令牌
+backend/medical-app/src/main/java/medical/identity/DoctorService.java,刘畅,主线,医师查重、引用拒删、停用账号、改密与旧令牌失效
+backend/medical-app/src/main/java/medical/location/LocationController.java,林岳韬,主线,C01–05；同文件保留 LocationForm 与 LocationService，JdbcTemplate 查询和写入
+backend/medical-app/src/main/java/medical/company/CompanyController.java,孙智攀,主线,D01–04；同文件保留公司服务与表单，处理唯一冲突及引用拒删
+backend/medical-app/src/main/java/medical/dashboard/DashboardController.java,孙智攀,主线,D05；同文件保留统计服务和快照，缓存降级与 503 处理
+backend/medical-app/src/main/java/medical/policy/PolicyController.java,尤天朗,主线,E01–11；城市及两类政策查询、维护、日期和比例校验，城市不开放修改
+backend/medical-b/src/main/java/medical/catalog/CatalogController.java,李添乐,主线,B01–10 药品、独立材料和管理员点位；B03、B04 接收药品与可选图片，协调事务
+backend/medical-b/src/main/java/medical/catalog/CatalogMapper.java,李添乐,主线,MyBatis 注解 SQL，药品、材料读写及 B10 全量筛选。与 C01 核对城市及名称或地址条件
+backend/medical-b/src/main/java/medical/catalog/DrugImages.java,李添乐,主线,JPG/PNG、5 MiB、2400 万像素校验，失败保留旧图，提交成功清理无引用图片
+backend/medical-b/src/main/java/medical/catalog/ImageController.java,李添乐,主线,读取受保护的药品图片，校验文件名；沿用统一鉴权，独立于 39 项业务接口
+frontend/src/main.js,刘畅,主线,保留现有启动和页面状态；各页迁入后逐步接入路由、状态、统一请求
+frontend/src/App.vue,刘畅,拟增,目标根组件与路由出口，登录页和主布局分开
+frontend/src/router/index.js,林岳韬,拟增,依据 A02 注册权限路由，守卫直达链接，保留原有书签
+frontend/src/store/index.js,刘畅,拟增,按需注册各业务模块。切换账号清空用户、筛选、点位、快照和在途请求状态
+frontend/src/store/modules/user.js,刘畅,拟增,管理凭证和菜单，刷新恢复、401 清理
+frontend/src/api/request.js,刘畅,主线,统一 Axios、Bearer、超时和 401 清理。其他失败保留服务端状态及错误字段
+frontend/src/api/identity.js,刘畅,拟增,A01–08 登录、菜单、医师与重置请求
+frontend/src/components/Pagination.vue,李添乐,拟增,统一分页、页大小和条件改变后的回首页行为
+frontend/src/components/ConfirmDialog.vue,李添乐,拟增,危险操作二次确认，取消不触发写请求
+frontend/src/style.css,尤天朗,主线,公共浅色主题、表格、表单与响应式布局
+frontend/src/views/identity/Login.vue,刘畅,拟增,01 登录与按角色跳转
+frontend/src/views/identity/DoctorList.vue,刘畅,拟增,02 医师筛选、详情、删除、重置和面板跳转条件
+frontend/src/views/identity/DoctorForm.vue,刘畅,拟增,02 新增与编辑，使用表单副本
+frontend/src/views/identity/ResetPasswordDialog.vue,刘畅,拟增,02 重置确认与失败反馈
+frontend/src/page.html,刘畅,主线,当前页面模板，未迁移功能继续使用，迁出页面关闭旧入口
+frontend/src/api/catalog.js,李添乐,主线,B01–10 药品、材料、点位请求，保持原导出，注入统一客户端
+frontend/src/views/catalog/DrugList.vue,李添乐,拟增,03 药品检索、分页、查看与管理员删除
+frontend/src/views/catalog/DrugDetail.vue,李添乐,拟增,03 详情和图片，只读角色复用
+frontend/src/views/catalog/DrugForm.vue,李添乐,拟增,04 药品新增、编辑、关联选择和保存
+frontend/src/views/catalog/DrugImageUpload.vue,李添乐,拟增,04 预览、文件限制、替换失败恢复原图
+frontend/src/views/catalog/MaterialList.vue,李添乐,拟增,05 标题检索、展开全文和删除确认
+frontend/src/views/catalog/MaterialForm.vue,李添乐,拟增,05 独立材料新增与编辑
+frontend/src/views/location/SaleLocationMap.vue,李添乐,拟增,06B 渲染 B10、聚合、选点和异常回退
+frontend/src/point-map.js,李添乐,主线,高德加载、地图实例、监听释放及坐标转换边界
+frontend/src/api/saleLocation.js,林岳韬,主线,C01–05 网点请求，由 main.js 注入统一客户端。B10 归 catalog.js
+frontend/src/store/modules/location.js,林岳韬,拟增,维护共享筛选、页码、选中编号和请求序号
+frontend/src/views/location/SaleLocationList.vue,林岳韬,拟增,06A 管理员列表和地图父页，统一刷新与失败回退
+frontend/src/views/location/SaleLocationForm.vue,林岳韬,拟增,06A 维护副本，选点回填，确认后调用 C03 或 C04
+frontend/src/views/location/DoctorLocationList.vue,林岳韬,拟增,07 医师四字段查询，不加载地图或调用 C02
+frontend/src/api/company.js,孙智攀,拟增,D01–04 公司查询、维护及药品关联选择
+frontend/src/api/dashboard.js,孙智攀,拟增,D05 获取面板快照，区分延迟与不可用
+frontend/src/views/company/CompanyList.vue,孙智攀,拟增,08 查询、删除和跳转 11，医师只读
+frontend/src/views/company/CompanyForm.vue,孙智攀,拟增,08 新增、编辑及重复提示
+frontend/src/views/dashboard/Dashboard.vue,孙智攀,拟增,09 数量卡、资讯前五条、延迟与重试
+frontend/src/views/dashboard/TitleChart.vue,孙智攀,拟增,09 职称柱图，点击传筛选条件到 02
+frontend/src/views/dashboard/DepartmentChart.vue,孙智攀,拟增,09 科室占比与空数据处理
+frontend/src/api/policy.js,尤天朗,拟增,E01–11 城市及两类政策请求，供药品和网点选择器复用
+frontend/src/views/policy/CityList.vue,尤天朗,拟增,10 城市查询、新增弹窗、引用拒删
+frontend/src/views/policy/CompanyPolicyList.vue,尤天朗,拟增,11 接收公司筛选，分类查询和正文展开
+frontend/src/views/policy/CompanyPolicyForm.vue,尤天朗,拟增,11 公司政策新增、修改及日期校验
+frontend/src/views/policy/InsurancePolicyList.vue,尤天朗,拟增,12 按城市和类别查询，展开正文，分列两种日期
+frontend/src/views/policy/InsurancePolicyForm.vue,尤天朗,拟增,12 医保比例、城市、日期及保存校验
+backend/medical-b/src/test/java/medical/catalog/CatalogTest.java,李添乐,主线,药品、材料和图片边界回归
+backend/medical-b/src/test/java/medical/catalog/LocalCatalogServer.java,李添乐,主线,仅独立调试，禁止作为统一启动入口
+backend/medical-b/src/test/java/medical/catalog/LocalReferences.java,李添乐,主线,仅测试关联数据，不参与生产验收
+backend/medical-b/src/test/resources/seed.sql,李添乐,主线,模块隔离测试样本
+backend/medical-app/src/test/java/medical/identity/IdentityTest.java,刘畅,拟增,登录、越权、重置与引用拒删
+backend/medical-app/src/test/java/medical/location/LocationTest.java,林岳韬,拟增,C01 对 B10、跨城编辑、医师投影及拒删
+backend/medical-app/src/test/java/medical/company/CompanyTest.java,孙智攀,拟增,公司重复及引用冲突
+backend/medical-app/src/test/java/medical/dashboard/DashboardTest.java,孙智攀,拟增,同快照、超时降级与 503
+backend/medical-app/src/test/java/medical/policy/PolicyTest.java,尤天朗,拟增,城市引用、分类、日期及比例
+frontend/integration.py,李添乐,主线,保留原模块集成入口，仅隔离使用
+frontend/local.mjs,李添乐,主线,保留本地调试服务，禁止用于正式部署
+frontend/tests/catalog.cjs,李添乐,主线,药品与材料页面交互
+frontend/tests/map-visible.cjs,李添乐,主线,地图可见性检查
+frontend/tests/navigation.cjs,李添乐,主线,原页面导航回归
+frontend/tests/upload.cjs,李添乐,主线,图片上传边界及失败保留
+frontend/tests/unified.py,李添乐,主线,统一服务隔离环境编排
+frontend/tests/unified.cjs,李添乐,主线,B 组真实登录页面流程与权限
+frontend/tests/shenyang.cjs,李添乐,主线,沈阳百点地图冷启动与预热分开计时
+frontend/tests/identity.cjs,刘畅,拟增,登录、动态菜单及凭证失效
+frontend/tests/location.cjs,林岳韬,拟增,网点跨页、回填、取消与失败回退
+frontend/tests/company-dashboard.cjs,孙智攀,拟增,公司维护与面板联动
+frontend/tests/policy.cjs,尤天朗,拟增,两类政策筛选、展开及城市引用
+frontend/src/layout/index.vue,林岳韬,拟增,统一主布局，承载主导航、顶栏与页面出口
+frontend/src/layout/components/PageHeader.vue,林岳韬,拟增,展示当前角色与退出入口，A02 不返回姓名，退出后清理会话
+frontend/src/layout/components/PageSider.vue,林岳韬,拟增,根据 A02 菜单标识和本地白名单生成导航
+frontend/src/utils/validator.js,尤天朗,拟增,表单通用校验，与服务端校验配合
+frontend/src/utils/routeParse.js,林岳韬,拟增,将菜单标识映射到本地路由，不动态执行外部组件名
+frontend/src/store/getters.js,孙智攀,拟增,汇总会话、角色、菜单和业务选择器
+frontend/src/store/modules/doctor.js,刘畅,拟增,医师筛选、分页与面板带入条件
+frontend/src/store/modules/drug.js,李添乐,拟增,药品筛选、详情、分页与保存后刷新
+frontend/src/store/modules/material.js,李添乐,拟增,独立管理材料标题、正文展开和分页
+frontend/src/store/modules/marker.js,李添乐,拟增,仅管理员请求 B10。复用 location 城市和关键词，不传页码，丢弃过期响应
+frontend/src/store/modules/company.js,孙智攀,拟增,管理公司检索、选择和写入后刷新
+frontend/src/store/modules/dashboard.js,孙智攀,拟增,面板快照、延迟标记及不可用状态
+frontend/src/store/modules/city.js,尤天朗,拟增,城市列表与选项缓存，保留代码前导零
+frontend/src/store/modules/companyPolicy.js,尤天朗,拟增,公司主键与分类筛选、正文展开
+frontend/src/store/modules/insurancePolicy.js,尤天朗,拟增,医保城市与类别交集、日期与翻页
+frontend/src/style/reset.css,尤天朗,拟增,全局基础样式，由 style.css 统一引入
+backend/medical-app/src/test/java/medical/README.md,刘畅,主线,统一测试包、命名和隔离约定
+frontend/src/components/README.md,李添乐,主线,公共组件复用边界
+frontend/src/router/README.md,林岳韬,主线,菜单权限、哈希地址及入口兼容
+frontend/src/store/modules/README.md,林岳韬,主线,列表、地图筛选及过期请求处理规则
+frontend/src/views/README.md,刘畅,主线,六个业务目录及页面归属索引
+frontend/src/views/identity/.gitkeep,刘畅,主线,登录与医师目录占位
+frontend/src/views/catalog/.gitkeep,李添乐,主线,药品与材料目录占位
+frontend/src/views/location/.gitkeep,林岳韬,主线,网点及地图共享目录占位
+frontend/src/views/company/.gitkeep,孙智攀,主线,公司目录占位
+frontend/src/views/dashboard/.gitkeep,孙智攀,主线,面板目录占位
+frontend/src/views/policy/.gitkeep,尤天朗,主线,城市和政策目录占位
+frontend/tests/location-api.test.mjs,林岳韬,主线,网点请求封装、参数及长编号测试
