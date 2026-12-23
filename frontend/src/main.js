@@ -1,3 +1,4 @@
+import DoctorList from './views/identity/DoctorList.vue'
 import App from './App.vue'
 import Vue from 'vue'
 import {http, logout} from './api/request'
@@ -17,9 +18,9 @@ Vue.use(Pagination)
 
 const api=catalogApi(http)
 const locations=saleLocationApi(http)
-const routes=['drugs','materials','locations']
-const route=()=>routes.includes(location.hash.slice(1))?location.hash.slice(1):'drugs'
-const names={drugs:'药品管理',materials:'必备材料',locations:'销售地点'}
+const routes=['doctors','drugs','materials','locations']
+const route=()=>routes.includes(location.hash.slice(1).split('?')[0])?location.hash.slice(1).split('?')[0]:'drugs'
+const names={doctors:'医师管理',drugs:'药品管理',materials:'必备材料',locations:'销售地点'}
 const err=e=>e.response?.data?.message || ({401:'登录已失效',403:'没有操作权限',404:'记录不存在',409:'记录仍被引用'}[e.response?.status]||'服务暂不可用，请稍后重试')
 async function options(path){
   const all=[]
@@ -35,8 +36,8 @@ new Vue({
 
 function mount(role,names){
 new Vue({
-  el:'#app',template,components:{PointMap},
-  data:()=>({names,tab:route(),admin:role==='ADMIN',draft:'',keyword:'',cityCode:'',
+  el:'#app',template,components:{PointMap,DoctorList},
+  data:()=>({names,initialTitle:'',tab:names[route()]?route():'drugs',admin:role==='ADMIN',draft:'',keyword:'',cityCode:'',
     page:1,total:0,rows:[],busy:false,problem:'',notice:'',version:0,expanded:null,
     companies:[],policies:[],cities:[],map:false,focusId:null,picking:false,points:[],
     refusal:'',deleting:false,originalCity:'',form:{},mode:'',file:null,checking:false,invalid:false,preview:'',zoomed:false,saving:false,issue:'',uncertain:false}),
@@ -55,6 +56,13 @@ new Vue({
       if(this.saving || this.$refs.modal.open){history.replaceState(null,'','#'+this.tab);return}
       this.rows=[];this.total=0;this.points=[]
       this.tab=names[route()]?route():'drugs'
+      if(this.tab==='doctors'){
+        this.version++
+        this.busy=false
+        this.map=false
+        this.initialTitle=new URLSearchParams(location.hash.split('?')[1]||'').get('title')||''
+        return
+      }
       this.map=this.place&&this.admin
       this.notice=this.keyword=this.draft=this.cityCode=''
       this.expanded=null

@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
 body{margin:0;background:#f1f5fa;color:#18314f;font:15px/1.6 "Microsoft YaHei",sans-serif}
-header{background:#153354;color:white}
+.shell>header{background:#194f3d;color:white}
 .bar,main{width:min(1190px,94%);margin:auto}
 .bar,.line,.tools,.end,nav{display:flex;align-items:center;gap:12px}
 .bar,.line{justify-content:space-between}
@@ -74,3 +74,6 @@ dialog img.zoomed{max-height:65vh;width:100%;cursor:zoom-out}
 .location-hint{margin:14px 0 0;padding:10px 12px;background:#edf6ff;color:#235783;border-radius:6px;font-size:14px}
 
 .bar button{background:#fff;color:#185b83}
+
+.doctor-list label {display:block;margin:0 0 5px}
+.doctor-list .req {margin-left:3px}
