@@ -1,0 +1,111 @@
+const { chromium } = require('playwright')
+const assert = require('node:assert/strict')
+const { mkdirSync } = require('node:fs')
+const env = process.env
+const output = env.LOCATION_SHOTS
+async function run(){
+  const vite = await import('vite')
+  const server = await vite.createServer({server:{host:'127.0.0.1',port:0}})
+  await server.listen()
+  const browser = await chromium.launch({channel:'msedge'})
+  try {
+    const page = await browser.newPage({viewport:{width:1440,height:1080}})
+    page.setDefaultTimeout(7500)
+    page.on('pageerror',e=>console.log(e.message))
+    const btn = name => page.getByRole('button',{name,exact:true})
+    const input = name => page.locator('[name="'+name+'"]')
+    const row = text => page.locator('tbody tr').filter({hasText:text})
+    const ready = () => page.locator('.shell:not([aria-busy=true]) tbody tr').first().waitFor()
+    const city = page.locator('select[aria-label="城市"]')
+    const events = []
+    page.on('response', r => {
+      if(r.url().includes('/api/sale-locations'))events.push([r.request().method(), r.status(),r.url()])
+    })
+    const shot = async name => {
+      if(!output)return
+      mkdirSync(output,{recursive:true})
+      await page.mouse.move(1,1)
+      await page.waitForTimeout(450)
+      await page.locator('.el-message').first().waitFor({state:'hidden'})
+      await page.screenshot({path:output+'/'+name+'.png',animations:'disabled',fullPage:true})
+    }
+    async function login(user,password){
+      await input('username').fill(user)
+      await input('password').fill(password)
+      await btn('登录').click()
+      await ready()
+      if(user==='locadmin' && await page.locator('.warn').count())await shot('06A-fallback')
+      await city.selectOption('330100')
+      await row('清和药店 11 店').waitFor()
+      await ready()
+    }
+    const edit = page.locator('dialog[open]')
+    const fill = async obj => {
+      for(const [name,v] of Object.entries(obj))await input(name).fill(v)
+    }
+    const save = async () => {
+      await btn('保存').click()
+      await edit.waitFor({state:'hidden'})
+      await ready()
+    }
+    await page.goto(server.resolvedUrls.local[0]+'#locations')
+    await login('locadmin',env.TEST_PASSWORD)
+    assert.equal(await page.locator('tbody tr').count(),10)
+    await shot('06A-list')
+    await btn('＋ 新增网点').click()
+    await fill({pharmacyName:'清和药店 城东店',address:'示例路 21 号',phone:'0571-00000021',longitude:'180.0000001',latitude:'30.238765'})
+    await btn('保存').click()
+    await edit.locator('[role=alert]').waitFor()
+    assert(!events.some(e=>e[0]==='POST'))
+    await fill({longitude:'120.178901'})
+    assert.equal(await edit.locator('[role=alert]').count(),0)
+    await shot('06A-add')
+    await save()
+    const created=row('清和药店 城东店')
+    await created.getByText('编辑').click()
+    await input('cityCode').selectOption('330200')
+    await fill({address:'滨江路 10 号',phone:'',longitude:'121.52',latitude:'29.85'})
+    await shot('06A-move')
+    await save()
+    assert.equal(await created.count(),0)
+    await city.selectOption('330200')
+    await created.waitFor()
+    assert.equal(await page.locator('tbody tr').count(),2)
+    assert.equal(await created.locator('td').nth(4).innerText(),'—')
+    await created.getByText('删除').click()
+    await shot('06A-confirm')
+    await btn('取消').click()
+    assert(!events.some(e=>e[0]==='DELETE'))
+    await created.getByText('删除').click()
+    await btn('确认删除').click()
+    await created.waitFor({state:'hidden'})
+    await city.selectOption('330100')
+    await row('清和药店 11 店').waitFor()
+    await page.locator('.btn-next').click()
+    const first=row('清和药店 1 店')
+    await first.getByText('删除').click()
+    await btn('确认删除').click()
+    await page.getByText(/已有销售记录/).waitFor()
+    assert.equal(await first.count(),1)
+    assert.deepEqual(events.filter(e=>e[0]==='DELETE').map(e=>e[1]),[204,409])
+    await shot('06A-refused')
+    await btn('退出登录').click()
+    await input('username').waitFor()
+    events.length=0
+    await login(env.TEST_DOCTOR,env.TEST_PW)
+    assert.deepEqual(await page.locator('th').allTextContents(),['药店名称','城市','详细地址','电话'])
+    assert.equal(await page.getByRole('button',{name:/新增|地图|删除|编辑/}).count(),0)
+    assert(!events.some(e=>e[2].includes('/markers')))
+    await shot('07-doctor')
+    await page.locator('input[type=search]').fill('不存在BC')
+    await btn('查询').click()
+    await page.getByText(/没有找到匹配记录/).waitFor()
+    await shot('07-empty')
+    console.log('UI PASS: create, edit, move, clear phone, cancel, 204, 409, doctor, empty')
+  } catch(e){
+    const current=browser.contexts()[0]?.pages()[0]
+    if(current) console.log((await current.locator('body').innerText()).slice(0,360))
+    throw e
+  } finally { await browser.close(); await server.close() }
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

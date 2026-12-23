@@ -9,11 +9,12 @@
 <input type="search" v-model="draft" :placeholder="drug?'按药品名称搜索':material?'按材料标题搜索':'按药店名称或地址搜索'">
 <button class="primary">查询</button><button type="button" @click="clear">清空</button>
 <button type="button" class="right" v-if="place&&admin" @click="toggle">{{map?'切换列表':'地图展示'}}</button></form>
+<p class="warn" role="alert" v-if="place && refusal">{{refusal}}</p>
 <p class="warn" v-if="notice">{{notice}}</p>
 <div v-if="problem" class="empty">{{problem}} <button @click="load()">重试</button></div>
 <template v-else-if="map">
 <div class="line strip"><span>{{picking?'请点击地图空白位置取点':'高德地图 · 数字展开附近药店，单点编辑'}}　{{points.length}} 个点位</span><button @click="picking=!picking">{{picking?'取消选点':'选点新增'}}</button></div>
-<point-map :focus-id="focusId" :points="points" :picking="picking" @failed="fallback" @edit="open" @pick="open"/>
+<point-map :focus-id="focusId" :points="points" :picking="picking" @failed="fallback" @edit="open" @pick="open"></point-map>
 </template>
 <div v-else class="scroll">
 <table><thead><tr>
@@ -26,19 +27,19 @@
 <tr :key="r.id||index"><td v-if="!place||admin">{{r.id}}</td>
 <template v-if="drug"><td><b>{{r.drugName}}</b></td><td>{{r.specification}}</td><td>{{Number(r.price).toFixed(2)}}</td><td>{{r.companyName}}</td><td>{{r.insurancePolicyName}}</td></template>
 <template v-else-if="material"><td><b>{{r.title}}</b></td><td><div class="body" :class="{fold:expanded!==r.id}">{{r.content}}</div></td></template>
-<template v-else><td>{{r.pharmacyName}}</td><td>{{r.cityName}}</td><td>{{r.address}}</td><td>{{r.phone||'—'}}</td></template>
+<template v-else><td>{{r.pharmacyName}}</td><td>{{r.cityName}}</td><td>{{r.address}}</td><td>{{r.phone || (admin?'—':'')}}</td></template>
 <td v-if="!place||admin" class="actions"><button v-if="drug" @click="open(r,'查看')">详情</button>
 <button v-if="material" @click="expanded=expanded===r.id?null:r.id">{{expanded===r.id?'收起':'展开正文'}}</button>
-<button v-if="admin&&place" @click="toggle(r.id)">地图定位</button><button v-if="admin" @click="open(r)">编辑</button><button v-if="admin" class="danger" @click="remove(r)">删除</button></td></tr>
+<button v-if="admin&&place" @click="toggle(r.id)">地图定位</button><button v-if="admin" :disabled="deleting" @click="open(r)">编辑</button><button v-if="admin" :disabled="deleting" class="danger" @click="remove(r)">删除</button></td></tr>
 </template></tbody></table>
 </div>
 <div v-if="busy" role="status" class="empty">正在加载…</div>
 <div v-else-if="!total&&!problem" class="empty">没有找到匹配记录，试试更短的关键词或清空筛选</div>
 <footer v-if="!map&&!problem" class="line"><span>共 {{total}} 条</span>
-<el-pagination background layout="prev,pager,next" :current-page="page" :page-size="10" :total="total" @current-change="load"/></footer>
+<el-pagination background layout="prev,pager,next" :current-page="page" :page-size="10" :total="total" @current-change="load"></el-pagination></footer>
 </section></main>
 <dialog ref="modal" @cancel.prevent="close">
-<form v-if="mode" @submit.prevent="save">
+<form v-if="mode" @input="clearLocationIssue" @submit.prevent="save">
 <div class="line"><h2>{{mode}}{{noun}}</h2><button type="button" @click="close" aria-label="关闭">×</button></div>
 <fieldset :disabled="saving||view">
 <template v-if="drug">
@@ -55,11 +56,7 @@
 <label>材料正文<textarea name="content" rows="9" required maxlength="4000" v-model="form.content"></textarea>{{(form.content||'').length}} / 4000</label>
 </template>
 <template v-else>
-<label>药店名称<input name="pharmacyName" v-model.trim="form.pharmacyName" maxlength="100" required></label>
-<div class="pair"><label>所属城市<select name="cityCode" required v-model="form.cityCode"><option v-for="c in cities" :value="c.cityCode">{{c.cityName}}</option></select></label>
-<label>电话（选填）<input v-model.trim="form.phone" maxlength="32"></label></div>
-<label>详细地址<input name="address" v-model.trim="form.address" required maxlength="255"></label>
-<div class="pair"><label>经度 · GCJ-02<input name="longitude" required v-model.trim="form.longitude"></label><label>纬度 · GCJ-02<input name="latitude" required v-model.trim="form.latitude"></label></div>
+<!-- location-form -->
 </template>
 </fieldset>
 <p class="warn" v-if="issue" role="alert">{{issue}}</p>

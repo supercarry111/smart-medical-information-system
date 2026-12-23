@@ -75,3 +75,7 @@ dialog img.zoomed{max-height:65vh;width:100%;cursor:zoom-out}
 #login h1{margin:12px 0 24px}
 #login p{color:#ae3030;min-height:20px}
 #login button{width:100%}
+
+.location-hint{margin:14px 0 0;padding:10px 12px;background:#edf6ff;color:#235783;border-radius:6px;font-size:14px}
+
+.bar button{background:#fff;color:#185b83}

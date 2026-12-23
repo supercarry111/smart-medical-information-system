@@ -1,5 +1,8 @@
 package medical.policy;
 
+import medical.policy.dto.CityForm;
+import medical.policy.param.CityParam;
+import medical.policy.service.CityService;
 import java.time.LocalDate;
 import java.math.BigDecimal;
 import java.util.*;
@@ -14,17 +17,29 @@ import org.springframework.transaction.annotation.Transactional;
 @RequestMapping("/api")
 public class PolicyController {
     private final PolicyService service;
-    public PolicyController(PolicyService service){this.service=service;}
-    @GetMapping("/{type:cities|company-policies|insurance-policies}")
+    private final CityService cities;
+
+    public PolicyController(PolicyService service, CityService cities) {
+        this.service = service;
+        this.cities = cities;
+    }
+
+    @GetMapping("/cities")
+    public Map<String,Object> cities(@RequestParam(defaultValue="") String keyword,
+            @RequestParam(defaultValue="1") int page, @RequestParam(defaultValue="10") int pageSize) {
+        return cities.page(new CityParam(keyword, page, pageSize));
+    }
+
+    @GetMapping("/{type:company-policies|insurance-policies}")
     public Map<String,Object> page(@PathVariable String type,@RequestParam(defaultValue="") String keyword,
         @RequestParam(defaultValue="") String companyId,@RequestParam(defaultValue="") String category,
         @RequestParam(defaultValue="1") int page,@RequestParam(defaultValue="10") int pageSize){
         return service.page(type,keyword.strip(),companyId,category,page,pageSize);
     }
     @PostMapping("/cities") @ResponseStatus(HttpStatus.CREATED)
-    public Map<String,String> city(@RequestBody CityForm form){return service.city(form);}
+    public Map<String,String> city(@RequestBody CityForm form){return cities.create(form);}
     @DeleteMapping("/cities/{code}") @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void removeCity(@PathVariable String code){service.removeCity(code);}
+    public void removeCity(@PathVariable String code){cities.delete(code);}
 
     @PostMapping("/{type:company-policies|insurance-policies}") @ResponseStatus(HttpStatus.CREATED)
     public Map<String,Object> add(@PathVariable String type,@RequestBody PolicyForm form){return service.save(type,null,form);}
@@ -33,7 +48,6 @@ public class PolicyController {
     @DeleteMapping("/{type:company-policies|insurance-policies}/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable String type,@PathVariable long id){service.delete(type,id);}
 }
-record CityForm(String cityCode,String cityName,String remark){}
 record PolicyForm(String title,String message,String category,LocalDate publishDate,String companyId,
                   String cityCode,BigDecimal reimbursementRate,LocalDate effectiveDate){}
 
@@ -41,7 +55,6 @@ record PolicyForm(String title,String message,String category,LocalDate publishD
 class PolicyService {
     private final JdbcTemplate db;
     PolicyService(JdbcTemplate db){this.db=db;}
-    private static final String CITY="c.city_code cityCode,c.city_name cityName,c.remark";
     private static final String COMMON="CAST(p.id AS CHAR) id,p.title,p.message,p.category,DATE_FORMAT(p.publish_date,'%Y-%m-%d') publishDate,";
     private static final String COMPANY=COMMON+"CAST(p.company_id AS CHAR) companyId,c.company_name companyName";
     private static final String MED=COMMON+"c.city_code cityCode,c.city_name cityName,p.reimbursement_rate reimbursementRate,DATE_FORMAT(p.effective_date,'%Y-%m-%d') effectiveDate";
@@ -64,50 +77,27 @@ class PolicyService {
         check(page>0 && size>0 && size<=100,"分页参数不正确");
         List<Object> args=new ArrayList<>();
         String fields,from,order;
-        if(type.equals("cities")){
-            fields=CITY;from=" FROM city c WHERE (LOCATE(?,c.city_name)>0 OR LOCATE(?,c.city_code)>0)";
-            order="c.city_id DESC";Collections.addAll(args,k,k);
-        }else{
-            boolean cp=type.equals("company-policies");
-            fields=cp?COMPANY:MED;order="p.publish_date DESC,p.id DESC";
-            from=(cp?CP:MP)+"WHERE (LOCATE(?,p.title)>0 OR LOCATE(?,p.message)>0";
+        boolean cp=type.equals("company-policies");
+        fields=cp?COMPANY:MED;order="p.publish_date DESC,p.id DESC";
+        from=(cp?CP:MP)+"WHERE (LOCATE(?,p.title)>0 OR LOCATE(?,p.message)>0";
+        Collections.addAll(args,k,k);
+        if(!cp){
+            from+=" OR LOCATE(?,c.city_code)>0 OR LOCATE(?,c.city_name)>0";
             Collections.addAll(args,k,k);
-            if(!cp){
-                from+=" OR LOCATE(?,c.city_code)>0 OR LOCATE(?,c.city_name)>0";
-                Collections.addAll(args,k,k);
-            }
-            from+=")";
-            if(cp && !company.isEmpty()){
-                check(company.matches("[1-9][0-9]{0,18}"),"公司编号无效");
-                from+=" AND p.company_id=?";args.add(company);
-            }
-            if(!category.isEmpty()){
-                check((cp?CATEGORIES:INSURANCE).contains(category),"分类无效");
-                from+=" AND p.category=?";args.add(category);
-            }
+        }
+        from+=")";
+        if(cp && !company.isEmpty()){
+            check(company.matches("[1-9][0-9]{0,18}"),"公司编号无效");
+            from+=" AND p.company_id=?";args.add(company);
+        }
+        if(!category.isEmpty()){
+            check((cp?CATEGORIES:INSURANCE).contains(category),"分类无效");
+            from+=" AND p.category=?";args.add(category);
         }
         var total=db.queryForObject("SELECT COUNT(*)"+from,Long.class,args.toArray());
         Collections.addAll(args,size,(page-1L)*size);
         var rows=db.queryForList("SELECT "+fields+from+" ORDER BY "+order+" LIMIT ? OFFSET ?",args.toArray());
         return Map.of("total",total,"records",rows);
-    }
-    public Map<String,String> city(CityForm city){
-        check(code(city.cityCode()) && valid(city.cityName(),80) && (city.remark()==null || city.remark().length()<=255),"城市字段无效");
-        db.update("INSERT INTO city(city_code,city_name,remark) VALUES(?,?,?)",city.cityCode(),city.cityName().strip(),city.remark());
-        return Map.of("cityCode",city.cityCode());
-    }
-    @Transactional
-    public void removeCity(String key){
-        check(code(key),"城市代码无效");
-        var rows=db.queryForList("SELECT city_id FROM city WHERE city_code=? FOR UPDATE",Long.class,key);
-        found(!rows.isEmpty());
-        for(String table:List.of("doctor","sale_location","medical_policy")){
-            boolean policy=table.equals("medical_policy");
-            if(db.queryForObject("SELECT EXISTS(SELECT 1 FROM "+table+" WHERE "+(policy?"city_id":"city_code")+"=?)",
-                    Boolean.class,policy?rows.get(0):key))
-                throw new ResponseStatusException(HttpStatus.CONFLICT,"城市仍被引用："+table);
-        }
-        db.update("DELETE FROM city WHERE city_code=?",key);
     }
     @Transactional
     public Map<String,Object> save(String type,Long id,PolicyForm f){

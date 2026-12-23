@@ -9,7 +9,9 @@ import 'element-ui/lib/theme-chalk/index.css'
 import './style.css'
 import {catalogApi} from './api/catalog'
 import PointMap from './point-map'
-import template from './page.html?raw'
+import locationForm from './views/location/form.html?raw'
+import shell from './page.html?raw'
+const template=shell.replace('<!-- location-form -->',locationForm)
 
 Vue.use(Pagination)
 const identity=identityApi(http)
@@ -42,6 +44,12 @@ async function start(){
   if(sessionStorage.getItem(sessionKey)){
     try{return await enter()}catch(e){sessionStorage.removeItem(sessionKey)}
   }
+  function loginFailed(status){
+    sessionStorage.removeItem(sessionKey)
+    login.elements.password.value=''
+    hint.textContent=status===401?'账号或密码错误，请重试':'登录失败，请检查服务或账号权限'
+    submit.disabled=false
+  }
   login.hidden=false
   login.onsubmit=async event=>{
     event.preventDefault()
@@ -52,14 +60,11 @@ async function start(){
       const {data}=await identity.login({
         username:login.elements.username.value.trim(), password:login.elements.password.value
       })
-      if(!data.accessToken)throw Error()
+      if(!data?.accessToken)return loginFailed()
       sessionStorage.setItem(sessionKey,data.accessToken)
       await enter()
     }catch(e){
-      sessionStorage.removeItem(sessionKey)
-      login.elements.password.value=''
-      hint.textContent=e.response?.status===401?'账号或密码错误，请重试':'登录失败，请检查服务或账号权限'
-      submit.disabled=false
+      loginFailed(e.response?.status)
     }
   }
 }
@@ -70,7 +75,7 @@ new Vue({
   data:()=>({names,tab:route(),admin:role==='ADMIN',draft:'',keyword:'',cityCode:'',
     page:1,total:0,rows:[],busy:false,problem:'',notice:'',version:0,expanded:null,
     companies:[],policies:[],cities:[],map:false,focusId:null,picking:false,points:[],
-    form:{},mode:'',file:null,checking:false,invalid:false,preview:'',zoomed:false,saving:false,issue:'',uncertain:false}),
+    refusal:'',deleting:false,originalCity:'',form:{},mode:'',file:null,checking:false,invalid:false,preview:'',zoomed:false,saving:false,issue:'',uncertain:false}),
   computed:{
     drug(){return this.tab==='drugs'}, material(){return this.tab==='materials'},
     place(){return this.tab==='locations'}, noun(){return this.drug?'药品':this.material?'材料':'网点'},
@@ -92,11 +97,11 @@ new Vue({
       this.load(1)
       if(this.place)try{this.cities=await options('cities')}catch(e){Message.error(err(e))}
     },
-    search(){this.keyword=this.draft.trim();this.load(1)},
+    search(){if(this.place)this.notice='';this.keyword=this.draft.trim();this.load(1)},
     clear(){this.cityCode=this.draft='';this.search()},
     async load(page=this.page){
       const v=++this.version
-      this.focusId=null;this.page=page;this.busy=true;this.problem='';this.expanded=null;this.picking=false
+      this.refusal='';this.focusId=null;this.page=page;this.busy=true;this.problem='';this.expanded=null;this.picking=false
       const params={page,pageSize:10,keyword:this.keyword}
       if(this.place)params.cityCode=this.cityCode
       try{
@@ -127,6 +132,9 @@ new Vue({
       if(this.preview)URL.revokeObjectURL(this.preview)
       this.preview='';this.zoomed=false;this.file=null;this.imageAttempt=null
     },
+    clearLocationIssue(){
+      if(this.place && !this.uncertain)this.issue=''
+    },
     async open(row={},mode='编辑'){
       if(this.$refs.modal.open || this.saving)return
       const v=this.version
@@ -147,6 +155,7 @@ new Vue({
           }catch{this.issue='原图暂不可用，未选新图将保留原路径。'}
         }
         if(v!==this.version || this.$refs.modal.open)return
+        this.originalCity=row.cityCode||'';this.refusal=''
         this.form={cityCode:this.cityCode,...row};this.mode=row.id?mode:'新增'
         await this.$nextTick();this.$refs.modal.showModal()
       }catch(e){Message.error(err(e))}
@@ -162,19 +171,22 @@ new Vue({
         input.value='';this.issue='请选择不超过 5 MiB 的 JPG 或 PNG 图片';return
       }
       const url=URL.createObjectURL(file),img=new Image()
+      const rejectImage=()=>{
+        URL.revokeObjectURL(url)
+        if(current()){input.value='';this.issue='图片类型不符、损坏或超过 2400 万像素，请重新选择'}
+      }
       img.src=url
       try{
         this.checking=true
         const sig=new Uint8Array(await file.slice(0,8).arrayBuffer())
         const header=file.type==='image/png'?[137,80,78,71,13,10,26,10]:[255,216,255]
-        if(!header.every((byte,i)=>sig[i]===byte))throw Error()
+        if(!header.every((byte,i)=>sig[i]===byte))return rejectImage()
         await img.decode()
-        if(img.naturalWidth*img.naturalHeight>24000000)throw Error()
+        if(img.naturalWidth*img.naturalHeight>24000000)return rejectImage()
         if(input.files[0]!==file || !current()){URL.revokeObjectURL(url);return}
         this.resetImage();this.imageAttempt=file;this.file=file;this.preview=url;this.issue='';this.invalid=false
       }catch{
-        URL.revokeObjectURL(url)
-        if(current()){input.value='';this.issue='图片类型不符、损坏或超过 2400 万像素，请重新选择'}
+        rejectImage()
       }finally{if(current())this.checking=false}
     },
     async save(){
@@ -193,7 +205,7 @@ new Vue({
         if(this.place){
           const {pharmacyName,address,cityCode,phone,longitude,latitude}=f
           const body={pharmacyName:pharmacyName.trim(),address:address.trim(),cityCode,phone:phone?.trim()||null,
-            longitude:+Number(longitude).toFixed(6),latitude:+Number(latitude).toFixed(6)}
+            longitude:Number(longitude),latitude:Number(latitude)}
           await (f.id?locations.update(f.id,body):locations.create(body))
         }else if(this.drug){
           const body={...f,price:Number(f.price)}
@@ -204,12 +216,16 @@ new Vue({
       }catch(e){
         this.uncertain=!e.response||[502,504].includes(e.response.status)
         this.issue=this.uncertain?'保存结果未知，请关闭后按编号与内容核对，勿重复提交。':err(e)
+        const field=e.response?.data?.field
+        if(this.place && field)this.$refs.modal.querySelector('form')?.elements.namedItem(field)?.focus()
       }finally{this.saving=false}
     },
     async remove(row){
+      if(!this.admin || this.deleting)return
+      this.deleting=true;this.refusal=''
       try{
         const version=this.version,tab=this.tab
-        const name=row.drugName||row.title||row.pharmacyName
+        const name=row.pharmacyName||row.drugName||row.title
         await MessageBox.confirm('确认删除「'+name+'」？删除后无法恢复。','删除'+this.noun,
           {confirmButtonText:'确认删除',cancelButtonText:'取消',type:'warning'})
         if(version!==this.version || route()!==tab)return
@@ -218,8 +234,14 @@ new Vue({
         else if(tab==='drugs')await api.deleteDrug(row.id)
         else if(tab==='materials')await api.deleteMaterial(row.id)
         else return
+        if(version!==this.version)return
         Message.success('已删除');this.load()
-      }catch(e){if(typeof e!=='string')Message.error(e.response?err(e):'结果未知，请刷新核对')}
+      }catch(e){
+        if(typeof e==='string')return
+        if(this.place && row.pharmacyName && e.response?.status===409 && e.response.data?.referenceType==='sale_record'){
+          this.refusal='「'+row.pharmacyName+'」已有销售记录，不能删除。网点和关联记录均已保留。'
+        }else Message.error(e.response?err(e):'删除结果未知，请刷新核对')
+      }finally{this.deleting=false}
     }
   }
 })
