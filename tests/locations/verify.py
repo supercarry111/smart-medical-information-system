@@ -207,6 +207,7 @@ def run():
         latitude=30.238765,
     )
     for field, value in [
+        ("pharmacyName", " "), ("address", " "), ("phone", "1" * 33),
         ("longitude", 180.0000001),
         ("latitude", -90.0000001),
         ("latitude", None),
@@ -255,6 +256,13 @@ def run():
     ]:
         call(url, 403, "DOCTOR", verb, payload)
         check(form, "杭州")
+    before_edit = snapshot()
+    for field, value in [
+        ("pharmacyName", " "), ("address", " "), ("phone", "1" * 33),
+        ("cityCode", "999999"), ("longitude", 180.0000001), ("latitude", -90.0000001),
+    ]:
+        err = call(path, 400, "ADMIN", "PUT", {**moved, field: value})
+        need(err.get("field") == field and snapshot() == before_edit, "C04 " + field)
     need(
         call(path, 200, "ADMIN", "PUT", moved) == dict(moved, id=key, cityName="宁波"),
         "C04 response",
