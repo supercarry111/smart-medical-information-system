@@ -77,3 +77,25 @@ dialog img.zoomed{max-height:65vh;width:100%;cursor:zoom-out}
 
 .doctor-list label {display:block;margin:0 0 5px}
 .doctor-list .req {margin-left:3px}
+
+/* 工作台键盘焦点、表格长文本与减少动画偏好（不涉及登录页与登录成功动画） */
+.work-layout :is(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid #226442;
+  outline-offset: 2px;
+}
+.company-table td,
+.company-table th {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.company-table td:last-child {white-space: nowrap}
+@media (prefers-reduced-motion: reduce) {
+  .work-layout *,
+  .work-layout *::before,
+  .work-layout *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -50,6 +50,26 @@ export default {
       state.pageSize = size
       state.page = changed ? 1 : pageNumber(query.page, state.page)
     },
+    // 迁移用：模板不再直接改写 state.filters；变更筛选后回到第 1 页。
+    setFilter(state, payload = {}) {
+      const key = payload.key
+      if (!FILTER_KEYS.includes(key)) return
+      const value = text(payload.value)
+      if (state.filters[key] === value) return
+      state.filters = Object.assign({}, state.filters, { [key]: value })
+      state.page = 1
+    },
+    setPage(state, page) {
+      const next = Number(page)
+      if (!Number.isInteger(next) || next < 1 || next > 2147483647) return
+      state.page = next
+    },
+    setPageSize(state, size) {
+      const next = Number(size)
+      if (!PAGE_SIZES.includes(next) || next === state.pageSize) return
+      state.pageSize = next
+      state.page = 1
+    },
     begin(state) {
       state.sequence += 1
       state.loading = true

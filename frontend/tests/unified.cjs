@@ -65,6 +65,7 @@ async function run(){
     assert.equal(res.status(),201)
     const doctor=(await res.json()).username
     await seen('联调医师')
+    await page.fill('#filter-name','旧筛选条件')
     await page.click('a[href="#/dashboard"]')
     await page.getByRole('button',{name:'筛选职称：医师',exact:true}).click()
     await seen('联调医师')

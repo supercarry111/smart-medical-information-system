@@ -63,4 +63,11 @@ export default {
 </script>
 <style scoped>
 .company-page{padding:24px;color:#193828}.company-search{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.company-search input{display:block;padding:8px;margin-top:5px;border:1px solid #bdcfaf;border-radius:6px}.company-page button{padding:7px 12px;border:1px solid #bdcfaf;background:#e7f4da;color:#193828;border-radius:6px;cursor:pointer}.company-table{overflow:auto;margin:20px 0}.company-table table{min-width:760px;width:100%;border-collapse:collapse;text-align:left}.company-table td,.company-table th{padding:12px;border-bottom:1px solid #dfe8d9}.company-table button{margin:3px;white-space:nowrap}.company-page nav{display:flex;gap:12px;align-items:center}.company-confirm{position:fixed;top:30%;left:50%;transform:translateX(-50%);padding:30px;background:white;border:2px solid #bdcfaf;border-radius:12px;box-shadow:0 8px 50px #19382844;z-index:30}
+@media (max-width: 640px) {
+  .company-page {padding: 12px}
+  .company-search label {flex: 1 1 100%}
+  .company-search input {box-sizing: border-box;width: 100%}
+  .company-confirm {left: 12px;right: 12px;top: 15%;transform: none;max-width: none;max-height: 80vh;overflow: auto;padding: 18px}
+  .company-confirm p {overflow-wrap: anywhere}
+}
 </style>

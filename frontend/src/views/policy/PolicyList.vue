@@ -123,5 +123,8 @@ th,.detail,.chosen{background:#edf8f2}
 .detail div{max-width:min(990px,75vw);white-space:pre-wrap;overflow-wrap:anywhere}
 .pager{justify-content:flex-end}
 p{color:#974019}
-@media(max-width:640px){.policy-view{margin:8px;padding:12px}}
+@media(max-width:640px){
+  .policy-view{margin:8px;padding:12px}
+  .policy-view input{box-sizing:border-box;width:100%}
+}
 </style>

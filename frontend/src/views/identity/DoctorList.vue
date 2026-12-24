@@ -23,11 +23,12 @@
         <label for="filter-doctorNo">医师编号</label>
         <input
           id="filter-doctorNo"
-          v-model="filters.doctorNo"
+          :value="filters.doctorNo"
           name="doctorNo"
           type="text"
           maxlength="32"
           placeholder="请输入编号"
+          @input="setFilter('doctorNo', $event.target.value)"
           @keyup.enter="search"
         />
       </div>
@@ -35,31 +36,32 @@
         <label for="filter-name">姓名</label>
         <input
           id="filter-name"
-          v-model="filters.name"
+          :value="filters.name"
           name="name"
           type="text"
           maxlength="64"
           placeholder="请输入姓名"
+          @input="setFilter('name', $event.target.value)"
           @keyup.enter="search"
         />
       </div>
       <div class="filter">
         <label for="filter-title">职称</label>
-        <select id="filter-title" v-model="filters.title" name="title" @change="search">
+        <select id="filter-title" :value="filters.title" name="title" @change="changeFilter('title', $event.target.value)">
           <option value="">全部职称</option>
           <option v-for="item in titles" :key="item" :value="item">{{ item }}</option>
         </select>
       </div>
       <div class="filter">
         <label for="filter-department">科室</label>
-        <select id="filter-department" v-model="filters.department" name="department" @change="search">
+        <select id="filter-department" :value="filters.department" name="department" @change="changeFilter('department', $event.target.value)">
           <option value="">全部科室</option>
           <option v-for="item in departments" :key="item" :value="item">{{ item }}</option>
         </select>
       </div>
       <div class="filter">
         <label for="filter-city">城市</label>
-        <select id="filter-city" v-model="filters.cityCode" name="cityCode" :disabled="citiesLoading" @change="search">
+        <select id="filter-city" :value="filters.cityCode" name="cityCode" :disabled="citiesLoading" @change="changeFilter('cityCode', $event.target.value)">
           <option value="">全部城市</option>
           <option v-for="city in cities" :key="city.cityCode" :value="city.cityCode">{{ city.cityName }}</option>
         </select>
@@ -135,7 +137,7 @@
         <div class="pager-controls">
           <label class="pager-size">
             每页
-            <select v-model.number="pageSize" aria-label="每页条数" @change="changePageSize">
+            <select :value="pageSize" aria-label="每页条数" @change="changePageSize($event.target.value)">
               <option :value="10">10</option>
               <option :value="20">20</option>
               <option :value="50">50</option>
@@ -230,6 +232,7 @@
 <script>
 import { identityApi } from '../../api/identity';
 import { http } from '../../api/request';
+import { mapState, mapGetters } from 'vuex';
 import DoctorForm from './DoctorForm.vue';
 import ResetPasswordDialog from './ResetPasswordDialog.vue';
 
@@ -336,20 +339,6 @@ export default {
     return {
       titles: TITLES,
       departments: DEPTS,
-      filters: {
-        doctorNo: '',
-        name: '',
-        title: '',
-        department: '',
-        cityCode: ''
-      },
-      page: 1,
-      pageSize: 10,
-      total: 0,
-      records: [],
-      loading: false,
-      listError: '',
-      requestSeq: 0,
       cities: [],
       citiesLoading: false,
       cityError: '',
@@ -378,10 +367,16 @@ export default {
     };
   },
   computed: {
-    totalPages() {
-      const total = Number(this.total) || 0;
-      return Math.max(1, Math.ceil(total / this.pageSize));
-    },
+    ...mapState('doctor', {
+      filters: state => state.filters,
+      page: state => state.page,
+      pageSize: state => state.pageSize,
+      total: state => state.total,
+      records: state => state.records,
+      loading: state => state.loading,
+      listError: state => state.error
+    }),
+    ...mapGetters('doctor', ['totalPages']),
     cityNameMap() {
       const map = {};
       this.cities.forEach(city => {
@@ -394,14 +389,18 @@ export default {
     initialTitle(value) {
       const next = TITLES.indexOf(value) >= 0 ? value : '';
       if (this.filters.title !== next) {
-        this.filters.title = next;
-        this.page = 1;
+        this.$store.commit('doctor/setFilter', { key: 'title', value: next });
         this.loadPage();
       }
     }
   },
   created() {
-    this.filters.title = TITLES.indexOf(this.initialTitle) >= 0 ? this.initialTitle : '';
+    // 每次从工作台进入都按当前路由初始化，避免旧姓名条件叠加到首页职称筛选。
+    this.$store.commit('doctor/reset');
+    const title = TITLES.indexOf(this.initialTitle) >= 0 ? this.initialTitle : '';
+    if (this.filters.title !== title) {
+      this.$store.commit('doctor/setFilter', { key: 'title', value: title });
+    }
     this.loadCities();
     this.loadPage();
   },
@@ -422,6 +421,13 @@ export default {
     },
     setNotice(type, text) {
       this.notice = { type, text };
+    },
+    setFilter(key, value) {
+      this.$store.commit('doctor/setFilter', { key, value });
+    },
+    changeFilter(key, value) {
+      this.setFilter(key, value);
+      this.search();
     },
     async loadCities() {
       const token = ++this.citiesSeq;
@@ -470,59 +476,53 @@ export default {
       }
     },
     async loadPage() {
-      const token = ++this.requestSeq;
-      this.loading = true;
-      this.listError = '';
+      this.$store.commit('doctor/begin');
+      const token = this.$store.state.doctor.sequence;
+      const { page, pageSize, filters } = this.$store.state.doctor;
       const params = {
-        page: this.page,
-        pageSize: this.pageSize
+        page,
+        pageSize
       };
-      const doctorNo = this.filters.doctorNo.trim();
-      const name = this.filters.name.trim();
+      const doctorNo = filters.doctorNo.trim();
+      const name = filters.name.trim();
       if (doctorNo) params.doctorNo = doctorNo;
       if (name) params.name = name;
-      if (this.filters.title) params.title = this.filters.title;
-      if (this.filters.department) params.department = this.filters.department;
-      if (this.filters.cityCode) params.cityCode = String(this.filters.cityCode);
+      if (filters.title) params.title = filters.title;
+      if (filters.department) params.department = filters.department;
+      if (filters.cityCode) params.cityCode = String(filters.cityCode);
       try {
         const res = await api.page(params);
-        if (token !== this.requestSeq) return;
+        if (token !== this.$store.state.doctor.sequence) return;
         const data = (res && res.data) || {};
         const records = Array.isArray(data.records) ? data.records : [];
-        this.records = records;
-        this.total = Number(data.total) || 0;
+        this.$store.commit('doctor/replace', { records, total: Number(data.total) || 0 });
       } catch (err) {
-        if (token !== this.requestSeq) return;
+        if (token !== this.$store.state.doctor.sequence) return;
         if (isUnauthorized(err)) return;
-        this.listError = describeError(err, '加载医师列表失败');
+        this.$store.commit('doctor/setError', describeError(err, '加载医师列表失败'));
       } finally {
-        if (token === this.requestSeq) this.loading = false;
+        if (token === this.$store.state.doctor.sequence) {
+          this.$store.commit('doctor/setLoading', false);
+        }
       }
     },
     search() {
-      this.page = 1;
+      this.$store.commit('doctor/setPage', 1);
       this.loadPage();
     },
     clearFilters() {
-      this.filters = {
-        doctorNo: '',
-        name: '',
-        title: '',
-        department: '',
-        cityCode: ''
-      };
-      this.page = 1;
+      this.$store.commit('doctor/setQuery', { page: 1 });
       this.loadPage();
     },
     goPage(next) {
       if (this.loading) return;
       const target = Number(next);
       if (!Number.isInteger(target) || target < 1 || target > this.totalPages || target === this.page) return;
-      this.page = target;
+      this.$store.commit('doctor/setPage', target);
       this.loadPage();
     },
-    changePageSize() {
-      this.page = 1;
+    changePageSize(size) {
+      this.$store.commit('doctor/setPageSize', size);
       this.loadPage();
     },
     async openDetail(row) {
@@ -732,7 +732,9 @@ export default {
         await api.remove(id);
         this.deleteTarget = null;
         this.setNotice('success', '医师已删除');
-        if (this.records.length === 1 && this.page > 1) this.page -= 1;
+        if (this.records.length === 1 && this.page > 1) {
+          this.$store.commit('doctor/setPage', this.page - 1);
+        }
         await this.loadPage();
         this.restoreFocus(this._deleteReturn);
       } catch (err) {
