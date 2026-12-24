@@ -1,0 +1,1084 @@
+{
+  "baseline": "78f501e",
+  "environment": "isolated MySQL8.0.18 and Spring Boot HTTP",
+  "routes": [
+    {
+      "code": "A01",
+      "name": "登录",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "role": "公开",
+      "statuses": [
+        200,
+        401
+      ],
+      "success": true,
+      "requestOrders": [
+        1,
+        2,
+        6,
+        19
+      ]
+    },
+    {
+      "code": "A02",
+      "name": "当前菜单",
+      "method": "GET",
+      "path": "/api/auth/menus",
+      "role": "双方",
+      "statuses": [
+        200,
+        401
+      ],
+      "success": true,
+      "requestOrders": [
+        4,
+        7,
+        18
+      ]
+    },
+    {
+      "code": "A03",
+      "name": "医师列表",
+      "method": "GET",
+      "path": "/api/doctors",
+      "role": "管理员",
+      "statuses": [
+        200,
+        401,
+        403
+      ],
+      "success": true,
+      "requestOrders": [
+        3,
+        8,
+        14
+      ]
+    },
+    {
+      "code": "A04",
+      "name": "医师详情",
+      "method": "GET",
+      "path": "/api/doctors/{id}",
+      "role": "管理员",
+      "statuses": [
+        200,
+        404
+      ],
+      "success": true,
+      "requestOrders": [
+        15,
+        78
+      ]
+    },
+    {
+      "code": "A05",
+      "name": "新增医师",
+      "method": "POST",
+      "path": "/api/doctors",
+      "role": "管理员",
+      "statuses": [
+        201,
+        400,
+        409
+      ],
+      "success": true,
+      "requestOrders": [
+        5,
+        12,
+        13
+      ]
+    },
+    {
+      "code": "A06",
+      "name": "编辑医师",
+      "method": "PUT",
+      "path": "/api/doctors/{id}",
+      "role": "管理员",
+      "statuses": [
+        200
+      ],
+      "success": true,
+      "requestOrders": [
+        16
+      ]
+    },
+    {
+      "code": "A07",
+      "name": "删除医师",
+      "method": "DELETE",
+      "path": "/api/doctors/{id}",
+      "role": "管理员",
+      "statuses": [
+        204,
+        409
+      ],
+      "success": true,
+      "requestOrders": [
+        68,
+        76
+      ]
+    },
+    {
+      "code": "A08",
+      "name": "重置密码",
+      "method": "POST",
+      "path": "/api/doctors/{id}/password-reset",
+      "role": "管理员",
+      "statuses": [
+        204
+      ],
+      "success": true,
+      "requestOrders": [
+        17
+      ]
+    },
+    {
+      "code": "B01",
+      "name": "药品列表",
+      "method": "GET",
+      "path": "/api/drugs",
+      "role": "双方",
+      "statuses": [
+        200,
+        401
+      ],
+      "success": true,
+      "requestOrders": [
+        20,
+        77
+      ]
+    },
+    {
+      "code": "B02",
+      "name": "药品详情",
+      "method": "GET",
+      "path": "/api/drugs/{id}",
+      "role": "双方",
+      "statuses": [
+        200
+      ],
+      "success": true,
+      "requestOrders": [
+        63
+      ]
+    },
+    {
+      "code": "B03",
+      "name": "新增药品",
+      "method": "POST",
+      "path": "/api/drugs",
+      "role": "管理员",
+      "statuses": [
+        201
+      ],
+      "success": true,
+      "requestOrders": [
+        62
+      ]
+    },
+    {
+      "code": "B04",
+      "name": "编辑药品",
+      "method": "PUT",
+      "path": "/api/drugs/{id}",
+      "role": "管理员",
+      "statuses": [
+        200
+      ],
+      "success": true,
+      "requestOrders": [
+        64
+      ]
+    },
+    {
+      "code": "B05",
+      "name": "删除药品",
+      "method": "DELETE",
+      "path": "/api/drugs/{id}",
+      "role": "管理员",
+      "statuses": [
+        204,
+        409
+      ],
+      "success": true,
+      "requestOrders": [
+        65,
+        70
+      ]
+    },
+    {
+      "code": "B06",
+      "name": "材料列表",
+      "method": "GET",
+      "path": "/api/materials",
+      "role": "双方",
+      "statuses": [
+        200
+      ],
+      "success": true,
+      "requestOrders": [
+        59
+      ]
+    },
+    {
+      "code": "B07",
+      "name": "新增材料",
+      "method": "POST",
+      "path": "/api/materials",
+      "role": "管理员",
+      "statuses": [
+        201,
+        403
+      ],
+      "success": true,
+      "requestOrders": [
+        21,
+        58
+      ]
+    },
+    {
+      "code": "B08",
+      "name": "编辑材料",
+      "method": "PUT",
+      "path": "/api/materials/{id}",
+      "role": "管理员",
+      "statuses": [
+        200
+      ],
+      "success": true,
+      "requestOrders": [
+        60
+      ]
+    },
+    {
+      "code": "B09",
+      "name": "删除材料",
+      "method": "DELETE",
+      "path": "/api/materials/{id}",
+      "role": "管理员",
+      "statuses": [
+        204
+      ],
+      "success": true,
+      "requestOrders": [
+        61
+      ]
+    },
+    {
+      "code": "B10",
+      "name": "地图点位",
+      "method": "GET",
+      "path": "/api/sale-locations/markers",
+      "role": "管理员",
+      "statuses": [
+        200,
+        403
+      ],
+      "success": true,
+      "requestOrders": [
+        10,
+        22
+      ]
+    },
+    {
+      "code": "C01",
+      "name": "网点列表",
+      "method": "GET",
+      "path": "/api/sale-locations",
+      "role": "双方",
+      "statuses": [
+        200
+      ],
+      "success": true,
+      "requestOrders": [
+        56
+      ]
+    },
+    {
+      "code": "C02",
+      "name": "网点详情",
+      "method": "GET",
+      "path": "/api/sale-locations/{id}",
+      "role": "管理员",
+      "statuses": [
+        200,
+        403
+      ],
+      "success": true,
+      "requestOrders": [
+        10,
+        11,
+        22,
+        55,
+        67
+      ]
+    },
+    {
+      "code": "C03",
+      "name": "新增网点",
+      "method": "POST",
+      "path": "/api/sale-locations",
+      "role": "管理员",
+      "statuses": [
+        201,
+        400
+      ],
+      "success": true,
+      "requestOrders": [
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45
+      ]
+    },
+    {
+      "code": "C04",
+      "name": "编辑网点",
+      "method": "PUT",
+      "path": "/api/sale-locations/{id}",
+      "role": "管理员",
+      "statuses": [
+        200,
+        400
+      ],
+      "success": true,
+      "requestOrders": [
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54
+      ]
+    },
+    {
+      "code": "C05",
+      "name": "删除网点",
+      "method": "DELETE",
+      "path": "/api/sale-locations/{id}",
+      "role": "管理员",
+      "statuses": [
+        204,
+        409
+      ],
+      "success": true,
+      "requestOrders": [
+        66,
+        71
+      ]
+    },
+    {
+      "code": "D01",
+      "name": "公司列表",
+      "method": "GET",
+      "path": "/api/companies",
+      "role": "双方",
+      "statuses": [
+        200
+      ],
+      "success": true,
+      "requestOrders": [
+        27
+      ]
+    },
+    {
+      "code": "D02",
+      "name": "新增公司",
+      "method": "POST",
+      "path": "/api/companies",
+      "role": "管理员",
+      "statuses": [
+        201,
+        409
+      ],
+      "success": true,
+      "requestOrders": [
+        25,
+        26
+      ]
+    },
+    {
+      "code": "D03",
+      "name": "编辑公司",
+      "method": "PUT",
+      "path": "/api/companies/{id}",
+      "role": "管理员",
+      "statuses": [
+        200
+      ],
+      "success": true,
+      "requestOrders": [
+        28
+      ]
+    },
+    {
+      "code": "D04",
+      "name": "删除公司",
+      "method": "DELETE",
+      "path": "/api/companies/{id}",
+      "role": "管理员",
+      "statuses": [
+        204,
+        409
+      ],
+      "success": true,
+      "requestOrders": [
+        36,
+        74
+      ]
+    },
+    {
+      "code": "D05",
+      "name": "首页面板",
+      "method": "GET",
+      "path": "/api/dashboard",
+      "role": "管理员",
+      "statuses": [
+        200,
+        403
+      ],
+      "success": true,
+      "requestOrders": [
+        9,
+        57
+      ]
+    },
+    {
+      "code": "E01",
+      "name": "城市列表",
+      "method": "GET",
+      "path": "/api/cities",
+      "role": "双方",
+      "statuses": [
+        200
+      ],
+      "success": true,
+      "requestOrders": [
+        24
+      ]
+    },
+    {
+      "code": "E02",
+      "name": "新增城市",
+      "method": "POST",
+      "path": "/api/cities",
+      "role": "管理员",
+      "statuses": [
+        201
+      ],
+      "success": true,
+      "requestOrders": [
+        23
+      ]
+    },
+    {
+      "code": "E03",
+      "name": "删除城市",
+      "method": "DELETE",
+      "path": "/api/cities/{code}",
+      "role": "管理员",
+      "statuses": [
+        204,
+        409
+      ],
+      "success": true,
+      "requestOrders": [
+        35,
+        75
+      ]
+    },
+    {
+      "code": "E04",
+      "name": "公司政策列表",
+      "method": "GET",
+      "path": "/api/company-policies",
+      "role": "双方",
+      "statuses": [
+        200
+      ],
+      "success": true,
+      "requestOrders": [
+        30
+      ]
+    },
+    {
+      "code": "E05",
+      "name": "新增公司政策",
+      "method": "POST",
+      "path": "/api/company-policies",
+      "role": "管理员",
+      "statuses": [
+        201
+      ],
+      "success": true,
+      "requestOrders": [
+        29
+      ]
+    },
+    {
+      "code": "E06",
+      "name": "编辑公司政策",
+      "method": "PUT",
+      "path": "/api/company-policies/{id}",
+      "role": "管理员",
+      "statuses": [
+        200
+      ],
+      "success": true,
+      "requestOrders": [
+        31
+      ]
+    },
+    {
+      "code": "E07",
+      "name": "删除公司政策",
+      "method": "DELETE",
+      "path": "/api/company-policies/{id}",
+      "role": "管理员",
+      "statuses": [
+        204
+      ],
+      "success": true,
+      "requestOrders": [
+        72
+      ]
+    },
+    {
+      "code": "E08",
+      "name": "医保政策列表",
+      "method": "GET",
+      "path": "/api/insurance-policies",
+      "role": "双方",
+      "statuses": [
+        200
+      ],
+      "success": true,
+      "requestOrders": [
+        33
+      ]
+    },
+    {
+      "code": "E09",
+      "name": "新增医保政策",
+      "method": "POST",
+      "path": "/api/insurance-policies",
+      "role": "管理员",
+      "statuses": [
+        201
+      ],
+      "success": true,
+      "requestOrders": [
+        32
+      ]
+    },
+    {
+      "code": "E10",
+      "name": "编辑医保政策",
+      "method": "PUT",
+      "path": "/api/insurance-policies/{id}",
+      "role": "管理员",
+      "statuses": [
+        200
+      ],
+      "success": true,
+      "requestOrders": [
+        34
+      ]
+    },
+    {
+      "code": "E11",
+      "name": "删除医保政策",
+      "method": "DELETE",
+      "path": "/api/insurance-policies/{id}",
+      "role": "管理员",
+      "statuses": [
+        204,
+        409
+      ],
+      "success": true,
+      "requestOrders": [
+        69,
+        73
+      ]
+    }
+  ],
+  "requests": [
+    {
+      "order": 1,
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 401
+    },
+    {
+      "order": 2,
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "order": 3,
+      "method": "GET",
+      "path": "/api/doctors",
+      "status": 401
+    },
+    {
+      "order": 4,
+      "method": "GET",
+      "path": "/api/auth/menus",
+      "status": 200
+    },
+    {
+      "order": 5,
+      "method": "POST",
+      "path": "/api/doctors",
+      "status": 201
+    },
+    {
+      "order": 6,
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "order": 7,
+      "method": "GET",
+      "path": "/api/auth/menus",
+      "status": 200
+    },
+    {
+      "order": 8,
+      "method": "GET",
+      "path": "/api/doctors",
+      "status": 403
+    },
+    {
+      "order": 9,
+      "method": "GET",
+      "path": "/api/dashboard",
+      "status": 403
+    },
+    {
+      "order": 10,
+      "method": "GET",
+      "path": "/api/sale-locations/markers",
+      "status": 403
+    },
+    {
+      "order": 11,
+      "method": "GET",
+      "path": "/api/sale-locations/1",
+      "status": 403
+    },
+    {
+      "order": 12,
+      "method": "POST",
+      "path": "/api/doctors",
+      "status": 409
+    },
+    {
+      "order": 13,
+      "method": "POST",
+      "path": "/api/doctors",
+      "status": 400
+    },
+    {
+      "order": 14,
+      "method": "GET",
+      "path": "/api/doctors",
+      "status": 200
+    },
+    {
+      "order": 15,
+      "method": "GET",
+      "path": "/api/doctors/1",
+      "status": 200
+    },
+    {
+      "order": 16,
+      "method": "PUT",
+      "path": "/api/doctors/1",
+      "status": 200
+    },
+    {
+      "order": 17,
+      "method": "POST",
+      "path": "/api/doctors/1/password-reset",
+      "status": 204
+    },
+    {
+      "order": 18,
+      "method": "GET",
+      "path": "/api/auth/menus",
+      "status": 401
+    },
+    {
+      "order": 19,
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200
+    },
+    {
+      "order": 20,
+      "method": "GET",
+      "path": "/api/drugs",
+      "status": 200
+    },
+    {
+      "order": 21,
+      "method": "POST",
+      "path": "/api/materials",
+      "status": 403
+    },
+    {
+      "order": 22,
+      "method": "GET",
+      "path": "/api/sale-locations/markers",
+      "status": 200
+    },
+    {
+      "order": 23,
+      "method": "POST",
+      "path": "/api/cities",
+      "status": 201
+    },
+    {
+      "order": 24,
+      "method": "GET",
+      "path": "/api/cities",
+      "status": 200
+    },
+    {
+      "order": 25,
+      "method": "POST",
+      "path": "/api/companies",
+      "status": 201
+    },
+    {
+      "order": 26,
+      "method": "POST",
+      "path": "/api/companies",
+      "status": 409
+    },
+    {
+      "order": 27,
+      "method": "GET",
+      "path": "/api/companies",
+      "status": 200
+    },
+    {
+      "order": 28,
+      "method": "PUT",
+      "path": "/api/companies/1",
+      "status": 200
+    },
+    {
+      "order": 29,
+      "method": "POST",
+      "path": "/api/company-policies",
+      "status": 201
+    },
+    {
+      "order": 30,
+      "method": "GET",
+      "path": "/api/company-policies",
+      "status": 200
+    },
+    {
+      "order": 31,
+      "method": "PUT",
+      "path": "/api/company-policies/1",
+      "status": 200
+    },
+    {
+      "order": 32,
+      "method": "POST",
+      "path": "/api/insurance-policies",
+      "status": 201
+    },
+    {
+      "order": 33,
+      "method": "GET",
+      "path": "/api/insurance-policies",
+      "status": 200
+    },
+    {
+      "order": 34,
+      "method": "PUT",
+      "path": "/api/insurance-policies/1",
+      "status": 200
+    },
+    {
+      "order": 35,
+      "method": "DELETE",
+      "path": "/api/cities/002",
+      "status": 409
+    },
+    {
+      "order": 36,
+      "method": "DELETE",
+      "path": "/api/companies/1",
+      "status": 409
+    },
+    {
+      "order": 37,
+      "method": "POST",
+      "path": "/api/sale-locations",
+      "status": 201
+    },
+    {
+      "order": 38,
+      "method": "POST",
+      "path": "/api/sale-locations",
+      "status": 400
+    },
+    {
+      "order": 39,
+      "method": "POST",
+      "path": "/api/sale-locations",
+      "status": 400
+    },
+    {
+      "order": 40,
+      "method": "POST",
+      "path": "/api/sale-locations",
+      "status": 400
+    },
+    {
+      "order": 41,
+      "method": "POST",
+      "path": "/api/sale-locations",
+      "status": 400
+    },
+    {
+      "order": 42,
+      "method": "POST",
+      "path": "/api/sale-locations",
+      "status": 400
+    },
+    {
+      "order": 43,
+      "method": "POST",
+      "path": "/api/sale-locations",
+      "status": 400
+    },
+    {
+      "order": 44,
+      "method": "POST",
+      "path": "/api/sale-locations",
+      "status": 400
+    },
+    {
+      "order": 45,
+      "method": "POST",
+      "path": "/api/sale-locations",
+      "status": 400
+    },
+    {
+      "order": 46,
+      "method": "PUT",
+      "path": "/api/sale-locations/1",
+      "status": 400
+    },
+    {
+      "order": 47,
+      "method": "PUT",
+      "path": "/api/sale-locations/1",
+      "status": 400
+    },
+    {
+      "order": 48,
+      "method": "PUT",
+      "path": "/api/sale-locations/1",
+      "status": 400
+    },
+    {
+      "order": 49,
+      "method": "PUT",
+      "path": "/api/sale-locations/1",
+      "status": 400
+    },
+    {
+      "order": 50,
+      "method": "PUT",
+      "path": "/api/sale-locations/1",
+      "status": 400
+    },
+    {
+      "order": 51,
+      "method": "PUT",
+      "path": "/api/sale-locations/1",
+      "status": 400
+    },
+    {
+      "order": 52,
+      "method": "PUT",
+      "path": "/api/sale-locations/1",
+      "status": 400
+    },
+    {
+      "order": 53,
+      "method": "PUT",
+      "path": "/api/sale-locations/1",
+      "status": 400
+    },
+    {
+      "order": 54,
+      "method": "PUT",
+      "path": "/api/sale-locations/1",
+      "status": 200
+    },
+    {
+      "order": 55,
+      "method": "GET",
+      "path": "/api/sale-locations/1",
+      "status": 200
+    },
+    {
+      "order": 56,
+      "method": "GET",
+      "path": "/api/sale-locations",
+      "status": 200
+    },
+    {
+      "order": 57,
+      "method": "GET",
+      "path": "/api/dashboard",
+      "status": 200
+    },
+    {
+      "order": 58,
+      "method": "POST",
+      "path": "/api/materials",
+      "status": 201
+    },
+    {
+      "order": 59,
+      "method": "GET",
+      "path": "/api/materials",
+      "status": 200
+    },
+    {
+      "order": 60,
+      "method": "PUT",
+      "path": "/api/materials/1",
+      "status": 200
+    },
+    {
+      "order": 61,
+      "method": "DELETE",
+      "path": "/api/materials/1",
+      "status": 204
+    },
+    {
+      "order": 62,
+      "method": "POST",
+      "path": "/api/drugs",
+      "status": 201
+    },
+    {
+      "order": 63,
+      "method": "GET",
+      "path": "/api/drugs/1",
+      "status": 200
+    },
+    {
+      "order": 64,
+      "method": "PUT",
+      "path": "/api/drugs/1",
+      "status": 200
+    },
+    {
+      "order": 65,
+      "method": "DELETE",
+      "path": "/api/drugs/1",
+      "status": 409
+    },
+    {
+      "order": 66,
+      "method": "DELETE",
+      "path": "/api/sale-locations/1",
+      "status": 409
+    },
+    {
+      "order": 67,
+      "method": "GET",
+      "path": "/api/sale-locations/1",
+      "status": 200
+    },
+    {
+      "order": 68,
+      "method": "DELETE",
+      "path": "/api/doctors/1",
+      "status": 409
+    },
+    {
+      "order": 69,
+      "method": "DELETE",
+      "path": "/api/insurance-policies/1",
+      "status": 409
+    },
+    {
+      "order": 70,
+      "method": "DELETE",
+      "path": "/api/drugs/1",
+      "status": 204
+    },
+    {
+      "order": 71,
+      "method": "DELETE",
+      "path": "/api/sale-locations/1",
+      "status": 204
+    },
+    {
+      "order": 72,
+      "method": "DELETE",
+      "path": "/api/company-policies/1",
+      "status": 204
+    },
+    {
+      "order": 73,
+      "method": "DELETE",
+      "path": "/api/insurance-policies/1",
+      "status": 204
+    },
+    {
+      "order": 74,
+      "method": "DELETE",
+      "path": "/api/companies/1",
+      "status": 204
+    },
+    {
+      "order": 75,
+      "method": "DELETE",
+      "path": "/api/cities/002",
+      "status": 204
+    },
+    {
+      "order": 76,
+      "method": "DELETE",
+      "path": "/api/doctors/1",
+      "status": 204
+    },
+    {
+      "order": 77,
+      "method": "GET",
+      "path": "/api/drugs",
+      "status": 401
+    },
+    {
+      "order": 78,
+      "method": "GET",
+      "path": "/api/doctors/1",
+      "status": 404
+    }
+  ]
+}
