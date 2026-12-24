@@ -16,3 +16,24 @@ export async function queryPolicy(source, params, signal) {
   }
   return data
 }
+
+function recordUrl(source,id){
+  if(typeof id!=='string'||!/^\d+$/.test(id))throw new Error('无效政策编号')
+  return sources[source].url+'/'+id
+}
+export function deletePolicy(source,id){
+  return http.delete(recordUrl(source,id))
+}
+export function savePolicy(source,id,body){
+  return id===undefined ? http.post(sources[source].url,body) : http.put(recordUrl(source,id),body)
+}
+export async function policyOptions(company,signal){
+  const options=[]
+  let total
+  for(let page=1; ;page++){
+    const {data}=await http.get(company?'/api/companies':'/api/cities',{params:{page,pageSize:100},signal})
+    if(page===1)total=data.total
+    options.push(...data.records)
+    if(!data.records.length || page*100>=total)return options
+  }
+}

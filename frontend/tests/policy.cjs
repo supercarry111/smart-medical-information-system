@@ -13,7 +13,7 @@ async function run(){
         import Vue from '/node_modules/vue/dist/vue.esm.js'
         import Landing from '/src/views/policy/PolicyLanding.vue'
         import '/src/style.css'
-        window.vm=new Vue({data:{target:null},render(h){return this.target?h(Landing,{props:{target:this.target}}):h('div')}}).$mount('#root')
+        window.vm=new Vue({data:{target:null,admin:false},render(h){return this.target?h(Landing,{props:{target:this.target,admin:this.admin}}):h('div')}}).$mount('#root')
       </script>`
   const server=await createServer({
     server:{host:'127.0.0.1',hmr:false},
@@ -59,7 +59,7 @@ async function run(){
       assert((await p.innerText('.pager')).includes('第 2 页'))
       assert.deepEqual(calls.slice(-2),[1,2].map(i=>['/api/'+url+'-policies',i,title]))
       assert.equal(await p.locator('tbody tr').nth(1).getAttribute('class'),'chosen')
-      await p.screenshot({path:path.join(out,n+'-组件.png')})
+      if(process.env.UPDATE_POLICY_SHOTS)await p.screenshot({path:path.join(out,n+'-组件.png')})
       await p.click('.chosen button')
       assert.equal(await p.locator('.detail').count(),0)
       await go(kind,title,'999')
@@ -85,6 +85,80 @@ async function run(){
     assert.equal(calls.length,count)
     assert.notEqual(await p.locator('#probe').evaluate(el=>getComputedStyle(el).cursor),'pointer')
     assert.deepEqual(errors,[])
+    await p.setViewportSize({width:1100,height:800})
+    let row, reject=false
+    const writes=[]
+    await p.route(url=>url.pathname.startsWith('/api/'),async route=>{
+      const req=route.request(), url=new URL(req.url()).pathname
+      if(url==='/api/companies')return route.fulfill({json:{total:1,records:[{id:'7',companyName:'测试公司'}]}})
+      if(url==='/api/cities')return route.fulfill({json:{total:1,records:[{cityCode:'000123',cityName:'测试城'}]}})
+      if(req.method()==='GET')return route.fulfill({json:{total:row?1:0,records:row?[row]:[]}})
+      writes.push([req.method(),url])
+      if(reject)return route.fulfill({status:req.method()==='DELETE'?409:400,json:{message:'测试拒绝'}})
+      if(req.method()==='DELETE'){row=null;return route.fulfill({status:204})}
+      row={...req.postDataJSON(),id}
+      await route.fulfill({status:req.method()==='POST'?201:200,json:row})
+    })
+    for(const company of [true,false]){
+      const kind=company?'companyPolicy':'insurancePolicy'
+      const url=company?'/api/company-policies':'/api/insurance-policies'
+      await p.evaluate(()=>{window.vm.admin=false;window.vm.target=null})
+      row={id,title:'测试',category:company?'其他':'甲类'}
+      await go(kind,'测试')
+      await p.waitForSelector('.detail')
+      assert.equal(await p.getByText(/新增政策|编辑|删除/).count(),0)
+      await p.evaluate(()=>{window.vm.admin=true})
+      await p.click('.heading button')
+      const field=name=>p.locator('dialog [name='+name+']')
+      await field('title').fill('测试')
+      await field('message').fill('政策正文')
+      await field('category').selectOption(company?'其他':'甲类')
+      await field('publishDate').fill('2026-12-24')
+      if(company)await field('companyId').selectOption('7')
+      else{
+        await field('cityCode').selectOption('000123')
+        await field('effectiveDate').fill('2027-01-01')
+        await field('rate').fill('101')
+        assert.equal(await field('rate').evaluate(el=>el.checkValidity()),false)
+        await field('rate').fill('0')
+      }
+      reject=true
+      await p.click('.save')
+      await p.getByText(/请检查政策字段/).waitFor()
+      assert.equal(await field('message').inputValue(),'政策正文')
+      reject=false
+      await p.click('.save')
+      await p.getByText(/新增成功/).waitFor()
+      assert.deepEqual(writes.at(-1),['POST',url])
+      assert.equal(company?row.companyId:row.cityCode,company?'7':'000123')
+      if(!company)assert.equal(row.reimbursementRate,0)
+      await p.getByText('编辑',{exact:true}).first().click()
+      await field('message').fill('新正文')
+      if(!company)await field('cityCode').selectOption('')
+      await p.click('.save')
+      await p.getByText(/编辑成功/).waitFor()
+      assert.deepEqual(writes.at(-1),['PUT',url+'/'+id])
+      assert.equal(row.message,'新正文')
+      if(!company)assert.equal(row.cityCode,null)
+      const before=writes.length
+      const del=async ok=>{
+        p.once('dialog',d=>ok?d.accept():d.dismiss())
+        await p.click('.danger')
+      }
+      await del(false)
+      assert.equal(writes.length,before)
+      reject=true
+      await del(true)
+      await p.getByText(/仍被引用/).waitFor()
+      assert.equal(await p.locator('.danger').count(),1)
+      reject=false
+      await del(true)
+      await p.getByText(/删除成功/).waitFor()
+      assert.deepEqual(writes.at(-1),['DELETE',url+'/'+id])
+      assert.equal(await p.locator('.danger').count(),0)
+    }
+    assert.deepEqual(errors,[])
+    console.log('PASS E05-E07 E09-E11 CRUD, read-only, 400, 409, cancel, string IDs, null city')
     console.log('PASS E04 E08, source, exact ID, paging, missing, stale, failure, mobile, dialog')
   }finally{
     if(browser)await browser.close()

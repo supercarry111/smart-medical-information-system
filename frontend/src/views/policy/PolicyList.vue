@@ -1,6 +1,11 @@
 <template>
   <article class="policy-view" :aria-busy="busy">
-    <h1>{{ config.label }}</h1>
+    <div class="heading">
+      <h1>{{ config.label }}</h1>
+      <button v-if="admin" class="find" :disabled="busy" @click="editing={}">新增政策</button>
+    </div>
+    <PolicyEditor v-if="admin && editing" :source="source" :row="editing" :company-id="companyId"
+      @close="editing=null" @saved="refresh" />
     <p v-if="companyId">当前公司编号 {{ companyId }} <router-link to="/companyPolicies">查看全部公司政策</router-link></p>
     <form @submit.prevent="load(1)">
       <input v-model.trim="keyword" type="search" aria-label="关键词"
@@ -21,7 +26,12 @@
             <tr :key="r.id" :class="{chosen:expanded===r.id}">
               <td>{{r.title}}</td><td>{{company?r.companyName:(r.cityName || '不限地区')}}</td>
               <td>{{r.category}}</td><td>{{r.publishDate}}</td>
-              <td><button type="button" :aria-expanded="expanded===r.id" @click="expanded=expanded===r.id?null:r.id">{{expanded===r.id?'收起正文':'展开正文'}}</button></td>
+              <td><button type="button" :aria-expanded="expanded===r.id" @click="expanded=expanded===r.id?null:r.id">{{expanded===r.id?'收起正文':'展开正文'}}</button>
+                <template v-if="admin">
+                  <button :disabled="busy" @click="editing=r">编辑</button>
+                  <button class="danger" :disabled="busy" @click="remove(r)">删除</button>
+                </template>
+              </td>
             </tr>
             <tr v-if="expanded===r.id" :key="'body-'+r.id" class="detail">
               <td colspan="5"><b v-if="!company">报销比例 {{r.reimbursementRate}}%　生效日期 {{r.effectiveDate}}</b><div>{{r.message}}</div></td>
@@ -40,10 +50,12 @@
 </template>
 
 <script>
-import {sources,queryPolicy} from '../../api/policy'
+import PolicyEditor from './PolicyEditor.vue'
+import {sources,queryPolicy,deletePolicy} from '../../api/policy'
 export default {
-  props:{source:{type:String,required:true},target:Object,companyId:String},
-  data:()=>({keyword:'',category:'',applied:{},page:1,size:10,total:0,rows:[],expanded:null,busy:false,notice:''}),
+  components:{PolicyEditor},
+  props:{admin:Boolean,source:{type:String,required:true},target:Object,companyId:String},
+  data:()=>({editing:null,keyword:'',category:'',applied:{},page:1,size:10,total:0,rows:[],expanded:null,busy:false,notice:''}),
   computed:{
     config(){return sources[this.source]},
     company(){return this.source==='companyPolicy'}
@@ -51,6 +63,27 @@ export default {
   watch:{target:{immediate:true,handler(value){value?this.locate(value):this.reset()}}},
   beforeDestroy(){this.pending?.abort()},
   methods:{
+    async refresh(action){
+      this.editing=null
+      this.expanded=null
+      const previous=this.rows.length===1 && action==='删除'
+      const page=action==='新增'?1:Math.max(1,this.page-(previous?1:0))
+      await this.load(page,null,this.applied)
+      if(!this.notice)this.notice=action+'成功，已按当前筛选刷新。'
+      else this.notice=action+'成功。'+this.notice
+    },
+    async remove(row){
+      if(!this.admin || this.busy || !window.confirm('确认删除“'+row.title+'”？'))return
+      this.busy=true
+      try{
+        await deletePolicy(this.source,row.id)
+        await this.refresh('删除')
+      }catch(e){
+        const status=e.response?.status
+        this.notice=status===409?'政策仍被引用，无法删除。':status===404?'政策已不存在，请刷新列表。':
+          status===403?'无权删除政策。':'删除未确认，请刷新核对。'
+      }finally{this.busy=false}
+    },
     reset(){this.keyword='';this.category='';return this.load(1)},
     locate(target){
       this.pending?.abort()
@@ -108,6 +141,9 @@ export default {
 </script>
 
 <style scoped>
+.heading{display:flex;align-items:center;justify-content:space-between}
+.danger{color:#a02a26}
+td:last-child button{margin:2px}
 .policy-view{max-width:1180px;margin:28px auto;padding:24px;background:white;color:#193e34;border:1px solid #d5e6de;border-radius:12px}
 h1{font-size:22px}
 form,.pager{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:18px}
