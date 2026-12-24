@@ -1,0 +1,195 @@
+{
+  "baseline": "6c5d2ab",
+  "candidate": "c449e14",
+  "chapterCommit": "38e5252",
+  "conclusion": "E backend has no signature/type/field changes since chapter baseline; no chapter replacement required.",
+  "publicBusinessOperations": 21,
+  "files": [
+    {
+      "file": "backend/medical-app/src/main/java/medical/policy/PolicyController.java",
+      "sha256": "4bec5d55bb826a973cdd17a30f56388965506b00d7b1a387af6c1c3e0c2577a5",
+      "unchangedBetween": [
+        "3f2dd17",
+        "6c5d2ab",
+        "c449e14"
+      ],
+      "publicOperations": [
+        "cities",
+        "page",
+        "city",
+        "removeCity",
+        "add",
+        "update",
+        "delete",
+        "page",
+        "save",
+        "delete"
+      ]
+    },
+    {
+      "file": "backend/medical-app/src/main/java/medical/policy/dto/.gitkeep",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "unchangedBetween": [
+        "3f2dd17",
+        "6c5d2ab",
+        "c449e14"
+      ],
+      "publicOperations": []
+    },
+    {
+      "file": "backend/medical-app/src/main/java/medical/policy/dto/CityForm.java",
+      "sha256": "4b30fb4832408d690742c925eac55aa999abc92b0e5808cd496d6dc653b4ad32",
+      "unchangedBetween": [
+        "3f2dd17",
+        "6c5d2ab",
+        "c449e14"
+      ],
+      "publicOperations": [
+        "valid"
+      ]
+    },
+    {
+      "file": "backend/medical-app/src/main/java/medical/policy/entity/.gitkeep",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "unchangedBetween": [
+        "3f2dd17",
+        "6c5d2ab",
+        "c449e14"
+      ],
+      "publicOperations": []
+    },
+    {
+      "file": "backend/medical-app/src/main/java/medical/policy/entity/City.java",
+      "sha256": "03a57633014e7371068339409e93601b574bfdef143d14709931a280af8c3d2d",
+      "unchangedBetween": [
+        "3f2dd17",
+        "6c5d2ab",
+        "c449e14"
+      ],
+      "publicOperations": []
+    },
+    {
+      "file": "backend/medical-app/src/main/java/medical/policy/mapper/.gitkeep",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "unchangedBetween": [
+        "3f2dd17",
+        "6c5d2ab",
+        "c449e14"
+      ],
+      "publicOperations": []
+    },
+    {
+      "file": "backend/medical-app/src/main/java/medical/policy/mapper/CityMapper.java",
+      "sha256": "06fd8a1b6eadab6a86317311aaf835f27488ecee265f191d5ff952b2bef339d8",
+      "unchangedBetween": [
+        "3f2dd17",
+        "6c5d2ab",
+        "c449e14"
+      ],
+      "publicOperations": [
+        "count",
+        "list",
+        "insert",
+        "lock",
+        "firstReference",
+        "delete"
+      ]
+    },
+    {
+      "file": "backend/medical-app/src/main/java/medical/policy/param/.gitkeep",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "unchangedBetween": [
+        "3f2dd17",
+        "6c5d2ab",
+        "c449e14"
+      ],
+      "publicOperations": []
+    },
+    {
+      "file": "backend/medical-app/src/main/java/medical/policy/param/CityParam.java",
+      "sha256": "672cf43c6008008e4daf3d817bd878eb495ee84f03c7264deaf6a524e360269d",
+      "unchangedBetween": [
+        "3f2dd17",
+        "6c5d2ab",
+        "c449e14"
+      ],
+      "publicOperations": [
+        "offset"
+      ]
+    },
+    {
+      "file": "backend/medical-app/src/main/java/medical/policy/service/.gitkeep",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "unchangedBetween": [
+        "3f2dd17",
+        "6c5d2ab",
+        "c449e14"
+      ],
+      "publicOperations": []
+    },
+    {
+      "file": "backend/medical-app/src/main/java/medical/policy/service/CityService.java",
+      "sha256": "7806b1fd2a981188ddbd098b2509b436cbbcbf6007f12cb8a79bc492a6863721",
+      "unchangedBetween": [
+        "3f2dd17",
+        "6c5d2ab",
+        "c449e14"
+      ],
+      "publicOperations": [
+        "page",
+        "create",
+        "delete"
+      ]
+    },
+    {
+      "file": "backend/medical-app/src/main/java/medical/policy/vo/.gitkeep",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "unchangedBetween": [
+        "3f2dd17",
+        "6c5d2ab",
+        "c449e14"
+      ],
+      "publicOperations": []
+    },
+    {
+      "file": "backend/medical-app/src/main/java/medical/policy/vo/CityVO.java",
+      "sha256": "b54aaaab19f4e5eb087e8e82b3c67000374ddd9b995af0f58c167edd158f9fcb",
+      "unchangedBetween": [
+        "3f2dd17",
+        "6c5d2ab",
+        "c449e14"
+      ],
+      "publicOperations": []
+    }
+  ],
+  "chapterPages": {
+    "6": [
+      "图2.2-6",
+      "e0ef331"
+    ],
+    "35": [
+      "CityService"
+    ],
+    "36": [
+      "CityMapper"
+    ],
+    "37": [
+      "CityParam",
+      "CityVO"
+    ],
+    "38": [
+      "CityForm"
+    ],
+    "39": [
+      "PolicyController"
+    ],
+    "40": [
+      "PolicyForm"
+    ],
+    "41": [
+      "PolicyService"
+    ]
+  },
+  "docxSha256": "5af27383cfc0d2918f8ac0b6ae86a586f77e69e310be1243548e12f09a8325f7",
+  "pdfSha256": "fc0160754c60eb77ad672d6c4c0eae1cace3782471afdd5d59bc66903c23f06e"
+}
