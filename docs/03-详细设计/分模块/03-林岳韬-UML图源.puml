@@ -47,42 +47,116 @@ package medical.location {
 
 @startuml location
 skinparam classAttributeIconSize 0
+skinparam monochrome true
 package medical.location {
  class LocationController {
   - service : LocationService
   + page(Actor, String, String, int, int) : Map<String,Object>
-  + detail(long) : Map<String,Object>
+  + detail(long) : LocationVO
   + create(LocationForm) : Map<String,String>
-  + update(long, LocationForm) : Map<String,Object>
+  + update(long, LocationForm) : LocationVO
   + delete(long) : void
  }
+}
+package medical.location.service {
  class LocationService {
-  - db : JdbcTemplate
-  - {static} READ : String
-  - {static} ADMIN : String
-  - {static} FROM : String
-  + page(boolean, String, String, int, int) : Map<String,Object>
-  + detail(long) : Map<String,Object>
+  - mapper : LocationMapper
+  + page(boolean, LocationQueryDTO) : Map<String,Object>
+  + detail(long) : LocationVO
   + create(LocationForm) : Map<String,String>
-  + update(long, LocationForm) : Map<String,Object>
+  + update(long, LocationForm) : LocationVO
   + delete(long) : void
-  - check(LocationForm) : void
-  - lock(long) : void
   - missing() : ResponseStatusException
+  - checkCity(String) : void
  }
+}
+package medical.location.mapper {
+ class LocationMapper {
+  - db : JdbcTemplate
+  - PUBLIC_FIELDS : String
+  - ADMIN_FIELDS : String
+  - FROM : String
+  - FILTER : String
+  - PAGE : String
+  + count(LocationQueryDTO) : long
+  {static} - read(ResultSet, int) : LocationVO
+  + list(LocationQueryDTO) : List<LocationVO>
+  + doctorList(LocationQueryDTO) : List<DoctorLocationVO>
+  + detail(long) : Optional<LocationVO>
+  + lock(long) : boolean
+  + lockCity(String) : boolean
+  + insert(SaleLocation) : String
+  + update(SaleLocation) : void
+  + hasSales(long) : boolean
+  + delete(long) : void
+ }
+}
+package medical.location.dto {
  class LocationForm <<record>> {
   - pharmacyName : String
   - address : String
   - cityCode : String
-  - phone : String [0..1]
+  - phone : String
   - longitude : BigDecimal
   - latitude : BigDecimal
-  - {static} coordinate(String, BigDecimal, int) : BigDecimal
+  {static} - coordinate(String, BigDecimal, int) : BigDecimal
  }
 }
-class JdbcTemplate <<Spring JDBC>>
-LocationController --> "1" LocationService : service
-LocationService --> "1" JdbcTemplate : db
+package medical.location.param {
+ class LocationQueryDTO <<record>> {
+  - cityCode : String
+  - keyword : String
+  - page : int
+  - pageSize : int
+  + offset() : long
+ }
+}
+package medical.location.entity {
+ class SaleLocation <<record>> {
+  - id : Long
+  - pharmacyName : String
+  - address : String
+  - cityCode : String
+  - phone : String
+  - longitude : BigDecimal
+  - latitude : BigDecimal
+  {static} + from(Long, LocationForm) : SaleLocation
+ }
+}
+package medical.location.vo {
+ class LocationVO <<record>> {
+  - id : String
+  - pharmacyName : String
+  - address : String
+  - cityCode : String
+  - cityName : String
+  - phone : String
+  - longitude : BigDecimal
+  - latitude : BigDecimal
+ }
+}
+package medical.location.vo {
+ class DoctorLocationVO <<record>> {
+  - pharmacyName : String
+  - address : String
+  - cityName : String
+  - phone : String
+ }
+}
+LocationController --> LocationService : service
+LocationService --> LocationMapper : mapper
+LocationMapper --> JdbcTemplate : db
+LocationController ..> LocationQueryDTO
 LocationController ..> LocationForm
+LocationController ..> LocationVO
+LocationService ..> LocationQueryDTO
 LocationService ..> LocationForm
+LocationService ..> SaleLocation
+LocationService ..> LocationVO
+LocationService ..> DoctorLocationVO
+LocationMapper ..> LocationQueryDTO
+LocationMapper ..> SaleLocation
+LocationMapper ..> LocationVO
+LocationMapper ..> DoctorLocationVO
+SaleLocation ..> LocationForm
 @enduml

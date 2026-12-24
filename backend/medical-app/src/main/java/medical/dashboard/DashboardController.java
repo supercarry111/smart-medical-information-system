@@ -11,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.dao.QueryTimeoutException;
 import org.springframework.transaction.TransactionTimedOutException;
+import org.springframework.transaction.TransactionSystemException;
 import org.springframework.stereotype.Service;
 import medical.identity.AuthService.Actor;
 
@@ -54,7 +55,20 @@ class DashboardServiceImpl implements DashboardService {
                 news(),OffsetDateTime.now(ZoneId.of("Asia/Shanghai")).toString(),false,null));
             cache.put(actor,result);
             return result;
-        }catch(QueryTimeoutException|TransactionTimedOutException timeout){
+        }catch(RuntimeException failure){
+            // A timed-out JDBC connection can fail rollback and wrap the query timeout.
+            Throwable original=failure;
+            while(original instanceof TransactionSystemException system
+                    && system.getOriginalException()!=null && system.getOriginalException()!=original){
+                original=system.getOriginalException();
+            }
+            Throwable cause=original;
+            while(cause!=null && !(cause instanceof QueryTimeoutException)
+                    && !(cause instanceof TransactionTimedOutException)
+                    && !(cause instanceof java.sql.SQLTimeoutException)){
+                cause=cause.getCause();
+            }
+            if(cause==null)throw failure;
             var old=cache.get(actor);
             if(old==null)throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"统计超时，请稍后重试");
             return new DashboardVO(old.counts(),old.titles(),old.departments(),old.news(),old.snapshotTime(),true,"数据可能存在延迟");
