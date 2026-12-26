@@ -1,0 +1,17 @@
+{
+  "baseline": "主线6c5d2ab",
+  "frontendRoot": "round4",
+  "at": "2026-12-24T13:45:34.674Z",
+  "environment": "localhost / isolated MySQL / real Spring backend / unified Vite entry",
+  "success": false,
+  "results": [
+    {
+      "name": "公司筛选到政策：字符串编号、同名隔离与真实正文",
+      "details": {
+        "companyId": "1",
+        "policyId": "1",
+        "records": 2
+      }
+    }
+  ]
+}
