@@ -1,0 +1,14 @@
+2026-12-26T16:01:18
+db9b3fbab9ae8dd5aeba0be2eb20b5d00218a997
+Phone 200 digits, age 20000, invalid formats, password mismatch blocked; 6 API 400 OK
+A03 doctor denied 403, A08 previous password and session revoked 401
+doctor create + edit + detail + reset OK
+drug insert/update + MySQL OK
+City create + delete + reference conflict + doctor read-only OK
+doctor read + authenticated image + 6 denied writes OK
+A07 referenced doctor 409, session retained, deletion revokes login and session 401
+doctor deletion OK
+C05 cancel + delete + material preserved OK
+cancel + delete + MySQL OK
+session reload + invalid token cleared OK
+2026-12-26T16:01:43

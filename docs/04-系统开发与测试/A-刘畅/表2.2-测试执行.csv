@@ -1,0 +1,13 @@
+﻿编号,测试项,实测结果,结论,执行时段,环境,版本,证据
+A01-01,双角色登录,两次均进入工作台，医师菜单无管理入口,通过,2026-12-26 16:01:18 至 16:01:43,本机 Edge、Spring Boot、隔离 MySQL,db9b3fb,统一入口实测.txt 与 frontend/tests/unified.cjs
+A02-01,失效令牌,刷新恢复成功，无效令牌已清除,通过,2026-12-26 16:01:18 至 16:01:43,本机 Edge、Spring Boot、隔离 MySQL,db9b3fb,统一入口实测.txt 与 frontend/tests/unified.cjs
+A03-01,职称过滤,路由携带职称，旧姓名未阻止结果显示,通过,2026-12-26 16:01:18 至 16:01:43,本机 Edge、Spring Boot、隔离 MySQL,db9b3fb,统一入口实测.txt 与 frontend/tests/unified.cjs
+A03-02,医师直调列表,HTTP 403,通过,2026-12-26 16:01:18 至 16:01:43,本机 Edge、Spring Boot、隔离 MySQL,db9b3fb,统一入口实测.txt 与 frontend/tests/unified.cjs
+A04-01,医师详情,显示联调医师甲,通过,2026-12-26 16:01:18 至 16:01:43,本机 Edge、Spring Boot、隔离 MySQL,db9b3fb,统一入口实测.txt 与 frontend/tests/unified.cjs
+A05-01,账号与档案创建,201，返回登录名，未发送 confirmPassword,通过,2026-12-26 16:01:18 至 16:01:43,本机 Edge、Spring Boot、隔离 MySQL,db9b3fb,统一入口实测.txt 与 frontend/tests/unified.cjs
+A05-02,手机号和年龄,页面零次建档请求，接口六次400,通过,2026-12-26 16:01:18 至 16:01:43,本机 Edge、Spring Boot、隔离 MySQL,db9b3fb,统一入口实测.txt 与 frontend/tests/unified.cjs
+A05-03,初始密码确认,两次均禁用保存,通过,2026-12-26 16:01:18 至 16:01:43,本机 Edge、Spring Boot、隔离 MySQL,db9b3fb,统一入口实测.txt 与 frontend/tests/unified.cjs
+A06-01,修改姓名,列表和详情一致,通过,2026-12-26 16:01:18 至 16:01:43,本机 Edge、Spring Boot、隔离 MySQL,db9b3fb,统一入口实测.txt 与 frontend/tests/unified.cjs
+A07-01,存在引用时拒删,409，档案仍有一条，原会话读取菜单200,通过,2026-12-26 16:01:18 至 16:01:43,本机 Edge、Spring Boot、隔离 MySQL,db9b3fb,统一入口实测.txt 与 frontend/tests/unified.cjs
+A07-02,解除引用后删除,档案计数为零，登录及菜单均401,通过,2026-12-26 16:01:18 至 16:01:43,本机 Edge、Spring Boot、隔离 MySQL,db9b3fb,统一入口实测.txt 与 frontend/tests/unified.cjs
+A08-01,重置密码,旧密码和旧会话均401，新密码可进入医师工作台,通过,2026-12-26 16:01:18 至 16:01:43,本机 Edge、Spring Boot、隔离 MySQL,db9b3fb,统一入口实测.txt 与 frontend/tests/unified.cjs
