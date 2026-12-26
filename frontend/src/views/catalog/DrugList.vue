@@ -1,30 +1,37 @@
 <template>
-  <div class="scroll">
-    <table>
-      <thead><tr><th>编号</th><th>药品名称</th><th>规格</th><th>价格（元）</th><th>所属公司</th><th>医保政策</th><th>操作</th></tr></thead>
-      <tbody>
-        <tr v-for="row in rows" :key="row.id">
-          <td>{{ row.id }}</td><td><b>{{ row.drugName }}</b></td><td>{{ row.specification }}</td>
-          <td>{{ Number(row.price).toFixed(2) }}</td><td>{{ row.companyName }}</td><td>{{ row.insurancePolicyName }}</td>
-          <td class="actions">
-            <button @click="$emit('detail', row)">详情</button>
+  <ul class="drug-shelf" aria-label="药品目录">
+    <li v-for="row in rows" :key="row.id" class="drug-card">
+      <article>
+        <drug-card-photo :path="row.imagePath" :name="row.drugName" />
+        <div class="drug-card-info">
+          <span class="drug-card-id">编号 {{ row.id }}</span>
+          <h2>{{ row.drugName }}</h2>
+          <div class="drug-card-spec">{{ row.specification }}</div>
+        </div>
+        <dl class="drug-card-meta">
+          <div><dt>所属公司</dt><dd>{{ row.companyName }}</dd></div>
+          <div><dt>医保政策</dt><dd>{{ row.insurancePolicyName || '—' }}</dd></div>
+        </dl>
+        <div class="drug-card-bottom">
+          <span class="drug-card-price" aria-label="价格（元）"><template v-if="row.price != null"><span>¥</span> {{ Number(row.price).toFixed(2) }}</template><span v-else>价格未收录</span></span>
+          <div class="actions">
+            <button class="drug-card-detail" @click="$emit('detail', row)">详情</button>
             <button v-if="admin" @click="$emit('edit', row)">编辑</button>
             <button v-if="admin" class="danger" @click="$emit('remove', row)">删除</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+          </div>
+        </div>
+      </article>
+    </li>
+  </ul>
 </template>
 
 <script>
+import DrugCardPhoto from './DrugCardPhoto.vue'
+
 export default {
-  props: { rows: { type: Array, required: true }, admin: Boolean }
+  components: { DrugCardPhoto },
+  props: { rows: { type: Array, required: true }, admin: Boolean },
 }
 </script>
 
-<style scoped>
-th { background: #e7f4da; color: #193828; }
-.actions button { color: #38634a; }
-.actions .danger { color: #a53e29; }
-</style>
+<style src="./catalog.css"></style>

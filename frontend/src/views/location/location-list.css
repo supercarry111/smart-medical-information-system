@@ -1,0 +1,102 @@
+section {
+  margin: 0;
+  border: 1px solid #dce9e1;
+  color: #203f35;
+  box-shadow: 0 4px 16px #163e2d06;
+}
+
+.heading {
+  padding: 25px 28px;
+  background: url('./pharmacy-street.svg') right center / auto 100% no-repeat,
+    linear-gradient(106deg, #e5f8f2, #cbf1e8 60%, #aee2db);
+}
+h1 { margin: 0; font-size: 26px; color: #114c43; letter-spacing: 1px; }
+.summary { display: flex; align-items: center; gap: 12px; min-height: 24px; margin-top: 6px; font-size: 14px; color: #336b60; }
+.readonly { padding: 1px 8px; border-radius: 5px; background: #ffffffb0; font-size: 12px; }
+footer { display: flex; align-items: center; flex-wrap: wrap; padding: 16px 24px; gap: 10px; }
+.tools { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 20px 24px; }
+.view-actions { display: flex; gap: 10px; margin-left: auto; }
+.view-actions button:first-child { color: #096855; border-color: #aad9cb; background: #effaf6; }
+.view-actions button:first-child:hover { background: #d8f4eb; }
+.city-filter { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.tools select { width: 138px; }
+.tools input, .tools select { height: 42px; border-radius: 6px; border-color: #19382838; padding: 0 12px; }
+.tools input { flex: 1; min-width: 150px; max-width: 380px; }
+.tools input, .tools select, button {
+  background: white;
+  color: inherit;
+  border: 1px solid #cdded5;
+  border-radius: 8px;
+  padding: 0 14px;
+  height: 38px;
+  font: 14px "Microsoft YaHei", sans-serif;
+}
+button { cursor: pointer; white-space: nowrap; border-radius: 10px; font-weight: 600; }
+button span { margin-right: 6px; }
+button:hover { color: #176349; border-color: #58957d; background: #f4fbf7; }
+button:disabled { opacity: .55; cursor: default; }
+button.submit { background: #226442; color: white; border-color: #176349; }
+button.submit:hover { background: #1b5236; }
+p { margin: 0 24px 18px; padding: 12px 16px; background: #edf7f2; border-radius: 8px; font-size: 14px; }
+p[role=alert] { background: #fff3ef; color: #973d30; }
+.no-results { text-align: center; padding: 64px 12px; background: white; font-size: 16px; }
+small { display: block; margin-top: 8px; color: #61766e; }
+th, td { padding: 10px 16px; border-bottom: 1px solid #e6eee9; }
+th { font-weight: 600; background: #f1f6f7; color: #38594b; }
+th:first-child, td:first-child { padding-left: 24px; }
+th:last-child, td:last-child { padding-right: 24px; }
+tbody tr:hover { background: #f6fbf8; }
+.number { overflow-wrap: anywhere; white-space: normal; max-width: 10ch; }
+.number, .address { color: #51685f; }
+.pharmacy { font-weight: 600; }
+.city span { display: inline-block; padding: 2px 9px; color: #206448; background: #edf7f1; border-radius: 5px; font-size: 13px; }
+.phone span { color: #328875; margin-right: 6px; }
+.number, .phone { font-variant-numeric: tabular-nums; }
+.pharmacy, .city, .address, .phone { white-space: normal; overflow-wrap: anywhere; }
+.address { width: 27%; }
+.doctor-locations .address { width: 40%; }
+.actions { width: 1%; }
+.actions button { font-weight: 500; font-size: 13px; height: auto; padding: 3px 0; border: 0; background: transparent; color: #176349; }
+.actions button + button { margin-left: 14px; }
+.actions .danger { color: #ae4036; }
+footer { justify-content: space-between; font-size: 14px; color: #51685f; overflow: auto; }
+footer ::v-deep .el-pagination.is-background .el-pager li:not(.disabled).active { background: #226442; }
+@media (max-width: 1060px) {
+  .locations th, .locations td { padding: 10px 8px; }
+  .actions button + button { margin-left: 10px; }
+}
+@media (max-width: 920px) {
+  footer { padding: 16px; gap: 8px; }
+  .tools { padding: 16px; }
+  .tools select { width: 120px; }
+  table, tbody { display: block; white-space: normal; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 16px;
+    gap: 7px 10px;
+    border-top: 1px solid #deebe3;
+  }
+  tbody tr td, tbody tr td:first-child, tbody tr td:last-child, .locations tbody td { width: auto; padding: 0; border: 0; }
+  .doctor-locations .address { width: auto; }
+  .pharmacy { grid-area: 1 / 1; font-size: 16px; }
+  .number, .doctor-locations .city { grid-area: 1 / 2; }
+  .number::before { content: "#"; }
+  .locations .city, .address, .phone, .actions { grid-column: 1 / -1; }
+  .address::before, .phone::before { color: #61766e; margin-right: 12px; }
+  .address::before { content: "地址"; }
+  .phone::before { content: "电话"; }
+  .actions { display: flex; justify-content: space-between; padding-top: 4px; }
+}
+@media (max-width: 1180px) {
+  .heading { background-size: 55% auto, cover; background-position: right bottom; }
+  .actions button span { display: none; }
+}
+@media (max-width: 760px) {
+  .heading { padding: 18px; }
+  h1 { font-size: 21px; }
+  .tools input { max-width: none; }
+  .view-actions { width: 100%; margin-left: 0; }
+  .view-actions button { flex: 1; }
+}

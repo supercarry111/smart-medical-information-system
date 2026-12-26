@@ -1,12 +1,23 @@
-<div class="shell" :aria-busy="busy">
+<div class="shell catalog-workspace" :class="{'catalog-workspace--drugs': drug}" :aria-busy="busy">
 <main>
-<div class="line"><div><small>智慧数字医疗信息管理系统</small><h1>{{names[tab]}} <span class="badge">{{total}} {{drug?'种':material?'项':'家'}}</span></h1></div>
-<button class="primary" v-if="admin" @click="open()">＋ 新增{{noun}}</button></div>
-<section>
+<header class="catalog-heading" :class="{'catalog-heading--materials': material}">
+<div class="catalog-heading-copy">
+  <h1><span v-if="material" class="catalog-heading-icon" aria-hidden="true">📋</span>{{drug ? '药品目录' : names[tab]}}</h1>
+  <span class="catalog-metric"><span>匹配{{noun}}</span><b>{{total}}</b> {{drug?'种':material?'项':'家'}}</span>
+</div>
+<div v-if="material" class="material-heading-art" aria-hidden="true">
+  <span class="material-art-paper"><span class="material-art-checks"></span></span>
+</div>
+</header>
+<section class="catalog-results" :aria-label="noun + '查询结果'">
 <form class="tools" @submit.prevent="search">
 <select v-if="place" v-model="cityCode" @change="search" aria-label="城市"><option value="">全部城市</option><option v-for="c in cities" :value="c.cityCode">{{c.cityName}}</option></select>
-<input type="search" v-model="draft" :placeholder="drug?'按药品名称搜索':material?'按材料标题搜索':'按药店名称或地址搜索'">
+<label class="catalog-search">
+  <span aria-hidden="true" class="catalog-search-icon"></span>
+  <input type="search" v-model="draft" :aria-label="drug?'药品名称':material?'材料标题':'药店名称或地址'" :placeholder="drug?'按药品名称搜索':material?'按材料标题搜索':'按药店名称或地址搜索'">
+</label>
 <button class="primary">查询</button><button type="button" @click="clear">清空</button>
+<button class="primary catalog-create" v-if="admin" type="button" @click="open()">＋ 新增{{noun}}</button>
 <button type="button" class="right" v-if="place&&admin" @click="toggle">{{map?'切换列表':'地图展示'}}</button></form>
 <p class="warn" role="alert" v-if="place && refusal">{{refusal}}</p>
 <p class="warn" v-if="notice">{{notice}}</p>
@@ -24,22 +35,24 @@
 </tr></tbody></table></div>
 <div v-if="busy" role="status" class="empty">正在加载…</div>
 <div v-else-if="!total&&!problem" class="empty">没有找到匹配记录，试试更短的关键词或清空筛选</div>
-<footer v-if="!map&&!problem" class="line"><span>共 {{total}} 条</span>
+<footer v-if="!map&&!problem&&total" class="line">
 <catalog-pagination :page="page" :total="total" @change="load"></catalog-pagination></footer>
 </section></main>
-<dialog ref="modal" @cancel.prevent="close">
-<form v-if="mode" @input="clearLocationIssue" @submit.prevent="save">
-<div class="line"><h2>{{mode}}{{noun}}</h2><button type="button" @click="close" aria-label="关闭">×</button></div>
+<dialog class="catalog-editor" :class="{'catalog-editor--drawer': (drug || material) && !view}" ref="modal" aria-labelledby="catalog-editor-title" @cancel.prevent="close">
+<form v-if="mode" :novalidate="drug || material" @input="clearLocationIssue" @submit.prevent="(!$refs.catalogFields || $refs.catalogFields.validate()) && save()">
+<div class="line catalog-dialog-heading"><h2 id="catalog-editor-title">{{mode}}{{noun}}</h2><button type="button" @click="close" aria-label="关闭" :disabled="saving">×</button></div>
+<div class="catalog-editor-body">
+<p class="warn" v-if="issue" role="alert">{{issue}}</p>
 <fieldset :disabled="saving||view">
 <drug-detail v-if="drug && view" :drug="form" :preview="preview"></drug-detail>
-<drug-form v-else-if="drug" :form="form" :companies="companies" :policies="policies"
+<drug-form v-else-if="drug" ref="catalogFields" :form="form" :companies="companies" :policies="policies"
   :preview="preview" :checking="checking" @field="setField" @choose="choose"></drug-form>
-<material-form v-else-if="material" :form="form" @field="setField"></material-form>
+<material-form v-else-if="material" ref="catalogFields" :form="form" @field="setField"></material-form>
 <template v-else>
 <!-- location-form -->
 </template>
 </fieldset>
-<p class="warn" v-if="issue" role="alert">{{issue}}</p>
+</div>
 <div class="end"><button type="button" @click="close" :disabled="saving">{{view?'关闭':'取消'}}</button><button v-if="!view" class="primary" :disabled="saving||uncertain||checking||invalid">{{saving?'保存中…':'保存'}}</button></div>
 </form></dialog>
 <confirm-dialog ref="confirm" :title="confirmTitle" :message="confirmMessage"></confirm-dialog></div>

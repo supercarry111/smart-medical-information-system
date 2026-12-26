@@ -2,17 +2,24 @@
   <section class="locations">
     <div class="heading">
       <h1>销售网点</h1>
-      <button type="button" @click="switchView(null)">{{ mapMode ? '返回列表' : '查看地图' }}</button>
-      <button type="button" class="submit" :disabled="!cities.length" @click="add()">新增网点</button>
+      <div class="summary">
+        <span v-if="!busy && !problem">{{ selectedCity }} · {{ total }} 家药店</span>
+      </div>
     </div>
-    <form class="tools" @submit.prevent="search">
-      <select v-model="city" aria-label="城市" @change="search">
-        <option value="">全部城市</option>
-        <option v-for="c in cities" :key="c.cityCode" :value="c.cityCode">{{ c.cityName }}</option>
-      </select>
-      <input v-model="draft" type="search" aria-label="药店名称或地址" placeholder="药店名称或地址">
-      <button class="submit">查询</button>
+    <form class="tools" role="search" @submit.prevent="search">
+      <label class="city-filter">城市
+        <select v-model="city" aria-label="城市" @change="search">
+          <option value="">全部城市</option>
+          <option v-for="c in cities" :key="c.cityCode" :value="c.cityCode">{{ c.cityName }}</option>
+        </select>
+      </label>
+      <input v-model="draft" type="search" maxlength="255" aria-label="药店名称或地址" placeholder="药店名称或地址">
+      <button class="submit"><span class="el-icon-search" aria-hidden="true"></span>查询</button>
       <button type="button" @click="reset">重置</button>
+      <div class="view-actions">
+        <button type="button" @click="switchView(null)"><span aria-hidden="true" :class="mapMode ? 'el-icon-tickets' : 'el-icon-location-outline'"></span>{{ mapMode ? '返回列表' : '查看地图' }}</button>
+        <button type="button" class="submit" :disabled="!cities.length" @click="add()"><span aria-hidden="true" class="el-icon-plus"></span>新增网点</button>
+      </div>
       <button v-if="cityError" type="button" @click="loadCities">{{ cityError }}，重试</button>
     </form>
     <p v-if="notice" role="status">{{ notice }}</p>
@@ -20,26 +27,26 @@
     <p v-else-if="problem" role="alert">{{ problem }} <button @click="load">重试</button></p>
     <SaleLocationMap v-else-if="mapMode" :points="points" :focus-id="filters.selectedId" :picking="picking"
       @toggle-picking="picking = !picking" @failed="fallback" @edit="edit" @pick="add" />
-    <p v-else-if="!rows.length">没有符合条件的网点</p>
+    <p v-else-if="!rows.length" class="no-results">没有符合条件的网点<small>请换个关键词，或重置筛选条件</small></p>
     <template v-else>
       <div class="scroll">
         <table>
           <thead><tr><th>编号</th><th>药店名称</th><th>城市</th><th>详细地址</th><th>联系电话</th><th>操作</th></tr></thead>
           <tbody>
             <tr v-for="row in rows" :key="row.id">
-              <td>{{ row.id }}</td><td>{{ row.pharmacyName }}</td><td>{{ row.cityName }}</td>
-              <td>{{ row.address }}</td><td>{{ row.phone || '—' }}</td>
+              <td class="number">{{ row.id }}</td><td class="pharmacy">{{ row.pharmacyName }}</td><td class="city"><span>{{ row.cityName }}</span></td>
+              <td class="address">{{ row.address }}</td><td class="phone"><span v-if="row.phone" class="el-icon-phone" aria-hidden="true"></span>{{ row.phone || '—' }}</td>
               <td class="actions">
-                <button @click="switchView(row.id)">地图定位</button>
-                <button :disabled="pending" @click="edit(row)">编辑</button>
-                <button :disabled="pending" class="danger" @click="remove(row)">删除</button>
+                <button @click="switchView(row.id)"><span aria-hidden="true" class="el-icon-location-outline"></span>地图定位</button>
+                <button :disabled="pending" @click="edit(row)"><span aria-hidden="true" class="el-icon-edit"></span>编辑</button>
+                <button :disabled="pending" class="danger" @click="remove(row)"><span aria-hidden="true" class="el-icon-delete"></span>删除</button>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
       <footer>
-        共 {{ total }} 家
+        <span>共 {{ total }} 家</span>
         <Pagination :page="filters.page" :page-size="filters.pageSize" :total="total" @change="turn" />
       </footer>
     </template>
@@ -60,6 +67,13 @@ const catalog = catalogApi(http)
 
 export default {
   name: 'SaleLocationList',
+  computed: {
+    selectedCity() {
+      const code = this.filters.cityCode
+      const selected = this.cities.find(item => item.cityCode === code)
+      return code ? selected?.cityName || code : '全部城市'
+    }
+  },
   mixins: [locationPage],
   components: {
     Pagination, ConfirmDialog, SaleLocationForm,
@@ -140,37 +154,4 @@ export default {
 }
 </script>
 
-<style scoped>
-.locations { color: #193828; border-color: #dfeadc; }
-.heading, footer { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.heading { padding: 20px 24px 0; }
-h1 { margin: 0 auto 0 0; }
-p { margin: 0; padding: 0 24px 16px; }
-th { color: #193828; background: #e7f4da; }
-.submit { background: #38634a; color: white; }
-.actions button:not(.danger) { color: #226442; }
-footer { color: #496750; overflow: auto; }
-@media (max-width: 600px) {
-  .heading { padding: 14px 14px 0; gap: 8px; }
-  h1 { font-size: 20px; }
-  .heading button { padding: 8px; }
-}
-
-footer ::v-deep .el-pagination.is-background .el-pager li:not(.disabled).active { background: #38634a; }
-@media (max-width: 700px) {
-  table, tbody { display: block; white-space: normal; }
-  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  tr { display: grid; padding: 12px 16px; gap: 4px 10px; border-top: 1px solid #dfeadc; }
-  td { padding: 0; border: 0; overflow-wrap: anywhere; }
-  td::before { color: #526b57; font-size: 13px; }
-  tr { grid-template-columns: 1fr auto; }
-  td:first-child { grid-area: 1 / 2; color: #526b57; }
-  td:first-child::before { content: "#"; }
-  td:nth-child(2) { font-weight: bold; }
-  td:nth-child(n+3) { grid-column: 1 / -1; }
-  td:nth-child(3)::before { content: "城市　"; }
-  td:nth-child(4)::before { content: "地址　"; }
-  td:nth-child(5)::before { content: "电话　"; }
-  .actions { display: flex; justify-content: space-between; }
-}
-</style>
+<style scoped src="./location-list.css"></style>

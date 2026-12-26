@@ -23,14 +23,20 @@ export default {
     <div ref="canvas" class="map-content"></div>
     <aside v-if="selected&&!picking" class="point-card">
       <button class="dismiss" aria-label="关闭信息" @click="selected=null">×</button>
-      <small>网点 #{{selected.id}}</small><b>{{selected.pharmacyName}}</b>
-      <span>{{Number(selected.longitude).toFixed(6)}} · {{Number(selected.latitude).toFixed(6)}}</span>
-      <button class="primary" @click="$emit('edit',selected)">编辑网点</button>
+      <div class="point-card-heading">
+        <span class="point-card-icon" aria-hidden="true">🏪</span>
+        <small>网点 #{{selected.id}}</small><b>{{selected.pharmacyName}}</b>
+      </div>
+      <span class="point-coordinate">{{Number(selected.longitude).toFixed(6)}} · {{Number(selected.latitude).toFixed(6)}}</span>
+      <button class="primary point-edit" @click="$emit('edit',selected)">编辑网点</button>
     </aside>
     <aside v-if="group.length&&!picking" class="point-card">
       <button class="dismiss" aria-label="关闭信息" @click="group=[]">×</button>
-      <small>附近 {{group.length}} 家药店</small>
-      <button v-for="p in group" :key="p.id" @click="locate(p)">{{p.pharmacyName}}</button>
+      <div class="point-card-heading">
+        <span class="point-card-icon" aria-hidden="true">📍</span>
+        <small>聚合点位</small><b>附近 {{group.length}} 家药店</b>
+      </div>
+      <button v-for="p in group" :key="p.id" class="point-group-item" @click="locate(p)">{{p.pharmacyName}}</button>
     </aside>
   </div>`,
   async mounted(){

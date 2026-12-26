@@ -13,6 +13,7 @@ import 'element-ui/lib/theme-chalk/index.css'
 import { createRouter } from '/src/router/index.js'
 import WorkLayout from '/src/layout/index.vue'
 import location from '/src/store/modules/location.js'
+import { createStoreModules } from '/src/store/index.js'
 import { http } from '/src/api/request.js'
 Vue.use(Vuex)
 const adminPage = () => import('/src/views/location/SaleLocationList.vue')
@@ -26,7 +27,7 @@ const views = {
 }
 http.get('/api/auth/menus').then(({data}) => {
   const { router, menus } = createRouter(data, views)
-  const store = new Vuex.Store({ modules: { location } })
+  const store = new Vuex.Store({ modules: createStoreModules({ location }) })
   new Vue({ router, store, render: h => h(WorkLayout, { props: { menus, role: data.role } }) }).$mount('#app')
 })
 `
@@ -130,6 +131,11 @@ async function check(browser, base, role) {
   await city.selectOption('330100')
   await row('清和药店 11 店').waitFor()
   await shot('06A-list')
+  await page.setViewportSize({ width: 375, height: 812 })
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  assert(await page.locator('.scroll').evaluate(el => el.scrollWidth <= el.clientWidth))
+  await shot('06A-mobile')
+  await page.setViewportSize({ width: 1366, height: 768 })
   await page.locator('.btn-next').click()
   await row('清和药店 1 店').waitFor()
   await button('查看地图').click()
@@ -214,17 +220,18 @@ async function check(browser, base, role) {
 async function run() {
   assert(/^bc_it_[0-9a-f]{12}$/.test(env.BC_DB) && env.BC_DB === env.BC_WRITE && /^\d+$/.test(env.MED_PORT))
   const vite = await import('vite')
+  const entryUrl = '/location-check.js'
   const server = await vite.createServer({
     optimizeDeps: { include: ['vue', 'vuex', 'vue-router', 'axios', 'element-ui/lib/pagination'] },
     server: { host: '127.0.0.1', port: 0 },
     plugins: [{
       name: 'location-check',
-      resolveId(id) { if (id === '/location-check.js') return id },
-      load(id) { if (id === '/location-check.js') return entry },
+      resolveId(id) { if (id === entryUrl) return id },
+      load(id) { if (id === entryUrl) return entry },
       configureServer(s) {
         s.middlewares.use('/check.html', (_, res) => {
           res.setHeader('Content-Type', 'text/html; charset=UTF-8')
-          res.end('<!doctype html><meta name="viewport" content="width=device-width"><div id="app"></div><script type="module" src="/location-check.js"></script>')
+          res.end(`<!doctype html><meta name="viewport" content="width=device-width"><div id="app"></div><script type="module" src="${entryUrl}"></script>`)
         })
       }
     }]

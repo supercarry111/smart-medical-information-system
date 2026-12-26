@@ -17,7 +17,7 @@ async function run(){
   const base = server.resolvedUrls.local[0]
   const btn = name => page.getByRole('button',{name,exact:true}).click()
   const fill = (name,v)=>page.locator('[name='+name+']').fill(v)
-  const seen = text=>page.locator('tbody').getByText(text,{exact:true}).first().waitFor()
+  const seen = text=>page.locator('main :is(.drug-shelf, tbody)').getByText(text,{exact:true}).first().waitFor()
   async function login(username,password){
     await fill('username',username)
     await fill('password',password)

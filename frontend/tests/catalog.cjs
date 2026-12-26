@@ -8,7 +8,7 @@ const assert=require('node:assert/strict')
  const url='http://127.0.0.1:18719/'
  p.on('pageerror',e=>console.error(e.name,e.message.slice(0,100)))
  const click=name=>p.getByRole('button',{name,exact:true}).first().click()
- const loaded=()=>p.waitForSelector('.shell:not([aria-busy=true]) tbody tr')
+ const loaded=()=>p.waitForSelector('.shell:not([aria-busy=true]) :is(.drug-card, tbody tr)')
  const ready=async n=>{await p.waitForFunction(n=>{
    const el=document.querySelector('.map[data-ready=true]')
    return el && +el.dataset.count===n && [...el.querySelectorAll('[data-size]')].reduce((a,e)=>a+Number(e.dataset.size),0)===n && document.querySelector('.shell:not([aria-busy=true])')
@@ -60,19 +60,21 @@ for(let i=0;i<5;i++){
  await p.goto(url);await loaded()
  for(const [route,name] of [['drugs','药品'],['materials','材料']]){
    await p.locator('a[href="#'+route+'"]').click()
-   await p.waitForSelector('h1 .badge')
-   await p.waitForFunction(x=>document.querySelector('.badge').textContent.includes(x),route==='drugs'?'500':'100')
+   await p.waitForSelector('.catalog-metric')
+   await p.waitForFunction(x=>document.querySelector('.catalog-metric').textContent.includes(x),route==='drugs'?'500':'100')
+   const resultsRegion=p.getByRole('region',{name:name+'查询结果',exact:true})
+   const rows=resultsRegion.locator('.drug-card, tbody tr')
    const path='/api/'+route
    for(let i=0;i<5;i++){
      await measure(name+'查询',()=>refresh(path,()=>click('查询')))
-     assert.equal(await p.locator('tbody tr').count(),10)
+     assert.equal(await rows.count(),10)
      await click('编辑')
      const drug=route==='drugs'
      const value=drug?(30+i)+'.25':'验收记录'+i
      await p.fill(drug?'[name=price]':'[name=content]',value)
      await measure(name+'保存',async()=>{
        await refresh(path,()=>click('保存'))
-       assert.ok((await p.innerText('tbody')).includes(value))
+       assert.ok((await resultsRegion.innerText()).includes(value))
      })
    }
  }
@@ -128,7 +130,7 @@ for(let i=0;i<5;i++){
    await p.goto(url+'#materials');await loaded()
    await p.fill('.tools input','边界')
    await click('查询')
-   await p.waitForFunction(()=>document.querySelector('.badge').textContent.includes('11'))
+   await p.waitForFunction(()=>document.querySelector('.catalog-metric').textContent.includes('11'))
    await p.locator('.el-pager li').last().click()
    await p.waitForFunction(()=>document.querySelectorAll('tbody tr').length===1)
    await click('删除');await click('取消')

@@ -26,9 +26,9 @@ export default {
 </script>
 
 <style scoped>
-.work-layout { display: flex; flex-direction: column; min-height: 100vh; background: #f6f9f3;
+.work-layout { display: flex; flex-direction: column; min-height: 100vh; background: #f3f7f7;
   color: #193828; font: 16px/1.5 "Microsoft YaHei", sans-serif; }
-.work-body { flex: 1; display: grid; grid-template-columns: 204px minmax(0, 1fr); }
+.work-body { flex: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); }
 main { width: auto; margin: 0; min-width: 0; padding: 24px; }
 @media (max-width: 820px) {
   .work-body { display: block; }

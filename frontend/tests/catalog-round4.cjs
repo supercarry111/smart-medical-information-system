@@ -17,7 +17,7 @@ async function main(){
  const page=await browser.newPage({viewport:{width:1440,height:1000}})
  page.setDefaultTimeout(12000)
  const base=server.resolvedUrls.local[0], btn=name=>page.getByRole('button',{name,exact:true})
- const ready=()=>page.locator('main tbody tr').first().waitFor()
+ const ready=()=>page.locator('main :is(.drug-card, tbody tr)').first().waitFor()
  const shot=name=>page.screenshot({path:path.join(out,name+'.png'),fullPage:true})
  page.on('response',r=>{const u=new URL(r.url());if(u.pathname.startsWith('/api/')||u.pathname.startsWith('/uploads/'))events.push({order:events.length+1,method:r.request().method(),path:u.pathname+u.search,status:r.status()})})
  async function login(user,password){await page.locator('[name=username]').fill(user);await page.locator('[name=password]').fill(password);await btn('登录').click();await page.locator('.work-layout').waitFor()}
@@ -26,12 +26,35 @@ async function main(){
  try{
   await page.goto(base);await login('catalogtest',env.TEST_PASSWORD)
   await page.click('a[href="#/drugs"]');await btn('＋ 新增药品').click()
+  const required = page.locator('.catalog-drug-form [required]')
+  let creates = 0
+  page.on('request', request => {
+    if (request.method()==='POST' && new URL(request.url()).pathname==='/api/drugs') creates++
+  })
+  await required.first().waitFor()
+  assert.equal(await required.count(),5)
+  assert.equal(await page.locator('.catalog-drug-form label .catalog-required').count(),5)
+  await btn('保存').click()
+  assert.equal(await page.locator('.catalog-drug-form [aria-invalid=true]').count(),5)
+  const price = page.locator('[name=price]')
+  for (const input of ['abc','１２.５','-1','1e3','12.345','100000000',' 12']) {
+    await price.fill(input)
+    await page.locator('#catalog-error-price').waitFor()
+    await btn('保存').click()
+    assert.equal(await price.getAttribute('aria-invalid'),'true')
+  }
+  assert.equal(creates,0)
+  assert.equal(sql('SELECT COUNT(*) FROM drug'),'0')
+  await shot('B03-必填与价格格式拦截')
+  checks.push({case:'B03-form-validation',result:'PASS',detail:'Five required fields and invalid price formats blocked; no POST and no database writes'})
   for(const [k,v] of Object.entries({drugName:'第四轮图片药品',specification:'10片',price:'12.50'}))await page.locator('[name='+k+']').fill(v)
   for(const k of ['companyId','insurancePolicyId'])await page.selectOption('[name='+k+']','1')
   const first=await page.locator('dialog h2').screenshot()
   await page.locator('input[type=file]').setInputFiles({name:'first.png',mimeType:'image/png',buffer:first})
   await page.waitForFunction(()=>document.querySelector('dialog img')?.naturalWidth>0)
   await save()
+  assert.equal(creates,1)
+  await page.waitForFunction(()=>document.querySelector('.drug-card-photo')?.naturalWidth>0)
   const firstPath=sql('SELECT image_path FROM drug LIMIT 1')
   await btn('编辑').click();await page.waitForFunction(()=>document.querySelector('dialog img')?.naturalWidth>0)
   const second=await page.locator('dialog').screenshot()
@@ -41,6 +64,12 @@ async function main(){
   const secondPath=sql('SELECT image_path FROM drug LIMIT 1');assert.notEqual(firstPath,secondPath)
   assert(!fs.existsSync(path.join(env.MED_UPLOAD_ROOT,firstPath)))
   assert(fs.existsSync(path.join(env.MED_UPLOAD_ROOT,secondPath)))
+  await page.waitForFunction(async expected=>{
+    const photo=document.querySelector('.drug-card-photo')
+    if (!photo?.naturalWidth) return false
+    const bytes=Array.from(new Uint8Array(await (await fetch(photo.src)).arrayBuffer()))
+    return bytes.length===expected.length && bytes.every((byte,index)=>byte===expected[index])
+  }, [...second])
   await detail();await shot('B04-换图成功');await page.locator('dialog .end button').click()
   checks.push({case:'B04-success',result:'PASS',detail:'New image persisted, old file removed, authenticated detail displays replacement'})
   await btn('编辑').click();await page.locator('input[type=file]').setInputFiles({name:'third.png',mimeType:'image/png',buffer:first})
@@ -71,7 +100,7 @@ async function main(){
   assert.equal(await page.locator('tbody tr').count(),2)
   await shot('B10-点位网络失败回退')
   checks.push({case:'B10-network-fallback',result:'PASS',detail:'Injected markers network failure retains original list page and filters; list endpoint stays real'})
-  fs.writeFileSync(path.join(out,'catalog-results.json'),JSON.stringify({baseline:'78f501e',environment:'Local isolated MySQL 8.0.18, JDK17, Edge, real authentication and HTTP APIs',cloudPerformance:false,checks,requests:events},null,2))
+  fs.writeFileSync(path.join(out,'catalog-results.json'),JSON.stringify({baseline:execFileSync('git',['rev-parse','HEAD'],{cwd:__dirname,encoding:'utf8'}).trim(),environment:'Local isolated MySQL 8.0.18, JDK17, Edge, real authentication and HTTP APIs',cloudPerformance:false,checks,requests:events},null,2))
   console.log('Fourth-round catalog PASS',checks.length)
  }catch(e){await shot('failure');fs.writeFileSync(path.join(out,'catalog-failure.json'),JSON.stringify({name:e.name,message:e.message,checks,requests:events},null,2));throw e}
  finally{await browser.close();await server.close()}
