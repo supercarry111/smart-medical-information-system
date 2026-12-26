@@ -266,8 +266,8 @@ function mount(role,names){
     render(h) {
       const {id,title,companyId} = this.$route.query
       const key = this.$route.fullPath
-      if (id && title) return h(PolicyLanding,{key,props:{target:{sourceType:source,id,title}}})
-      return h(PolicyList,{key,props:{source,companyId:source==='companyPolicy' && typeof companyId==='string' ? companyId : ''}})
+      if (id && title) return h(PolicyLanding,{key,props:{admin:role==='ADMIN',target:{sourceType:source,id,title}}})
+      return h(PolicyList,{key,props:{admin:role==='ADMIN',source,companyId:source==='companyPolicy' && typeof companyId==='string' ? companyId : ''}})
     }
   })
   const views={dashboard,companies,
