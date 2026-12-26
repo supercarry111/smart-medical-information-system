@@ -1,14 +1,17 @@
 <template>
   <div class="drug-card-visual">
     <img v-if="source" class="drug-card-photo" :src="source" :alt="name + '药盒照片'" @error="releaseImage">
-    <span v-else class="drug-card-photo-empty">{{ path && request ? '正在加载照片…' : '暂无药盒照片' }}</span>
+    <sample-carton v-else-if="!path" />
+    <span v-else class="drug-card-photo-empty">{{ path && request ? '正在加载照片…' : '照片加载失败' }}</span>
   </div>
 </template>
 
 <script>
+import SampleCarton from './SampleCarton.vue'
 import { http } from '../../api/request'
 
 export default {
+  components: { SampleCarton },
   props: {
     path: String,
     name: { type: String, required: true },

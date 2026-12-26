@@ -10,12 +10,15 @@
       <label>医保政策<output>{{ drug.insurancePolicyName || '—' }}</output></label>
     </div>
     <img v-if="preview" :src="preview" alt="药品图片" :class="{zoomed}" @click="zoomed=!zoomed" title="点击切换图片大小">
-    <p v-else class="catalog-help">暂无图片</p>
+    <sample-carton v-else-if="!drug.imagePath" />
+    <p v-else class="catalog-help">照片暂不可用</p>
   </div>
 </template>
 
 <script>
+import SampleCarton from './SampleCarton.vue'
 export default {
+  components: { SampleCarton },
   props: { drug: { type: Object, required: true }, preview: String },
   data: () => ({ zoomed: false })
 }
