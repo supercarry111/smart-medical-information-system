@@ -1,166 +1,61 @@
 <template>
-  <div class="login-success" :class="{ 'is-hidden': !visible }" aria-hidden="true">
-    <div v-if="visible" class="login-success__stage" @animationend.self="onAnimationEnd">
-      <span class="login-success__halo"></span>
-      <span class="login-success__badge">
-        <img src="/huiyi-icon.svg" alt="" width="88" height="88" />
-      </span>
+  <div class="login-success" aria-hidden="true">
+    <div ref="screen" class="screen">
+      <svg viewBox="0 0 600 72">
+        <path ref="beat" pathLength="1" d="M0 38H209Q217 38 224 32T239 38H265L277 52L297 5L315 65L333 38H352Q370 14 390 38H600"/>
+      </svg>
     </div>
+    <img ref="logo" class="login-success__stage" src="/huiyi-icon.svg" alt="">
   </div>
 </template>
-
 <script>
 export default {
-  name: 'LoginSuccess',
-  data() {
-    return {
-      visible: true,
-      finished: false,
-      timer: null
-    };
-  },
-  mounted() {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (prefersReduced) {
-      this.finish();
-      return;
-    }
-
-    this.timer = setTimeout(() => {
-      this.timer = null;
-      this.finish();
-    }, 850);
-  },
-  beforeDestroy() {
-    if (this.timer) {
-      clearTimeout(this.timer);
-      this.timer = null;
-    }
-  },
-  methods: {
-    onAnimationEnd() {
-      this.finish();
-    },
-    finish() {
-      if (this.finished) return;
-      this.finished = true;
-      if (this.timer) {
-        clearTimeout(this.timer);
-        this.timer = null;
+  name:'LoginSuccess',
+  mounted(){
+    this.effects=[]
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !this.$el.animate) return this.finish()
+    this.timer=setTimeout(this.finish,2600)
+    this.$nextTick(()=>{
+      const root=document.querySelector('.work-layout')
+      const target=root?.querySelector('.brand img')
+      if(!target || !this.$refs.logo) return this.finish()
+      const {logo,screen,beat}=this.$refs
+      const rect=target.getBoundingClientRect()
+      const x=rect.left+rect.width/2-innerWidth/2
+      const y=rect.top+rect.height/2-innerHeight/2
+      const animate=(node,frames,duration,delay=0,easing='cubic-bezier(.22,.72,.2,1)')=>{
+        const effect=node.animate(frames,{duration,delay,easing,fill:'both'})
+        this.effects.push(effect)
+        return effect
       }
-      this.visible = false;
-      this.$emit('done');
-    }
-  }
-};
+      animate(logo,[
+        {opacity:0,transform:'scale(.55)'},{opacity:1,transform:'scale(1.05)',offset:.17},
+        {transform:'scale(1)',offset:.29},{transform:'scale(1)',offset:.54,easing:'cubic-bezier(.46,0,.6,1)'},
+        {transform:'translate('+x*.43+'px,'+y*.63+'px) scale(.78)',offset:.76,easing:'ease-out'},
+        {transform:'translate('+x+'px,'+y+'px) scale('+rect.width/108+')'}
+      ],1650,0,'linear')
+      animate(beat,[{strokeDashoffset:1},{strokeDashoffset:0}],810,85,'linear')
+      animate(screen,[{opacity:1},{opacity:0}],640,950)
+      animate(target,[{opacity:0},{opacity:1}],1,1650)
+      animate(logo,[{visibility:'visible'},{visibility:'hidden'}],1,1650)
+      const blocks=root.querySelectorAll('.brand span,.work-nav,.work-body > main > :not(.medical-dashboard),.dashboard-heading,.medical-dashboard > section,.dashboard-charts')
+      blocks.forEach((el,i)=>animate(el,[{opacity:0,transform:'translateY(13px)'},{opacity:1,transform:'translateY(0)'}],510,1250+Math.min(i,5)*85))
+      this.timerEnd=setTimeout(this.finish,2200)
+      window.addEventListener('resize',this.finish)
+    })
+  },
+  beforeDestroy(){
+    clearTimeout(this.timer)
+    clearTimeout(this.timerEnd)
+    window.removeEventListener('resize',this.finish)
+    this.effects.forEach(a=>a.cancel())
+  },
+  methods:{finish(){this.$emit('done')}}
+}
 </script>
-
 <style scoped>
-.login-success {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 2000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  pointer-events: none;
-  user-select: none;
-}
-
-.login-success.is-hidden {
-  visibility: hidden;
-}
-
-.login-success__stage {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 120px;
-  height: 120px;
-  pointer-events: none;
-}
-
-.login-success__halo {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  bottom: 8px;
-  left: 8px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(231, 244, 218, 0.9) 0%,
-    rgba(231, 244, 218, 0.35) 45%,
-    rgba(231, 244, 218, 0) 70%
-  );
-  opacity: 0;
-  animation: halo-spread 850ms ease-out both;
-}
-
-.login-success__badge {
-  position: relative;
-  display: block;
-  width: 88px;
-  height: 88px;
-  opacity: 0;
-  animation: badge-pop 850ms cubic-bezier(0.22, 0.8, 0.32, 1) both;
-  will-change: transform, opacity;
-}
-
-.login-success__badge img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-@keyframes badge-pop {
-  0% {
-    opacity: 0;
-    transform: scale(0.82);
-  }
-  30% {
-    opacity: 1;
-    transform: scale(1.04);
-  }
-  55% {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.16);
-  }
-}
-
-@keyframes halo-spread {
-  0% {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  30% {
-    opacity: 0.85;
-    transform: scale(0.95);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(2.2);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .login-success__badge,
-  .login-success__halo {
-    animation: none !important;
-  }
-}
+.login-success,.screen{position:fixed;inset:0;z-index:3000;pointer-events:none}
+.screen{background:radial-gradient(ellipse at center,#fff 15%,#edf9f1 75%,#d9f0e4)}
+.login-success__stage{position:absolute;z-index:3001;top:50%;left:50%;width:108px;height:108px;margin:-54px}
+svg{position:absolute;top:calc(50% + 57px);left:50%;transform:translateX(-50%);width:min(650px,86vw);fill:none;stroke:#21805f;stroke-width:2;stroke-dasharray:1;stroke-linejoin:round;stroke-linecap:round}
 </style>

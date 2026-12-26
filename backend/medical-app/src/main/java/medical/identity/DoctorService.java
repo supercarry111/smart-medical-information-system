@@ -9,8 +9,20 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class DoctorService {
-    public record Form(String doctorNo,String name,String gender,String phone,Integer age,
+    public record Form(String doctorNo,String name,String gender,String phone,
+                       @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using=AgeDeserializer.class) Integer age,
                        String cityCode,String title,String department,String initialPassword) {}
+    public static class AgeDeserializer extends com.fasterxml.jackson.databind.JsonDeserializer<Integer> {
+        @Override
+        public Integer deserialize(com.fasterxml.jackson.core.JsonParser parser,
+                                   com.fasterxml.jackson.databind.DeserializationContext context)
+                throws java.io.IOException {
+            if (!parser.hasToken(com.fasterxml.jackson.core.JsonToken.VALUE_NUMBER_INT)) {
+                throw com.fasterxml.jackson.databind.JsonMappingException.from(parser, "年龄必须为整数");
+            }
+            return parser.getIntValue();
+        }
+    }
     private final JdbcTemplate db;
     private final AuthService auth;
     public DoctorService(JdbcTemplate db,AuthService auth){this.db=db;this.auth=auth;}
@@ -56,7 +68,7 @@ public class DoctorService {
     }
     private List<Object> fields(Form f){
         String no=text(f.doctorNo(),32,"医师编号");
-        require(f.age()==null || f.age()>=0,"年龄必须为非负整数");
+        require(f.age()==null || (f.age()>=0 && f.age()<=120),"年龄须为0到120之间的整数");
         require(f.phone()!=null && f.phone().matches("1[3-9][0-9]{9}"),"手机号无效");
         require(f.title()!=null && TITLES.contains(f.title()) && f.department()!=null && DEPTS.contains(f.department()),"请选择有效职称和科室");
         require(f.cityCode()!=null && f.cityCode().matches("[0-9]{1,12}") &&

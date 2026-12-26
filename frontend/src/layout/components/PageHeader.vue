@@ -1,6 +1,6 @@
 <template>
   <header class="work-header">
-    <div class="brand"><img src="/huiyi-icon.svg" width="52" height="52" alt=""><span>慧医</span></div>
+    <div class="brand"><img src="/huiyi-icon.svg" width="52" height="52" alt=""><span>慧医数字智慧医疗系统</span></div>
     <span class="role">{{ role === 'ADMIN' ? '管理员' : '医师' }}</span>
     <button type="button" @click="logout">退出登录</button>
   </header>
@@ -37,4 +37,6 @@ button:focus-visible { outline: 3px solid #226442; outline-offset: 2px; }
   .brand img { width: 38px; height: 38px; }
   button { padding: 7px 9px; }
 }
+.brand{font-size:clamp(18px,2vw,28px);letter-spacing:.04em;line-height:1.3}
+@media(max-width:600px){.brand{width:100%}.role{margin-left:auto}}
 </style>

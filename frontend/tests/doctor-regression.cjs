@@ -527,17 +527,17 @@ async function runDoctorRegression(options = {}) {
       // 6.2 单项格式错误
       await page.fill('#df-doctorNo', 'D-LOCAL')
       await page.fill('#df-name', '本地校验')
-      await page.selectOption('#df-gender', '男')
+      await page.locator('.gender-options button').getByText('男').click()
       await page.fill('#df-phone', '123')
       await page.fill('#df-age', '-1')
       await page.selectOption('#df-city', '110000')
       await page.selectOption('#df-title', '医师')
       await page.selectOption('#df-department', '内科')
       await page.fill('#df-initialPassword', 'short')
-      await page.locator('form.df-form button[type=submit]').click()
+      assert.ok(await page.locator('form.df-form button[type=submit]').isDisabled())
       await waitFor(async () => {
         const text = (await page.locator('.df-mask').innerText())
-        return text.includes('手机号无效') && text.includes('年龄必须为非负整数') && text.includes('密码须为12到64个字符，最多72字节')
+        return text.includes('11 位手机号') && text.includes('年龄须为 0–120 的整数') && text.includes('密码须为12到64个字符，最多72字节')
       }, '格式错误提示未显示')
       assert.equal(createCalls().length, adminCreateCallsBefore, '格式校验失败不应发送新增请求')
 
@@ -547,6 +547,7 @@ async function runDoctorRegression(options = {}) {
       await page.fill('#df-phone', '13912345678')
       await page.fill('#df-age', '35')
       await page.fill('#df-initialPassword', 'MockPassw0rd!23')
+      await page.fill('#df-confirmPassword', 'MockPassw0rd!23')
       mocks.handlers.create = async ({ req }) => {
         const doctorNo = req.body && req.body.doctorNo
         if (doctorNo === 'D-DUP') {
@@ -639,13 +640,14 @@ async function runDoctorRegression(options = {}) {
       await page.locator('#doctor-form-title').waitFor({ state: 'visible' })
       await page.fill('#df-doctorNo', 'D-TIMEOUT')
       await page.fill('#df-name', '超时校验')
-      await page.selectOption('#df-gender', '女')
+      await page.locator('.gender-options button').getByText('女').click()
       await page.fill('#df-phone', '13912345679')
       await page.fill('#df-age', '31')
       await page.selectOption('#df-city', '310000')
       await page.selectOption('#df-title', '医师')
       await page.selectOption('#df-department', '外科')
       await page.fill('#df-initialPassword', 'MockPassw0rd!24')
+      await page.fill('#df-confirmPassword', 'MockPassw0rd!24')
       mocks.handlers.create = async ({ req }) => {
         if (req.body && req.body.doctorNo === 'D-TIMEOUT') {
           await sleep(19000)

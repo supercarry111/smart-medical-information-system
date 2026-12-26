@@ -57,12 +57,39 @@ async function run(){
     await btn('新增医师')
     for(const [key,value] of Object.entries({doctorNo:'G01',name:'联调医师',phone:'13000000000',initialPassword:pw}))
       await page.fill('#df-'+key,value)
-    for(const [key,value] of Object.entries({gender:'女',city:'210100',title:'医师',department:'内科'}))
+    for(const [key,value] of Object.entries({city:'210100',title:'医师',department:'内科'}))
       await page.selectOption('#df-'+key,value)
+    await page.locator('.gender-options button').getByText('女').click()
+    const saveDoctor=page.locator('.df-form button[type=submit]')
+    const blocked=[]
+    const watch=req=>{if(req.method()==='POST' && req.url().endsWith('/api/doctors'))blocked.push(req.url())}
+    page.on('request',watch)
+    assert.ok(await saveDoctor.isDisabled())
+    await page.fill('#df-confirmPassword',pw+'x')
+    assert.ok(await saveDoctor.isDisabled())
+    await page.fill('#df-confirmPassword',pw)
+    const tooLong='139'+ '8'.repeat(197)
+    for(const [id,value,valid] of [['phone',tooLong,'13000000000'],['phone','12x45678901','13000000000'],['age','20000','35'],['age','121','35'],['age','1.5','35'],['age','-1','35']]){
+      await page.fill('#df-'+id,value)
+      assert.ok(await saveDoctor.isDisabled())
+      await page.locator('#df-'+id).press('Enter')
+      await page.fill('#df-'+id,valid)
+    }
+    assert.equal(blocked.length,0)
+    page.off('request',watch)
+    for(const invalid of [{age:20000},{age:121},{age:1.5},{age:-1},{phone:tooLong},{phone:'12x45678901'}]){
+      const bad=await page.request.post(base+'api/doctors',{headers:{Authorization:'Bearer '+await token()},
+        data:{doctorNo:'X99',name:'边界测试',gender:'女',phone:'13000000000',cityCode:'210100',title:'医师',department:'内科',initialPassword:pw,...invalid}})
+      assert.equal(bad.status(),400)
+    }
+    await page.fill('#df-age','120')
+    assert.ok(await saveDoctor.isEnabled())
+    console.log('Phone 200 digits, age 20000, invalid formats, password mismatch blocked; 6 API 400 OK')
     const createdDoctor=page.waitForResponse(r=>r.url().endsWith('/api/doctors')&&r.request().method()==='POST')
     await btn('保存')
     const res=await createdDoctor
     assert.equal(res.status(),201)
+    assert.ok(!('confirmPassword' in res.request().postDataJSON()))
     const doctor=(await res.json()).username
     await seen('联调医师')
     await page.fill('#filter-name','旧筛选条件')
