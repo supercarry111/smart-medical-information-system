@@ -8,7 +8,7 @@ const {chromium} = require('playwright')
 const env=process.env
 assert.match(env.TEST_DB,/^g13_smoke_[a-f0-9]+$/)
 const candidate=env.ROUND4_CANDIDATE==='1'
-const label=candidate?'E候选c449e14 + D组按钮换行修复':'主线6c5d2ab + D组按钮换行修复'
+const label=execFileSync('git',['rev-parse','--short','HEAD'],{cwd:env.ROUND4_ROOT,encoding:'utf8'}).trim()
 const evidence=path.join(env.ROUND4_EVIDENCE,candidate?'E候选':'主线')
 fs.mkdirSync(evidence,{recursive:true})
 const mysqlArgs=['--no-defaults','--protocol=tcp','-h127.0.0.1','-P'+env.TEST_PORT,'-uroot','--default-character-set=utf8mb4','-BN',env.TEST_DB]

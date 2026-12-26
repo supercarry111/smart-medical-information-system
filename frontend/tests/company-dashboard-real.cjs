@@ -8,7 +8,7 @@ const env = process.env
 assert.match(env.TEST_DB, /^g13_smoke_[a-f0-9]+$/)
 const mysqlArgs = ['--no-defaults', '--protocol=tcp', '-h127.0.0.1', '-P' + env.TEST_PORT,
   '-uroot', '--default-character-set=utf8mb4', '-BN', env.TEST_DB]
-const evidence = path.resolve('../docs/03-详细设计/联调记录/D组第三轮')
+const evidence = env.DEV_REPORT_EVIDENCE || fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'g13-d-round3-'))
 fs.mkdirSync(evidence, { recursive: true })
 const results = []
 function sql(statement) {
@@ -225,7 +225,7 @@ async function run() {
     await shot('失败现场')
     throw error
   } finally {
-    fs.writeFileSync(path.join(evidence, 'results.json'), JSON.stringify({ baseline: '3f2dd17', at: new Date().toISOString(), environment: 'localhost / isolated MySQL / real Spring backend / unified Vite entry', results }, null, 2))
+    fs.writeFileSync(path.join(evidence, 'results.json'), JSON.stringify({ baseline: execFileSync('git', ['rev-parse', '--short', 'HEAD'], {encoding:'utf8'}).trim(), at: new Date().toISOString(), environment: 'localhost / isolated MySQL / real Spring backend / unified Vite entry', results }, null, 2))
     await browser.close()
     await server.close()
   }

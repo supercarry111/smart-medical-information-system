@@ -1,5 +1,7 @@
 """D01–D05 through the unified UI against an isolated MySQL and real backend."""
 import base64
+import importlib.util
+import shutil
 import os
 from pathlib import Path
 import secrets
@@ -11,8 +13,18 @@ import tempfile
 import time
 
 root = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(root / "backend"))
-from smoke import database, free_port
+smoke_path = root / "backend" / "smoke.py"
+smoke_spec = importlib.util.spec_from_file_location("g13_backend_smoke", smoke_path)
+smoke = importlib.util.module_from_spec(smoke_spec)
+smoke_spec.loader.exec_module(smoke)
+database, free_port = smoke.database, smoke.free_port
+
+java = shutil.which("java")
+node = shutil.which("node")
+if not java or not node:
+    raise RuntimeError("Java and Node.js must be available on PATH")
+java = str(Path(java).resolve())
+node = str(Path(node).resolve())
 
 with tempfile.TemporaryDirectory(prefix="g13_d_report_core_") as temp:
     folder = Path(temp)
@@ -30,7 +42,7 @@ with tempfile.TemporaryDirectory(prefix="g13_d_report_core_") as temp:
                    MED_ADMIN_NAME="d_report_core", MED_ADMIN_PASSWORD=password,
                    MED_UPLOAD_ROOT=str(folder / "uploads"))
         with (folder / "app.log").open("wb") as log:
-            app = subprocess.Popen(["java", "-jar", str(root / "backend/medical-app/target/medical-app-1.0.jar")],
+            app = subprocess.Popen([java, "-jar", str(root / "backend/medical-app/target/medical-app-1.0.jar")],
                                    env=env, stdout=log, stderr=log)
             try:
                 for _ in range(90):
@@ -43,7 +55,7 @@ with tempfile.TemporaryDirectory(prefix="g13_d_report_core_") as temp:
                         time.sleep(0.5)
                 else:
                     raise RuntimeError("Backend startup timed out")
-                subprocess.run(["node", "tests/d-ui-core.cjs"],
+                subprocess.run([node, "tests/d-ui-core.cjs"],
                                cwd=root / "frontend", check=True, timeout=240,
                                env=dict(os.environ, MED_PORT=port, TEST_DB=dbname,
                                         TEST_PORT=dbport, TEST_PASSWORD=password))

@@ -66,13 +66,21 @@ export default {
       try {
         const { data } = await this.api.overview()
         if (request !== this.sequence) return
-        if (!data || !data.counts || !Array.isArray(data.titles) || !Array.isArray(data.departments) || !Array.isArray(data.news)) throw new Error('面板响应格式错误')
+        const hasCounts = data && data.counts
+        const hasLists = data && [data.titles, data.departments, data.news].every(Array.isArray)
+        if (!hasCounts || !hasLists) throw new Error('面板响应格式错误')
         this.snapshot = data
         this.active = 0
       } catch (error) {
         if (request !== this.sequence) return
         const status = error.response && error.response.status
-        this.error = status === 503 ? '统计暂不可用，当前没有可用快照，请稍后重试。' : status === 403 ? '仅管理员可以查看首页数据面板。' : '面板加载失败，请重试。'
+        if (status === 503) {
+          this.error = '统计暂不可用，当前没有可用快照，请稍后重试。'
+        } else if (status === 403) {
+          this.error = '仅管理员可以查看首页数据面板。'
+        } else {
+          this.error = '面板加载失败，请重试。'
+        }
       } finally {
         if (request === this.sequence) { this.loading = false; this.schedule() }
       }
@@ -82,7 +90,9 @@ export default {
     leaveFocus(event) { this.focused = event.currentTarget.contains(event.relatedTarget); this.schedule() },
     schedule() {
       clearInterval(this.timer)
-      if (this.news.length < 2 || this.paused || this.hovering || this.focused || this.hidden || this.reduced || this.loading || this.error) return
+      const interactionPaused = this.paused || this.hovering || this.focused
+      const pageInactive = this.hidden || this.reduced || this.loading
+      if (this.news.length < 2 || interactionPaused || pageInactive || this.error) return
       this.timer = setInterval(() => this.move(1), 6000)
     },
     move(direction) { this.active = (this.active + direction + this.news.length) % this.news.length },

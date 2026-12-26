@@ -145,43 +145,47 @@ def text(x, y, s, fnt, fill="#1B2A3A", anchor="la"):
     draw.text((x * S, y * S), s, font=fnt, fill=fill, anchor=anchor)
 
 
-for key, (cn, table, theme, x, y, fields) in TABLES.items():
-    h = HEADER + len(fields) * ROW + PAD_BOTTOM
-    BOX[key] = (x, y, BOX_W, h)
-    head, body, border = THEMES[theme]
-    # 阴影与主体
-    rr(x + 2, y + 3, x + BOX_W + 2, y + h + 3, 8, fill="#E4EAF1")
-    rr(x, y, x + BOX_W, y + h, 8, fill=body, outline=border, width=2)
-    # 表头（上方圆角，下方直边）
-    rr(x, y, x + BOX_W, y + HEADER + 8, 8, fill=head)
-    draw.rectangle(((x) * S, (y + HEADER - 8) * S, (x + BOX_W) * S, (y + HEADER) * S), fill=head)
-    # 表头文字：中文名 + 表名
-    text(x + 12, y + HEADER / 2, cn, font(15, True), fill="#FFFFFF", anchor="lm")
-    text(x + BOX_W - 12, y + HEADER / 2, table, font(11.5), fill="#E8F0FA", anchor="rm")
-    # 字段行
-    for i, (badge, name, typ) in enumerate(fields):
-        cy = y + HEADER + PAD_BOTTOM / 2 + i * ROW + ROW / 2
-        fx = x + 10
-        if badge:
-            bw = 26
-            draw.rounded_rectangle((fx * S, (cy - 8) * S, (fx + bw) * S, (cy + 8) * S), 4 * S, fill=BADGE[badge])
-            text(fx + bw / 2, cy, badge, font(10, True), fill="#FFFFFF", anchor="mm")
-            fx += bw + 7
-        text(fx, cy, name, font(11.5), fill="#1B2A3A", anchor="lm")
-        nw = font(11.5).getlength(name) / S
-        tx = fx + nw + 6
-        # 类型文字过长时右对齐到框内，避免溢出
-        tf = font(10)
-        if tx + tf.getlength(typ) / S > x + BOX_W - 8:
-            tf = font(9)
-        text(tx, cy + 0.5, typ, tf, fill="#5A6B7C", anchor="lm")
-    # drawio 节点
-    val = f"**{cn}（{table}）**\n" + "\n".join(
-        (f"[{b}] " if b else "") + n + "  " + t for b, n, t in fields)
-    cell = ET.SubElement(root, "mxCell", id=nid(), parent="1", vertex="1", value=val,
-                         style=f"rounded=1;whiteSpace=wrap;html=0;align=left;spacingLeft=8;fontSize=11;"
-                               f"fillColor={body};strokeColor={border};fontColor=#1B2A3A;")
-    ET.SubElement(cell, "mxGeometry", x=str(x), y=str(y), width=str(BOX_W), height=str(h), **{"as": "geometry"})
+def draw_tables():
+    for key, (cn, table, theme, x, y, fields) in TABLES.items():
+        h = HEADER + len(fields) * ROW + PAD_BOTTOM
+        BOX[key] = (x, y, BOX_W, h)
+        head, body, border = THEMES[theme]
+        # 阴影与主体
+        rr(x + 2, y + 3, x + BOX_W + 2, y + h + 3, 8, fill="#E4EAF1")
+        rr(x, y, x + BOX_W, y + h, 8, fill=body, outline=border, width=2)
+        # 表头（上方圆角，下方直边）
+        rr(x, y, x + BOX_W, y + HEADER + 8, 8, fill=head)
+        draw.rectangle(((x) * S, (y + HEADER - 8) * S, (x + BOX_W) * S, (y + HEADER) * S), fill=head)
+        # 表头文字：中文名 + 表名
+        text(x + 12, y + HEADER / 2, cn, font(15, True), fill="#FFFFFF", anchor="lm")
+        text(x + BOX_W - 12, y + HEADER / 2, table, font(11.5), fill="#E8F0FA", anchor="rm")
+        # 字段行
+        for i, (badge, name, typ) in enumerate(fields):
+            cy = y + HEADER + PAD_BOTTOM / 2 + i * ROW + ROW / 2
+            fx = x + 10
+            if badge:
+                bw = 26
+                draw.rounded_rectangle((fx * S, (cy - 8) * S, (fx + bw) * S, (cy + 8) * S), 4 * S, fill=BADGE[badge])
+                text(fx + bw / 2, cy, badge, font(10, True), fill="#FFFFFF", anchor="mm")
+                fx += bw + 7
+            text(fx, cy, name, font(11.5), fill="#1B2A3A", anchor="lm")
+            nw = font(11.5).getlength(name) / S
+            tx = fx + nw + 6
+            # 类型文字过长时右对齐到框内，避免溢出
+            tf = font(10)
+            if tx + tf.getlength(typ) / S > x + BOX_W - 8:
+                tf = font(9)
+            text(tx, cy + 0.5, typ, tf, fill="#5A6B7C", anchor="lm")
+        # drawio 节点
+        val = f"**{cn}（{table}）**\n" + "\n".join(
+            (f"[{b}] " if b else "") + n + "  " + t for b, n, t in fields)
+        cell = ET.SubElement(root, "mxCell", id=nid(), parent="1", vertex="1", value=val,
+                             style=f"rounded=1;whiteSpace=wrap;html=0;align=left;spacingLeft=8;fontSize=11;"
+                                   f"fillColor={body};strokeColor={border};fontColor=#1B2A3A;")
+        ET.SubElement(cell, "mxGeometry", x=str(x), y=str(y), width=str(BOX_W), height=str(h), **{"as": "geometry"})
+
+
+draw_tables()
 
 
 def pill(cx, cy, label, fg="#1B2A3A"):
