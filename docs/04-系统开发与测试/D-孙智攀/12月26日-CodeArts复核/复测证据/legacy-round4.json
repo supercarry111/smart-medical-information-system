@@ -1,0 +1,229 @@
+{
+  "baseline": "90d84ee",
+  "frontendRoot": "sun-codearts-review",
+  "at": "2026-12-26T09:04:59.401Z",
+  "environment": "localhost / isolated MySQL / real Spring backend / unified Vite entry",
+  "success": true,
+  "results": [
+    {
+      "name": "公司筛选到政策：字符串编号、同名隔离与真实正文",
+      "details": {
+        "companyId": "1",
+        "policyId": "1",
+        "records": 2
+      }
+    },
+    {
+      "name": "面板320px：五条政策、四卡片及控制按钮无页面横向溢出",
+      "details": {
+        "viewport": 320,
+        "scroll": 320,
+        "controls": [
+          {
+            "label": "上一条政策",
+            "x": 29,
+            "right": 54
+          },
+          {
+            "label": "第1条政策",
+            "x": 58,
+            "right": 83
+          },
+          {
+            "label": "第2条政策",
+            "x": 87,
+            "right": 112
+          },
+          {
+            "label": "第3条政策",
+            "x": 116,
+            "right": 141
+          },
+          {
+            "label": "第4条政策",
+            "x": 145,
+            "right": 170
+          },
+          {
+            "label": "第5条政策",
+            "x": 174,
+            "right": 199
+          },
+          {
+            "label": "下一条政策",
+            "x": 203,
+            "right": 228
+          },
+          {
+            "label": "暂停",
+            "x": 236,
+            "right": 274
+          }
+        ],
+        "cards": 4
+      }
+    },
+    {
+      "name": "面板390px：五条政策、四卡片及控制按钮无页面横向溢出",
+      "details": {
+        "viewport": 390,
+        "scroll": 390,
+        "controls": [
+          {
+            "label": "上一条政策",
+            "x": 29,
+            "right": 54
+          },
+          {
+            "label": "第1条政策",
+            "x": 58,
+            "right": 83
+          },
+          {
+            "label": "第2条政策",
+            "x": 87,
+            "right": 112
+          },
+          {
+            "label": "第3条政策",
+            "x": 116,
+            "right": 141
+          },
+          {
+            "label": "第4条政策",
+            "x": 145,
+            "right": 170
+          },
+          {
+            "label": "第5条政策",
+            "x": 174,
+            "right": 199
+          },
+          {
+            "label": "下一条政策",
+            "x": 203,
+            "right": 228
+          },
+          {
+            "label": "暂停",
+            "x": 236,
+            "right": 274
+          }
+        ],
+        "cards": 4
+      }
+    },
+    {
+      "name": "面板768px：五条政策、四卡片及控制按钮无页面横向溢出",
+      "details": {
+        "viewport": 768,
+        "scroll": 768,
+        "controls": [
+          {
+            "label": "上一条政策",
+            "x": 31,
+            "right": 56
+          },
+          {
+            "label": "第1条政策",
+            "x": 61,
+            "right": 86
+          },
+          {
+            "label": "第2条政策",
+            "x": 91,
+            "right": 116
+          },
+          {
+            "label": "第3条政策",
+            "x": 121,
+            "right": 146
+          },
+          {
+            "label": "第4条政策",
+            "x": 151,
+            "right": 176
+          },
+          {
+            "label": "第5条政策",
+            "x": 181,
+            "right": 206
+          },
+          {
+            "label": "下一条政策",
+            "x": 211,
+            "right": 236
+          },
+          {
+            "label": "暂停",
+            "x": 245,
+            "right": 285
+          }
+        ],
+        "cards": 4
+      }
+    },
+    {
+      "name": "面板1366px：五条政策、四卡片及控制按钮无页面横向溢出",
+      "details": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "controls": [
+          {
+            "label": "上一条政策",
+            "x": 263,
+            "right": 288
+          },
+          {
+            "label": "第1条政策",
+            "x": 294,
+            "right": 319
+          },
+          {
+            "label": "第2条政策",
+            "x": 325,
+            "right": 350
+          },
+          {
+            "label": "第3条政策",
+            "x": 356,
+            "right": 381
+          },
+          {
+            "label": "第4条政策",
+            "x": 387,
+            "right": 412
+          },
+          {
+            "label": "第5条政策",
+            "x": 418,
+            "right": 443
+          },
+          {
+            "label": "下一条政策",
+            "x": 449,
+            "right": 474
+          },
+          {
+            "label": "暂停",
+            "x": 484,
+            "right": 524
+          }
+        ],
+        "cards": 4
+      }
+    },
+    {
+      "name": "真实锁等待缓存200：提示原快照时间，未冒充最新数据",
+      "details": {
+        "snapshotTime": "2026-12-26T17:04:54.484337600+08:00"
+      }
+    },
+    {
+      "name": "无缓存真实503：无示例数字，显示重试"
+    },
+    {
+      "name": "解锁后重试恢复真实面板"
+    }
+  ]
+}
